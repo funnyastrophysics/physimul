@@ -1,7 +1,9 @@
 """표지 무늬(SVG)를 만든다. 페이지 전체 크기(210x297mm) 좌표. python3 art.py"""
-import math, os
+import math, os, re
+CUR = {}  # 지금 그리는 과목의 색
 W, H = 210, 297
-BAND = 228  # 세 표지 공통: 아래 색 띠가 시작하는 높이(mm)
+BAND = 228  # 그림을 그리는 좌표에서 아래 색 띠가 시작하는 높이(mm)
+SHIFT = -28  # 다 그린 뒤 그림 전체를 위로 올리는 양 → 실제 색 띠는 BAND+SHIFT=200mm부터
 THEMES = {
     'phys': dict(main='#38A3EC', deep='#0E62AD', soft='#E8F5FE'),
     'mech': dict(main='#1565C0', deep='#0B3F80', soft='#E6EFFA'),
@@ -9,6 +11,13 @@ THEMES = {
 }
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'art')
 def svg(body, defs=''):
+    # 흰 바탕을 깔고, 실제 색 띠(BAND+SHIFT~아래 끝)를 칠한 뒤, 그림 전체를 SHIFT만큼 올려 얹는다
+    white = f'<rect width="{W}" height="{H}" fill="white"/>'
+    body = body.replace(white, '', 1)
+    m = re.search(r'fill="(#[0-9A-Fa-f]{6})"/>(?!.*<rect x="0" y="\d+(\.\d+)?" width="210" height="\d+(\.\d+)?" fill=)', '')
+    col = CUR['main']
+    body = (white + f'<rect x="0" y="{BAND+SHIFT}" width="{W}" height="{H-BAND-SHIFT}" fill="{col}"/>'
+            + f'<g transform="translate(0,{SHIFT})">' + body + '</g>')
     return f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}mm" height="{H}mm" viewBox="0 0 {W} {H}"><defs>{defs}</defs>{body}</svg>'
 def pl(pts): return ' '.join(f'{x:.2f},{y:.2f}' for x, y in pts)
 def arrow(x1, y1, x2, y2, c, w=0.8, head=3.2, op=1):
@@ -107,7 +116,7 @@ if __name__ == '__main__':
     os.makedirs(OUT, exist_ok=True)
     for name, f in (('D', projectile), ('E', dipole), ('F', slit)):
         for tk, t in THEMES.items():
-            open(os.path.join(OUT, f'{name}-{tk}.svg'), 'w').write(f(t))
+            CUR.update(t); open(os.path.join(OUT, f'{name}-{tk}.svg'), 'w').write(f(t))
     print('ok')
 
 # ── 물리학 후보 G·H·I ──
@@ -219,8 +228,8 @@ if __name__ == '__main__':
     os.makedirs(OUT, exist_ok=True)
     for name, f in (('D', projectile), ('E', dipole), ('F', slit)):
         for tk, t in THEMES.items():
-            open(os.path.join(OUT, f'{name}-{tk}.svg'), 'w').write(f(t))
+            CUR.update(t); open(os.path.join(OUT, f'{name}-{tk}.svg'), 'w').write(f(t))
     for name, f in (('G', lens), ('H', levels), ('I', cradle), ('J', cat)):
         for tk, t in THEMES.items():
-            open(os.path.join(OUT, f'{name}-{tk}.svg'), 'w').write(f(t)[0])
+            CUR.update(t); open(os.path.join(OUT, f'{name}-{tk}.svg'), 'w').write(f(t)[0])
     print('ok')
