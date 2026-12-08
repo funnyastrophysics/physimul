@@ -135,7 +135,7 @@
 // 소제목
 #let topic(body) = context {
   let t = C.get()
-  block(above: 4.5mm, below: 2.2mm, sticky: true,
+  block(above: 5mm, below: 5.5mm, sticky: true,
     text(font: HEAD, size: 11pt, fill: t.deep)[#box(width: 2.2mm, height: 2.2mm, fill: t.main, baseline: -0.4mm) #h(1.5mm)#body])
 }
 
