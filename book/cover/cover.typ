@@ -1,0 +1,61 @@
+// 물리 느낌 표지 D·E·F. 무늬는 art.py가 만든 SVG. 글꼴: 나눔고딕 ExtraBold(제목), 카카오 작은글씨(나머지)
+#let THEMES = (
+  phys: (main: rgb("#38A3EC"), deep: rgb("#0E62AD"), soft: rgb("#E8F5FE"),
+         title: "물리학", en: "PHYSICS", units: "힘과 에너지 · 전기와 자기 · 빛과 물질"),
+  mech: (main: rgb("#1565C0"), deep: rgb("#0B3F80"), soft: rgb("#E6EFFA"),
+         title: "역학과 에너지", en: "MECHANICS & ENERGY", units: "시공간과 운동 · 열과 에너지 · 탄성파와 소리"),
+  emq:  (main: rgb("#0D2B5E"), deep: rgb("#0D2B5E"), soft: rgb("#E5EAF3"),
+         title: "전자기와 양자", en: "ELECTROMAGNETISM & QUANTUM", units: "전자기적 상호작용 · 빛과 정보통신 · 양자와 미시세계"),
+)
+#let head = "NanumGothic"
+#let body = "Kakao Small Sans"
+#let subtitle = "개념과 탐구로 읽는 물리"
+#let author = "이정태 지음"
+
+#set page(paper: "a4", margin: 0pt)
+#set text(font: body, lang: "ko")
+
+#let at(x, y, c) = place(top + left, dx: x * 1mm, dy: y * 1mm, c)
+
+#let titleblock(t, y: 22) = {
+  at(20, y, text(size: 9pt, fill: t.main, weight: "bold", tracking: 2.5pt)[#t.en])
+  at(19, y + 9, text(font: head, size: if t.title.len() > 9 { 50pt } else { 62pt }, fill: t.deep)[#t.title])
+  at(20, y + 38, text(size: 14pt, fill: t.deep.lighten(10%))[#subtitle])
+  at(20, y + 47, text(size: 9pt, fill: t.main)[2022 개정 교육과정 · 고등학교])
+}
+
+#let footer(t, y: 262, color: white) = at(20, y, block(width: 170mm)[
+  #text(size: 8.5pt, fill: color.transparentize(25%))[#t.units]
+  #v(3mm)
+  #text(size: 12.5pt, fill: color, weight: "bold")[#author] #h(1fr) #text(size: 9pt, fill: color.transparentize(30%))[2026]
+])
+
+#let eq(t, e) = place(top + right, dx: -14mm, dy: 104mm, text(size: 9.5pt, fill: t.main, e))
+
+// 과목마다 그림: 물리학 = 빛의 간섭(F), 역학과 에너지 = 포물선 운동(D), 전자기와 양자 = 전기력선(E)
+#let DESIGN = (phys: "F", mech: "D", emq: "E")
+
+#let cover(design, key) = {
+  let t = THEMES.at(key)
+  at(0, 0, image("art/" + design + "-" + key + ".svg", width: 210mm))
+  if design == "D" {
+    titleblock(t)
+    let m(s, c) = text(size: 10pt, fill: c, s)
+    at(60, 148, m($arrow(v)$, t.deep))
+    at(57, 184, m($v_x$, t.main))
+    at(35, 166, m($v_y$, t.main))
+    at(110, 136, m($m g$, rgb("#E0533D")))
+    eq(t, $y = (tan theta) x - g / (2 v_0^2 cos^2 theta) x^2$)
+    footer(t)
+  } else if design == "E" {
+    titleblock(t)
+    eq(t, $arrow(E) = k q / r^2 hat(r)$)
+    footer(t)
+  } else {
+    titleblock(t)
+    eq(t, $d sin theta = m lambda$)
+    footer(t)
+  }
+}
+
+#for k in ("phys", "mech", "emq") { cover(DESIGN.at(k), k); pagebreak(weak: true) }
