@@ -241,8 +241,11 @@
     body
     // 학생용 풀이 칸과 같은 높이 안에 교사용 풀이를 넣어 두 판의 쪽 배치를 똑같이 한다
     v(1.5mm)
-    block(width: 100%, height: space, if TEACHER and sol != none {
-      block(width: 100%, fill: rgb("#FFF4F1"), inset: 3mm, radius: 2pt, text(size: 8.8pt)[#text(fill: ANS, weight: "bold")[풀이] #h(1.5mm) #sol])
+    // 풀이 칸은 space와 교사용 풀이 높이 중 큰 쪽(칸을 줄여도 풀이가 잘리지 않는다)
+    layout(sz => {
+      let solbox = block(width: 100%, fill: rgb("#FFF4F1"), inset: 3mm, radius: 2pt, text(size: 8.8pt)[#text(fill: ANS, weight: "bold")[풀이] #h(1.5mm) #sol])
+      let need = if sol != none { measure(block(width: sz.width, solbox)).height + 1mm } else { 0mm }
+      block(width: 100%, height: calc.max(space, need), if TEACHER and sol != none { solbox })
     })
   })
 }
