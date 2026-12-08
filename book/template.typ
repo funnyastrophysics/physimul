@@ -154,6 +154,16 @@
 // 한 덩어리: 소제목 하나의 내용 전체를 한 쪽에 모은다(쪽이 넘어가면 통째로 다음 쪽으로)
 #let keep(body) = block(width: 100%, breakable: false, above: 10mm, body)
 
+// 소제목 아래 단계(작은 제목): ▸ + 나눔고딕
+#let subhead(body) = context {
+  let t = C.get()
+  block(above: 5.5mm, below: 2.2mm, sticky: true,
+    text(font: HEAD, size: 10.6pt, fill: t.deep)[#text(fill: t.main)[▸] #h(1mm)#body])
+}
+
+// 내용 표시 딱지: #tag[중학교 복습] (교육과정 밖은 #outside)
+#let tag(body) = box(stroke: 0.6pt + GRAY, inset: (x: 1.4mm, y: 0.8mm), radius: 1.5pt, baseline: 0.8mm, text(size: 7pt, fill: GRAY, weight: "regular", body))
+
 // 교육과정 밖 표시
 #let outside = box(stroke: 0.6pt + GRAY, inset: (x: 1.4mm, y: 0.8mm), radius: 1.5pt, baseline: 0.8mm, text(size: 7pt, fill: GRAY, weight: "regular")[교육과정 밖])
 
