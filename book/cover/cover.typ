@@ -19,12 +19,20 @@
 
 #let titleblock(t, y: 24) = {
   at(20, y, text(size: 10pt, fill: t.main, weight: "bold", tracking: 2.5pt)[#t.en])
+  // 학생 이름 쓰는 칸: 제목 오른쪽에 밑줄 두 개
+  for (i, lab) in ("학번", "이름").enumerate() {
+    at(146, y + 14 + i * 12, box(width: 44mm, {
+      text(size: 9pt, fill: t.main)[#lab]
+      h(2mm)
+      box(width: 1fr, height: 0.9em, stroke: (bottom: 0.6pt + t.deep))
+    }))
+  }
   at(19, y + 9, text(font: head, size: if t.title.clusters().len() > 3 { 52pt } else { 64pt }, fill: t.deep)[#t.title])
 }
 
 #let footer(t, color: white) = {
   // 단원 구분: 색 띠 위쪽에 번호 목록
-  at(20, 214, block(width: 170mm, {
+  at(20, 226, block(width: 170mm, {
     set par(leading: 0.9em)
     for (i, u) in t.units.enumerate() {
       text(size: 11pt, fill: color, weight: "bold")[#(i + 1).]
@@ -33,12 +41,12 @@
       linebreak()
     }
   }))
-  at(20, 270, block(width: 170mm)[
+  at(20, 274, block(width: 170mm)[
     #text(size: 12.5pt, fill: color, weight: "bold")[#author] #h(1fr) #text(size: 9pt, fill: color.transparentize(30%))[2026]
   ])
 }
 
-#let eq(t, e) = place(top + right, dx: -14mm, dy: 78mm, text(size: 9.5pt, fill: t.main, e))
+#let eq(t, e) = place(top + right, dx: -14mm, dy: 90mm, text(size: 9.5pt, fill: t.main, e))
 
 // 과목마다 그림: 물리학 = 뉴턴의 요람(I), 역학과 에너지 = 포물선 운동(D), 전자기와 양자 = 슈뢰딩거의 고양이(J)
 #let DESIGN = (phys: "I", mech: "D", emq: "J")
@@ -49,10 +57,10 @@
   if design == "D" {
     titleblock(t)
     let m(s, c) = text(size: 10pt, fill: c, s)
-    at(60, 120, m($arrow(v)$, t.deep))
-    at(57, 156, m($v_x$, t.main))
-    at(35, 138, m($v_y$, t.main))
-    at(110, 108, m($m g$, rgb("#E0533D")))
+    at(60, 134, m($arrow(v)$, t.deep))
+    at(57, 170, m($v_x$, t.main))
+    at(35, 152, m($v_y$, t.main))
+    at(110, 122, m($m g$, rgb("#E0533D")))
     eq(t, $y = (tan theta) x - g / (2 v_0^2 cos^2 theta) x^2$)
     footer(t)
   } else if design == "E" {
@@ -62,18 +70,18 @@
   } else if design == "G" {
     titleblock(t)
     let m(s) = text(size: 9.5pt, fill: t.deep, s)
-    at(69.5, 146.5, m($F$)); at(137.5, 146.5, m($F'$))
+    at(69.5, 160.5, m($F$)); at(137.5, 160.5, m($F'$))
     eq(t, $1 / a + 1 / b = 1 / f$)
     footer(t)
   } else if design == "H" {
     titleblock(t)
     let m(s) = text(size: 8.5pt, fill: t.deep, s)
-    at(171, 191.6, m($n = 1$)); at(171, 109.1, m($n = 2$)); at(171, 93.4, m($n = 3$)); at(171, 80.8, m($n = infinity$))
-    place(top + right, dx: -14mm, dy: 122mm, text(size: 9.5pt, fill: t.main, $E_n = - 13.6 / n^2 "eV"$))
+    at(171, 205.6, m($n = 1$)); at(171, 123.1, m($n = 2$)); at(171, 107.4, m($n = 3$)); at(171, 94.8, m($n = infinity$))
+    place(top + right, dx: -14mm, dy: 136mm, text(size: 9.5pt, fill: t.main, $E_n = - 13.6 / n^2 "eV"$))
     footer(t)
   } else if design == "I" {
     titleblock(t)
-    at(154, 157, text(size: 10pt, fill: t.deep, $arrow(v)$))
+    at(154, 171, text(size: 10pt, fill: t.deep, $arrow(v)$))
     eq(t, $m_1 v_1 + m_2 v_2 = m_1 v'_1 + m_2 v'_2$)
     footer(t)
   } else if design == "J" {

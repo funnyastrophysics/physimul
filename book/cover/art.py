@@ -3,7 +3,7 @@ import math, os, re
 CUR = {}  # 지금 그리는 과목의 색
 W, H = 210, 297
 BAND = 228  # 그림을 그리는 좌표에서 아래 색 띠가 시작하는 높이(mm)
-SHIFT = -28  # 다 그린 뒤 그림 전체를 위로 올리는 양 → 실제 색 띠는 BAND+SHIFT=200mm부터
+SHIFT = -14  # 다 그린 뒤 그림 전체를 위로 올리는 양 → 실제 색 띠는 BAND+SHIFT=214mm부터(표지 높이의 약 28%)
 THEMES = {
     'phys': dict(main='#38A3EC', deep='#0E62AD', soft='#E8F5FE'),
     'mech': dict(main='#1565C0', deep='#0B3F80', soft='#E6EFFA'),
