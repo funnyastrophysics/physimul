@@ -2,6 +2,9 @@
 // 학생용/교사용: typst compile --input mode=teacher ... (기본은 학생용)
 
 #let MODE = sys.inputs.at("mode", default: "student")
+// 판형: --input paper=a4 | b5 | tb(교과서 210×275). 기본 b5
+#let PAPER = sys.inputs.at("paper", default: "b5")
+#let PAGE = (b5: (182mm, 257mm), a4: (210mm, 297mm), tb: (210mm, 275mm)).at(PAPER)
 #let TEACHER = MODE == "teacher"
 
 // ── 색과 글꼴 ──
@@ -27,13 +30,15 @@
 #let book(subject: "phys", body) = {
   C.update(THEME.at(subject))
   set page(
-    width: 182mm, height: 257mm,
+    width: PAGE.at(0), height: PAGE.at(1),
     margin: (top: 20mm, bottom: 20mm, inside: 18mm, outside: 16mm),
     header: context {
       let t = C.get()
       let p = here().page()
       let u = unit-title.get(); let s = sub-title.get()
       if u == "" { return }
+      // 중단원이 시작하는 쪽에는 머리글을 쓰지 않는다(앞 중단원 이름이 남는 것 방지)
+      if query(<part-start>).any(m => m.location().page() == p) { return }
       set text(size: 7.5pt, fill: t.deep)
       let lab = [#u #h(2mm) #text(fill: t.main)[|] #h(2mm) #s]
       if calc.odd(p) { align(right, lab) } else { align(left, lab) }
@@ -56,6 +61,7 @@
   set table(stroke: 0.5pt + rgb("#C9D6E3"), inset: 2.2mm)
   show table.cell.where(y: 0): set text(weight: "bold")
   show table: set block(above: 4.5mm, below: 4.5mm)
+  show table: set par(justify: false)
   show grid: set block(above: 4mm, below: 4mm)
   body
 }
@@ -66,7 +72,7 @@
   unit-title.update(""); sub-title.update("")
   context {
     let t = C.get()
-    place(top + left, dx: -18mm, dy: -20mm, rect(width: 182mm, height: 96mm, fill: t.main))
+    place(top + left, dx: -18mm, dy: -20mm, rect(width: PAGE.at(0), height: 96mm, fill: t.main))
     place(top + left, dx: 0mm, dy: 2mm, text(font: HEAD, size: 80pt, fill: white.transparentize(15%))[#num])
     place(top + left, dx: 0mm, dy: 34mm, block[
       #text(size: 10pt, fill: white, tracking: 2pt, weight: "bold")[#upper(en)]
@@ -104,6 +110,7 @@
   pagebreak(weak: true)
   unit-title.update(unit); sub-title.update([#num. #title])
   fresh-part.update(true)
+  [#metadata(none) <part-start>]
   context {
     let t = C.get()
     block(width: 100%, below: 5mm, {

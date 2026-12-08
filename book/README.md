@@ -6,7 +6,7 @@ README 5절 ④ 참고. 교과서 내용이 든 원본(프린트 hwpx, 교과서
 |---|---|
 | `cover/` | 표지. `art.py`가 무늬 SVG(`art/`)를 만들고 `cover.typ`이 세 권 표지를 짠다. `cd book/cover && python3 art.py && python3 -c "import typst; typst.compile('cover.typ', output='표지.pdf', font_paths=['../../book-src/fonts'])"` |
 | `template.typ` | 책 틀(B5): 쪽 머리·꼬리(저작권), 대단원 도입, 중단원, 파란 띠 절, 번호 빈칸 `#bl[정답]`, 고르기 `#pick(..., ok: n)`, 개념·식·예제·선생님 한마디 상자, 확인 문제, 그림 도구(canvas, A, L, T …) |
-| `build.py` | `python3 book/build.py <원고.typ> <이름> [--png]` → `book-src/out/`에 학생용·교사용 PDF |
+| `build.py` | `python3 book/build.py <원고.typ> <이름> [--png]` → `book-src/out/`에 학생용·교사용 PDF. 판형은 `PAPER=a4|b5|tb`(tb = 교과서 210×275, 기본 b5) |
 | `dump_hwpx.py` | 학습지 hwpx를 글·수식·표·그림 순서대로 풀어 보기 |
 | `curriculum/` | 2022 개정 성취기준·성취수준(물리학, 역학과 에너지, 전자기와 양자). `성취기준_성취수준.md`는 읽기용, `standards.json`은 프로그램용, `extract.py`는 원본 hwpx에서 뽑는 도구 |
 
@@ -54,7 +54,11 @@ Typst에서 쓰는 이름: `Kakao Small Sans`(얇게는 `카카오 작은글씨`
 - 2015 학습지 1-1단원이 "3. 물체에 힘이 작용하면…"부터 시작함(운동의 표현 부분이 따로 있는지), 「역학과 에너지」 Ⅱ 열과 에너지는 미완성, 「전자기와 양자」 학습지는 아직 없음
 - 작업 시작은 선생님이 말씀하실 때
 
-## 맛보기: 「물리학」 Ⅰ단원 (2026-12-08)
+## 「물리학」 원고 (2026-12-08)
+
+Ⅰ 힘과 에너지 22쪽, Ⅱ 전기와 자기 34쪽(`02_전기와자기.typ`, `figs2.typ`), Ⅲ 빛과 물질 44쪽(`03_빛과물질.typ`, `figs3.typ`). Ⅲ-2-03 상대성과 반도체 일부는 2022 학습지에 없어 2015 학습지·교과서로 만듦. 변압기는 교과서·학습지에 없어 넣지 않음.
+
+### Ⅰ단원 맛보기 메모
 
 원고는 학습지 내용이 들어 있어 비공개 저장소 `physimul-book-src`의 `phys/`에 있다(`01_힘과에너지.typ`, 그림 `figs1.typ`). 15쪽.
 그림은 모두 Typst로 새로 그렸고(사진 한 장은 '사진 자리'), 예제·확인 문제는 새로 만들어 직접 풀었다.

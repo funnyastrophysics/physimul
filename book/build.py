@@ -10,7 +10,7 @@ def run(*a, **k):
         print(e.args[1] if len(e.args) > 1 else e); sys.exit(1)
 
 for mode, label in (('student', '학생용'), ('teacher', '교사용')):
-    kw = dict(root=ROOT, font_paths=[os.path.join(ROOT, 'book-src', 'fonts')], sys_inputs={'mode': mode})
+    kw = dict(root=ROOT, font_paths=[os.path.join(ROOT, 'book-src', 'fonts')], sys_inputs={'mode': mode, 'paper': os.environ.get('PAPER', 'b5')})
     run(src, output=os.path.join(out, f'{name}_{label}.pdf'), **kw)
     if '--png' in sys.argv:
         run(src, output=os.path.join(out, f'{name}_{label}-{{p}}.png'), format='png', ppi=int(os.environ.get('PPI', 80)), **kw)
