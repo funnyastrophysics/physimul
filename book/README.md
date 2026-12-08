@@ -83,3 +83,10 @@ Typst에서 쓰는 이름: `Kakao Small Sans`(얇게는 `카카오 작은글씨`
 - 그림은 비공개 저장소의 `slides/figs-01.typ`로 책 그림을 PNG(400ppi)로 뽑아 `slides/img/`에 둔다.
 - 만들기: `npm install pptxgenjs`(작업 공간에 없으면 아무 폴더에) → `NODE_PATH=<그 폴더>/node_modules node book/slides/build_01.js book-src/slides/img raw.pptx` → `python3 book/slides/animate.py raw.pptx 결과.pptx`
 - 수업 컴퓨터에 글꼴(나눔고딕 ExtraBold, 카카오 작은글씨, 강원교육새음)이 설치되어 있어야 같은 모양으로 보인다.
+
+## 나중에 할 일: 다른 선생님·다른 과목도 쓰게 하기 (2026-12-08 선생님 생각)
+
+지금은 배포하지 않음. 원하실 때 "교재 만들기 스킬로 묶어 줘"라고 하시면:
+- Claude 스킬(SKILL.md + 도구)로 묶는다: 받을 자료 목록 → `dump_hwpx.py`로 학습지 읽기 → 성취기준 정리 → `template.typ`로 원고 쓰기(편집 원칙) → `build.py`로 학생용·교사용 PDF → 수업 슬라이드.
+- 과목 일반화가 필요한 곳: `template.typ`의 THEME(과목 색 추가, 예: 화학·물질과 에너지·화학 반응의 세계), 표지 그림(`cover/art.py`는 물리 그림이라 과목별로 새로 그림), 성취기준(과목별 성취수준 문서를 받아 `curriculum/extract.py`를 그 과목에 맞게), 부록(과목별 상수·표).
+- 학습지·교과서·글꼴은 각 선생님이 자기 것을 쓰고, 교과서 사용 허락도 각자 받아야 한다. 맑은 고딕 같은 비공개 글꼴은 스킬에 넣지 않는다(KERIS 안심 글꼴 안내만).
