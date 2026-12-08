@@ -67,24 +67,25 @@
   context {
     let t = C.get()
     place(top + left, dx: -18mm, dy: -20mm, rect(width: 182mm, height: 96mm, fill: t.main))
-    place(top + left, dx: 0mm, dy: 8mm, text(font: HEAD, size: 90pt, fill: white.transparentize(15%))[#num])
-    place(top + left, dx: 0mm, dy: 46mm, block[
+    place(top + left, dx: 0mm, dy: 2mm, text(font: HEAD, size: 80pt, fill: white.transparentize(15%))[#num])
+    place(top + left, dx: 0mm, dy: 34mm, block[
       #text(size: 10pt, fill: white, tracking: 2pt, weight: "bold")[#upper(en)]
-      #v(1mm)
+      #v(2mm)
       #text(font: HEAD, size: 30pt, fill: white)[#title]
     ])
     v(84mm)
+    // 중단원과 소단원: 중단원 제목 바로 아래에 소단원을 붙이고, 중단원끼리는 넉넉히 띄운다
     for (i, p) in parts.enumerate() {
-      block(below: 4mm, {
+      block(above: if i == 0 { 0mm } else { 7mm }, below: 0mm, {
         text(font: HEAD, size: 13pt, fill: t.deep)[#(i + 1) #h(2mm) #p.at(0)]
-        v(1mm)
+        v(3mm, weak: true)
+        set par(spacing: 0.7em)
         for (j, s) in p.at(1).enumerate() {
-          box(width: 100%, inset: (left: 7mm), text(size: 10pt)[#text(fill: t.main, weight: "bold")[0#(j + 1)] #h(2mm) #s])
-          linebreak()
+          block(above: 1.8mm, below: 0mm, inset: (left: 7mm), text(size: 10pt)[#text(fill: t.main, weight: "bold")[0#(j + 1)] #h(2mm) #s])
         }
       })
     }
-    v(4mm)
+    v(9mm)
     block(width: 100%, fill: t.soft, inset: 4mm, radius: 2pt, {
       text(font: HEAD, size: 10pt, fill: t.deep)[이 단원의 성취기준]
       v(1.5mm)
