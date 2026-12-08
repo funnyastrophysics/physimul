@@ -75,3 +75,11 @@ Typst에서 쓰는 이름: `Kakao Small Sans`(얇게는 `카카오 작은글씨`
 
 `book-src/phys/물리학.typ`(비공개 저장소 `phys/`): 표지 → 책 정보·QR(책 이름, 지은이, 이용 안내) → 차례(쪽 번호 자동) → 오리엔테이션 3쪽(`00_오리엔테이션.typ`: '왜 배울까?' 정답은 ④ 대학 가려고, 한 학기 지도·생존 수칙, 책 사용 설명서) → Ⅰ·Ⅱ·Ⅲ단원(`#include`) → 부록(`99_부록.typ`: 물리 상수, 단위 접두어, 그리스 문자; 틀의 `extra-chapter`로 차례에 나옴). 쪽 번호는 Ⅰ단원 도입 쪽이 1쪽이고 책 전체로 이어지며, 대단원은 홀수 쪽에서 시작한다.
 `python3 book/build.py book-src/phys/물리학.typ 물리학` → `book-src/out/물리학_학생용.pdf`, `물리학_교사용.pdf`. QR 그림은 `phys/qr-site.svg`.
+
+## 수업 슬라이드 (PowerPoint)
+
+책과 같은 색·글꼴·말투로 만든 빈칸 채우기용 .pptx. 빈칸 번호는 책과 같고, 오른쪽 '정답' 칸의 답이 클릭할 때마다 하나씩 나타난다.
+- `book/slides/build_01.js`: Ⅰ-01 슬라이드(pptxgenjs, 16:9). `book/slides/animate.py`: 이름이 `ans-NN`인 도형에 '클릭하면 나타나기' 애니메이션을 넣음.
+- 그림은 비공개 저장소의 `slides/figs-01.typ`로 책 그림을 PNG(400ppi)로 뽑아 `slides/img/`에 둔다.
+- 만들기: `npm install pptxgenjs`(작업 공간에 없으면 아무 폴더에) → `NODE_PATH=<그 폴더>/node_modules node book/slides/build_01.js book-src/slides/img raw.pptx` → `python3 book/slides/animate.py raw.pptx 결과.pptx`
+- 수업 컴퓨터에 글꼴(나눔고딕 ExtraBold, 카카오 작은글씨, 강원교육새음)이 설치되어 있어야 같은 모양으로 보인다.
