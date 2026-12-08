@@ -51,6 +51,23 @@
     titleblock(t)
     eq(t, $arrow(E) = k q / r^2 hat(r)$)
     footer(t)
+  } else if design == "G" {
+    titleblock(t)
+    let m(s) = text(size: 9.5pt, fill: t.deep, s)
+    at(69.5, 174.5, m($F$)); at(137.5, 174.5, m($F'$))
+    eq(t, $1 / a + 1 / b = 1 / f$)
+    footer(t)
+  } else if design == "H" {
+    titleblock(t)
+    let m(s) = text(size: 8.5pt, fill: t.deep, s)
+    at(171, 219.6, m($n = 1$)); at(171, 137.1, m($n = 2$)); at(171, 121.4, m($n = 3$)); at(171, 108.8, m($n = infinity$))
+    place(top + right, dx: -14mm, dy: 150mm, text(size: 9.5pt, fill: t.main, $E_n = - 13.6 / n^2 "eV"$))
+    footer(t)
+  } else if design == "I" {
+    titleblock(t)
+    at(154, 167, text(size: 10pt, fill: t.deep, $arrow(v)$))
+    eq(t, $m_1 v_1 + m_2 v_2 = m_1 v'_1 + m_2 v'_2$)
+    footer(t)
   } else {
     titleblock(t)
     eq(t, $d sin theta = m lambda$)

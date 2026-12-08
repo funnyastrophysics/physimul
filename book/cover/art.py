@@ -109,3 +109,75 @@ if __name__ == '__main__':
         for tk, t in THEMES.items():
             open(os.path.join(OUT, f'{name}-{tk}.svg'), 'w').write(f(t))
     print('ok')
+
+# ── 물리학 후보 G·H·I ──
+def band(t): return f'<rect x="0" y="{BAND}" width="{W}" height="{H-BAND}" fill="{t["main"]}"/>'
+
+# G. 볼록 렌즈와 세 광선
+def lens(t):
+    ax = 172; L = 105; f = 34; a = 64; ho = 26
+    b_ = a*f/(a-f); hi = -ho*b_/a
+    ox, ix = L-a, L+b_
+    tip_o = (ox, ax-ho); tip_i = (ix, ax-hi)
+    b = f'<rect width="{W}" height="{H}" fill="white"/>'
+    b += f'<line x1="0" y1="{ax}" x2="{W}" y2="{ax}" stroke="{t["main"]}" stroke-width="0.35" opacity="0.6"/>'
+    b += f'<ellipse cx="{L}" cy="{ax}" rx="5" ry="52" fill="{t["soft"]}" stroke="{t["main"]}" stroke-width="0.6"/>'
+    for fx in (L-f, L+f): b += f'<circle cx="{fx}" cy="{ax}" r="1.3" fill="{t["deep"]}"/>'
+    rays = [[tip_o, (L, tip_o[1]), tip_i], [tip_o, tip_i], [tip_o, (L, tip_i[1]), tip_i]]
+    for r in rays:
+        b += f'<polyline points="{pl(r)}" fill="none" stroke="{t["main"]}" stroke-width="0.6"/>'
+        # 이어서 조금 더 연장
+        (x1, y1), (x2, y2) = r[-2], r[-1]; k = 18/(x2-x1)
+        b += f'<line x1="{x2}" y1="{y2}" x2="{x2+18}" y2="{y2+(y2-y1)*k:.2f}" stroke="{t["main"]}" stroke-width="0.6" opacity="0.4"/>'
+    b += arrow(ox, ax, *tip_o, t['deep'], 1.2, 4)
+    b += arrow(ix, ax, *tip_i, t['main'], 1.2, 4, 0.7)
+    return svg(b + band(t)), dict(F=(L-f, ax), F2=(L+f, ax))
+
+# H. 수소 원자의 에너지 준위와 선 스펙트럼
+def levels(t):
+    yE = lambda n: 112 + (13.6/n**2)/13.6*110 if n else 112
+    b = f'<rect width="{W}" height="{H}" fill="white"/>'
+    for n in list(range(1, 8)) + [0]:
+        y = yE(n); dash = ' stroke-dasharray="2 1.5"' if n == 0 else ''
+        b += f'<line x1="22" y1="{y:.2f}" x2="168" y2="{y:.2f}" stroke="{t["deep"]}" stroke-width="{0.7 if n in (1,2) else 0.45}" opacity="{1 if n in (0,1,2,3) else 0.6}"{dash}/>'
+    for i, n in enumerate(range(2, 6)): b += arrow(36 + i*9, yE(n), 36 + i*9, yE(1), t['deep'], 0.7, 3)
+    for i, n in enumerate(range(3, 7)): b += arrow(96 + i*10, yE(n), 96 + i*10, yE(2), t['main'], 0.7, 3)
+    b += band(t)
+    for lam in (656.3, 486.1, 434.0, 410.2):
+        x = 22 + (lam-380)/(700-380)*146
+        b += f'<rect x="{x-0.5:.2f}" y="{BAND+6}" width="1" height="20" fill="white"/>'
+    b += f'<line x1="22" y1="{BAND+28}" x2="168" y2="{BAND+28}" stroke="white" stroke-width="0.3" opacity="0.6"/>'
+    return svg(b), {n: yE(n) for n in (1, 2, 3, 0)}
+
+# I. 뉴턴의 요람 (운동량·에너지 보존)
+def cradle(t):
+    top = 112; Lr = 72; r = 7.6; n = 5; x0 = 105 - (n-1)*r
+    b = f'<rect width="{W}" height="{H}" fill="white"/>'
+    b += f'<rect x="{x0-22}" y="{top-3}" width="{(n-1)*2*r+44}" height="3" rx="1.5" fill="{t["deep"]}"/>'
+    th = math.radians(38)
+    for i in range(n):
+        px = x0 + 2*r*i
+        if i == 0:
+            bx, by = px - Lr*math.sin(th), top + Lr*math.cos(th)
+            # 지나온 자리(잔상)
+            for k, a_ in enumerate((0.12, 0.22)):
+                ang = th*(k+1)/3
+                gx, gy = px - Lr*math.sin(ang), top + Lr*math.cos(ang)
+                b += f'<circle cx="{gx:.2f}" cy="{gy:.2f}" r="{r}" fill="{t["main"]}" opacity="{a_}"/>'
+            # 호
+            pts = [(px - (Lr+r+5)*math.sin(th*j/40), top + (Lr+r+5)*math.cos(th*j/40)) for j in range(41)]
+            b += f'<polyline points="{pl(pts)}" fill="none" stroke="{t["main"]}" stroke-width="0.5" stroke-dasharray="1.6 1.4"/>'
+        else:
+            bx, by = px, top + Lr
+        b += f'<line x1="{px}" y1="{top}" x2="{bx:.2f}" y2="{by:.2f}" stroke="{t["deep"]}" stroke-width="0.4"/>'
+        b += f'<circle cx="{bx:.2f}" cy="{by:.2f}" r="{r}" fill="{t["main"] if i else t["deep"]}"/>'
+        b += f'<circle cx="{bx-2.4:.2f}" cy="{by-2.6:.2f}" r="{r*0.28:.2f}" fill="white" opacity="0.45"/>'
+    xe = x0 + 2*r*(n-1)
+    b += arrow(xe + r + 4, top + Lr, xe + r + 22, top + Lr, t['deep'], 0.8, 3.4)
+    b += f'<line x1="{x0-30}" y1="{top+Lr+r+0.3}" x2="{xe+30}" y2="{top+Lr+r+0.3}" stroke="{t["main"]}" stroke-width="0.3" opacity="0.5"/>'
+    return svg(b + band(t)), dict(v=(xe + r + 13, top + Lr - 6))
+
+if __name__ == '__main__':
+    t = THEMES['phys']
+    for name, f in (('G', lens), ('H', levels), ('I', cradle)):
+        s, info = f(t); open(os.path.join(OUT, f'{name}-phys.svg'), 'w').write(s); print(name, info)
