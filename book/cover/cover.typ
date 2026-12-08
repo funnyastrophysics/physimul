@@ -1,27 +1,29 @@
 // 물리 느낌 표지 D·E·F. 무늬는 art.py가 만든 SVG. 글꼴: 나눔고딕 ExtraBold(제목), 카카오 작은글씨(나머지)
 #let THEMES = (
   phys: (main: rgb("#38A3EC"), deep: rgb("#0E62AD"), soft: rgb("#E8F5FE"),
-         title: "물리학", en: "PHYSICS", units: "힘과 에너지 · 전기와 자기 · 빛과 물질"),
+         title: ("PHYSICS",), en: "PHYSICS", units: "힘과 에너지 · 전기와 자기 · 빛과 물질"),
   mech: (main: rgb("#1565C0"), deep: rgb("#0B3F80"), soft: rgb("#E6EFFA"),
-         title: "역학과 에너지", en: "MECHANICS & ENERGY", units: "시공간과 운동 · 열과 에너지 · 탄성파와 소리"),
+         title: ("MECHANICS", "& ENERGY"), en: "MECHANICS & ENERGY", units: "시공간과 운동 · 열과 에너지 · 탄성파와 소리"),
   emq:  (main: rgb("#0D2B5E"), deep: rgb("#0D2B5E"), soft: rgb("#E5EAF3"),
-         title: "전자기와 양자", en: "ELECTROMAGNETISM & QUANTUM", units: "전자기적 상호작용 · 빛과 정보통신 · 양자와 미시세계"),
+         title: ("ELECTROMAGNETISM", "& QUANTUM"), en: "ELECTROMAGNETISM & QUANTUM", units: "전자기적 상호작용 · 빛과 정보통신 · 양자와 미시세계"),
 )
 #let head = "NanumGothic"
 #let body = "Kakao Small Sans"
-#let subtitle = "개념과 탐구로 읽는 물리"
 #let author = "이정태 지음"
 
-#set page(paper: "a4", margin: 0pt)
+// 판형 B5(182×257mm). 그림은 A4(210×297) 좌표로 그리고 86.67%로 줄인다(B5 ≈ A4 × 0.8667).
+#set page(width: 182mm, height: 257mm, margin: 0pt)
 #set text(font: body, lang: "ko")
 
 #let at(x, y, c) = place(top + left, dx: x * 1mm, dy: y * 1mm, c)
 
 #let titleblock(t, y: 22) = {
-  at(20, y, text(size: 9pt, fill: t.main, weight: "bold", tracking: 2.5pt)[#t.en])
-  at(19, y + 9, text(font: head, size: if t.title.len() > 9 { 50pt } else { 62pt }, fill: t.deep)[#t.title])
-  at(20, y + 38, text(size: 14pt, fill: t.deep.lighten(10%))[#subtitle])
-  at(20, y + 47, text(size: 9pt, fill: t.main)[2022 개정 교육과정 · 고등학교])
+  at(20.5, y, text(font: head, size: 16pt, fill: t.main, tracking: 4pt)[HIGH SCHOOL])
+  let one = t.title.len() == 1
+  let sz = if one { 68pt } else { 44pt }
+  for (i, line) in t.title.enumerate() {
+    at(19, y + 9 + i * 17, text(font: head, size: sz, fill: t.deep, tracking: if one { 1pt } else { 0pt })[#line])
+  }
 }
 
 #let footer(t, y: 262, color: white) = at(20, y, block(width: 170mm)[
@@ -35,7 +37,7 @@
 // 과목마다 그림: 물리학 = 뉴턴의 요람(I), 역학과 에너지 = 포물선 운동(D), 전자기와 양자 = 슈뢰딩거의 고양이(J)
 #let DESIGN = (phys: "I", mech: "D", emq: "J")
 
-#let cover(design, key) = {
+#let cover-a4(design, key) = {
   let t = THEMES.at(key)
   at(0, 0, image("art/" + design + "-" + key + ".svg", width: 210mm))
   if design == "D" {
@@ -78,5 +80,8 @@
     footer(t)
   }
 }
+
+#let cover(design, key) = place(top + left, scale(86.667%, origin: top + left, reflow: false,
+  box(width: 210mm, height: 297mm, clip: true, cover-a4(design, key))))
 
 #for k in ("phys", "mech", "emq") { cover(DESIGN.at(k), k); pagebreak(weak: true) }
