@@ -34,11 +34,11 @@
     margin: if PAPER == "b5" { (top: 20mm, bottom: 20mm, inside: 18mm, outside: 16mm) } else { (top: 22mm, bottom: 22mm, inside: 20mm, outside: 18mm) },
     header: context {
       let t = C.get()
-      let p = here().page()
+      let p = counter(page).get().first()   // 책에 찍히는 쪽 번호
       let u = unit-title.get(); let s = sub-title.get()
       if u == "" { return }
       // 중단원이 시작하는 쪽에는 머리글을 쓰지 않는다(앞 중단원 이름이 남는 것 방지)
-      if query(<part-start>).any(m => m.location().page() == p) { return }
+      if query(<part-start>).any(m => m.location().page() == here().page()) { return }
       set text(size: 7.5pt, fill: t.deep)
       let lab = [#u #h(2mm) #text(fill: t.main)[|] #h(2mm) #s]
       if calc.odd(p) { align(right, lab) } else { align(left, lab) }
@@ -47,7 +47,7 @@
     },
     footer: context {
       let t = C.get()
-      let p = here().page()
+      let p = counter(page).get().first()   // 책에 찍히는 쪽 번호
       set text(size: 7pt, fill: GRAY)
       let num = box(fill: t.main, inset: (x: 2.2mm, y: 1.4mm), radius: 1pt, text(fill: white, weight: "bold", size: 8pt)[#p])
       let cr = [© 2026 이정태 · 수업용 자료, 무단 배포 금지]
@@ -70,6 +70,7 @@
 #let unit-opener(num, title, en, parts: (), standards: ()) = {
   pagebreak(weak: true, to: "odd")
   unit-title.update(""); sub-title.update("")
+  [#metadata((num: num, title: title, en: en)) <unit-start>]
   context {
     let t = C.get()
     place(top + left, dx: if PAPER == "b5" { -18mm } else { -20mm }, dy: if PAPER == "b5" { -20mm } else { -22mm }, rect(width: PAGE.at(0), height: 100mm, fill: t.main))
@@ -317,4 +318,32 @@
   T(x0 - 1.5, y0 + 1.8, text(size: 7pt)[0])
   if xl != none { T(x0 + w, y0 + 3.2, text(size: 7.5pt, xl), anchor: right + horizon) }
   if yl != none { T(x0 + 1.5, y0 - h - 1, text(size: 7.5pt, yl), anchor: left + bottom) }
+}
+
+// ── 책 전체 차례: 대단원·중단원·절과 쪽 번호 ──
+#let book-toc() = context {
+  let t = C.get()
+  let marks = query(<unit-start>).map(m => (kind: "unit", m: m)) + query(<part-start>).map(m => (kind: "part", m: m)) + query(<sec-start>).map(m => (kind: "sec", m: m))
+  marks = marks.sorted(key: x => (x.m.location().page(), x.m.location().position().y))
+  let pg(m) = str(counter(page).at(m.location()).first())
+  let leader = box(width: 1fr, inset: (x: 2mm), repeat(gap: 1.2mm, text(fill: t.line)[·]))
+  text(font: HEAD, size: 26pt, fill: t.deep)[차례]
+  v(10mm)
+  let pi = 0; let si = 0
+  for x in marks {
+    if x.kind == "unit" {
+      pi = 0
+      block(above: 9mm, below: 0mm, grid(columns: (auto, 1fr, auto), align: (left + bottom, bottom, right + bottom),
+        box(fill: t.main, inset: (x: 3mm, y: 2mm), radius: 2pt, text(font: HEAD, size: 14pt, fill: white)[#x.m.value.num #h(2mm) #x.m.value.title]),
+        leader, text(font: HEAD, size: 12pt, fill: t.deep)[#pg(x.m)]))
+    } else if x.kind == "part" {
+      pi += 1; si = 0
+      block(above: 6mm, below: 0mm, inset: (left: 4mm), grid(columns: (auto, 1fr, auto), align: (left + bottom, bottom, right + bottom),
+        text(font: HEAD, size: 12.5pt, fill: t.deep)[#pi #h(2mm) #x.m.value], leader, text(font: HEAD, size: 11pt, fill: t.deep)[#pg(x.m)]))
+    } else {
+      si += 1
+      block(above: 3mm, below: 0mm, inset: (left: 11mm), grid(columns: (auto, 1fr, auto), align: (left + bottom, bottom, right + bottom),
+        text(size: 10.2pt)[#text(fill: t.main, weight: "bold")[0#si] #h(2mm) #x.m.value], leader, text(size: 10pt, fill: GRAY)[#pg(x.m)]))
+    }
+  }
 }
