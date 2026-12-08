@@ -296,10 +296,16 @@
 }
 
 // ── 확인 문제 ──
+// 확인 문제 묶음: 문제끼리 붙어 다니고(한 쪽에), 문제 사이와 묶음 아래에 남는 공간을 고르게 나눈다
+#let practice(body) = {
+  body
+  block(height: 0pt, above: 0pt, below: 0pt)   // 마지막 문제가 붙을 빈 덩어리(묶음의 끝)
+  v(1fr, weak: true)
+}
 #let practice-head() = context {
   let t = C.get()
   prob-no.update(0)
-  block(above: 6mm, below: 3mm, sticky: true, {
+  block(above: 10mm, below: 3mm, sticky: true, {
     box(fill: t.deep, inset: (x: 2.5mm, y: 1.4mm), radius: 1.5pt, text(font: HEAD, fill: white, size: 10pt)[확인 문제])
     h(2mm); box(width: 1fr, line(length: 100%, stroke: 0.6pt + t.deep))
   })
@@ -309,16 +315,22 @@
   context {
     let t = C.get()
     let n = prob-no.get().first()
-    block(width: 100%, below: 10mm, breakable: false, grid(columns: (7mm, 1fr), gutter: 0mm,
+    // sticky: 한 묶음의 문제들이 서로 붙어 다녀 한 쪽에 함께 놓인다
+    block(width: 100%, below: 10mm, breakable: false, sticky: true, grid(columns: (7mm, 1fr), gutter: 0mm,
       text(font: HEAD, size: 11pt, fill: t.main)[#if n < 10 [0]#n],
       {
         body
         v(1mm)
-        block(width: 100%, height: space, if TEACHER and ans != none {
-          block(width: 100%, fill: rgb("#FFF4F1"), inset: (x: 3mm, y: 2mm), radius: 2pt, text(size: 8.6pt)[#text(fill: ANS, weight: "bold")[정답] #ans #if sol != none [#h(2mm) #text(fill: GRAY)[|] #h(2mm) #sol]])
+        // 풀이 칸은 space와 교사용 정답 높이 중 큰 쪽
+        layout(sz => {
+          let abox = block(width: 100%, fill: rgb("#FFF4F1"), inset: (x: 3mm, y: 2mm), radius: 2pt, text(size: 8.6pt)[#text(fill: ANS, weight: "bold")[정답] #ans #if sol != none [#h(2mm) #text(fill: GRAY)[|] #h(2mm) #sol]])
+          let need = if ans != none { measure(block(width: sz.width, abox)).height + 1mm } else { 0mm }
+          block(width: 100%, height: calc.max(space, need), if TEACHER and ans != none { abox })
         })
       }))
   }
+  // 문제 사이에도 남는 공간을 고르게 나눈다
+  v(1fr, weak: true)
 }
 // 보기
 #let bogi(..items) = context {
