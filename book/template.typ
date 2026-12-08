@@ -4,6 +4,8 @@
 #let MODE = sys.inputs.at("mode", default: "student")
 // 판형: --input paper=a4 | b5 | tb(교과서 210×275) | ref(참고서 210×265). 기본 a4 (2026-12-08 A4로 정함)
 #let PAPER = sys.inputs.at("paper", default: "a4")
+// 쪽 아래 빈 곳이 크면 메모 칸을 채운다: --input memo=off 로 끔
+#let MEMO = sys.inputs.at("memo", default: "on") == "on"
 #let PAGE = (b5: (182mm, 257mm), a4: (210mm, 297mm), tb: (210mm, 275mm), ref: (210mm, 265mm)).at(PAPER)
 #let TEACHER = MODE == "teacher"
 
@@ -32,6 +34,27 @@
   set page(
     width: PAGE.at(0), height: PAGE.at(1),
     margin: if PAPER == "b5" { (top: 20mm, bottom: 20mm, inside: 18mm, outside: 16mm) } else { (top: 22mm, bottom: 22mm, inside: 20mm, outside: 18mm) },
+    background: context {
+      if not MEMO { return }
+      let t = C.get()
+      let p = here().page()
+      let ends = query(<blk-end>).filter(m => m.location().page() == p)
+      if ends.len() == 0 { return }
+      let y = calc.max(..ends.map(m => m.location().position().y))
+      let mt = if PAPER == "b5" { 20mm } else { 22mm }
+      let mi = if PAPER == "b5" { 18mm } else { 20mm }
+      let mo = if PAPER == "b5" { 16mm } else { 18mm }
+      let lx = if calc.odd(p) { mi } else { mo }
+      let w = PAGE.at(0) - mi - mo
+      let y0 = y + 9mm
+      let h = PAGE.at(1) - mt - y0
+      if h < 38mm { return }
+      place(top + left, dx: lx, dy: y0, block(width: w, height: h, radius: 3pt, stroke: 0.6pt + t.line, inset: (x: 4mm, y: 3mm), {
+        text(font: HEAD, size: 8.5pt, fill: t.main, tracking: 1.5pt)[MEMO]
+        let n = int((h - 12mm) / 8mm)
+        for i in range(n) { place(top + left, dy: 9mm + i * 8mm, line(length: 100%, stroke: (paint: t.line, thickness: 0.4pt, dash: "dotted"))) }
+      }))
+    },
     header: context {
       let t = C.get()
       let p = counter(page).get().first()   // 책에 찍히는 쪽 번호
@@ -152,7 +175,7 @@
 }
 
 // 한 덩어리: 소제목 하나의 내용 전체를 한 쪽에 모은다(쪽이 넘어가면 통째로 다음 쪽으로)
-#let keep(body) = block(width: 100%, breakable: false, above: 10mm, body)
+#let keep(body) = block(width: 100%, breakable: false, above: 10mm, { body; [#metadata("end") <blk-end>] })
 
 // 소제목 아래 단계(작은 제목): ▸ + 나눔고딕
 #let subhead(body) = context {
