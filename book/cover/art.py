@@ -151,7 +151,7 @@ def levels(t):
 
 # I. 뉴턴의 요람 (운동량·에너지 보존)
 def cradle(t):
-    top = 112; Lr = 72; r = 7.6; n = 5; x0 = 105 - (n-1)*r
+    top = 130; Lr = 72; r = 7.6; n = 5; x0 = 105 - (n-1)*r
     b = f'<rect width="{W}" height="{H}" fill="white"/>'
     b += f'<rect x="{x0-22}" y="{top-3}" width="{(n-1)*2*r+44}" height="3" rx="1.5" fill="{t["deep"]}"/>'
     th = math.radians(38)
@@ -177,7 +177,50 @@ def cradle(t):
     b += f'<line x1="{x0-30}" y1="{top+Lr+r+0.3}" x2="{xe+30}" y2="{top+Lr+r+0.3}" stroke="{t["main"]}" stroke-width="0.3" opacity="0.5"/>'
     return svg(b + band(t)), dict(v=(xe + r + 13, top + Lr - 6))
 
+# J. 슈뢰딩거의 고양이: 상자 속 고양이, 왼쪽 반은 채움(살아 있음) 오른쪽 반은 점선(죽음) — 두 상태의 중첩
+def cat(t):
+    cx = 105
+    head = f'<circle cx="{cx}" cy="170" r="13"/>'
+    ears = f'<polygon points="94,162 91.5,148.5 102.5,158"/><polygon points="116,162 118.5,148.5 107.5,158"/>'
+    body = f'<path d="M 97,181 C 86,188 81,205 83,226 L 127,226 C 129,205 124,188 113,181 Z"/>'
+    tail = '<path d="M 125,202 C 141,204 147,190 139,180" fill="none" stroke-width="3.2" stroke-linecap="round"/>'
+    shape = head + ears + body
+    defs = (f'<clipPath id="L"><rect x="0" y="0" width="{cx}" height="{H}"/></clipPath>'
+            f'<clipPath id="R"><rect x="{cx}" y="0" width="{W-cx}" height="{H}"/></clipPath>')
+    g = f'<g transform="translate({cx},{BAND}) scale(1.38) translate({-cx},{-BAND})">'
+    # 상자 뒤쪽 테두리
+    g += f'<polyline points="60,196 72,186 162,186 150,196" fill="{t["soft"]}" stroke="{t["deep"]}" stroke-width="0.5"/>'
+    # 고양이: 왼쪽 채움, 오른쪽 점선
+    g += f'<g clip-path="url(#L)" fill="{t["deep"]}" stroke="{t["deep"]}">{shape}{tail}</g>'
+    # 오른쪽: 굵은 점선 테두리를 그린 뒤 흰색으로 속을 덮으면 바깥 윤곽만 남는다
+    tailp = '<path d="M 125,202 C 141,204 147,190 139,180" fill="none"/>'
+    g += f'<g clip-path="url(#R)" fill="none" stroke="{t["main"]}" stroke-width="1.5" stroke-dasharray="1.8 1.3">{shape}{tailp}</g>'
+    g += f'<g clip-path="url(#R)" fill="white" stroke="none">{shape}</g>'
+    # 눈: 왼쪽 뜬 눈, 오른쪽 ×
+    g += f'<ellipse cx="100" cy="169" rx="1.5" ry="2.1" fill="white"/>'
+    g += f'<path d="M 108.3,167.3 L 111.7,170.7 M 111.7,167.3 L 108.3,170.7" stroke="{t["main"]}" stroke-width="0.8"/>'
+    g += f'<line x1="{cx}" y1="146" x2="{cx}" y2="196" stroke="{t["main"]}" stroke-width="0.3" opacity="0.6"/>'
+    # 상자 앞면, 옆면, 열린 덮개
+    g += f'<polygon points="150,196 162,186 162,218 150,228" fill="{t["soft"]}" stroke="{t["deep"]}" stroke-width="0.5"/>'
+    g += f'<rect x="60" y="196" width="90" height="32" fill="white" stroke="{t["deep"]}" stroke-width="0.6"/>'
+    g += f'<polygon points="60,196 72,186 58,172 46,182" fill="white" stroke="{t["deep"]}" stroke-width="0.5"/>'
+    g += f'<polygon points="150,196 162,186 177,180 165,190" fill="white" stroke="{t["deep"]}" stroke-width="0.5"/>'
+    # 앞면의 방사능 표시(작게)
+    g += f'<circle cx="138" cy="212" r="5" fill="none" stroke="{t["main"]}" stroke-width="0.5"/><circle cx="138" cy="212" r="0.9" fill="{t["main"]}"/>'
+    for k in range(3):
+        a = math.radians(90 + 120*k)
+        p0 = (138 + 1.6*math.cos(a-0.5), 212 - 1.6*math.sin(a-0.5)); p1 = (138 + 4.2*math.cos(a-0.5), 212 - 4.2*math.sin(a-0.5))
+        p2 = (138 + 4.2*math.cos(a+0.5), 212 - 4.2*math.sin(a+0.5)); p3 = (138 + 1.6*math.cos(a+0.5), 212 - 1.6*math.sin(a+0.5))
+        g += f'<polygon points="{pl([p0,p1,p2,p3])}" fill="{t["main"]}"/>'
+    g += '</g>'
+    return svg(f'<rect width="{W}" height="{H}" fill="white"/>' + g + band(t), defs), {}
+
 if __name__ == '__main__':
-    t = THEMES['phys']
-    for name, f in (('G', lens), ('H', levels), ('I', cradle)):
-        s, info = f(t); open(os.path.join(OUT, f'{name}-phys.svg'), 'w').write(s); print(name, info)
+    os.makedirs(OUT, exist_ok=True)
+    for name, f in (('D', projectile), ('E', dipole), ('F', slit)):
+        for tk, t in THEMES.items():
+            open(os.path.join(OUT, f'{name}-{tk}.svg'), 'w').write(f(t))
+    for name, f in (('G', lens), ('H', levels), ('I', cradle), ('J', cat)):
+        for tk, t in THEMES.items():
+            open(os.path.join(OUT, f'{name}-{tk}.svg'), 'w').write(f(t)[0])
+    print('ok')

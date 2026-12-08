@@ -32,8 +32,8 @@
 
 #let eq(t, e) = place(top + right, dx: -14mm, dy: 104mm, text(size: 9.5pt, fill: t.main, e))
 
-// 과목마다 그림: 물리학 = 빛의 간섭(F), 역학과 에너지 = 포물선 운동(D), 전자기와 양자 = 전기력선(E)
-#let DESIGN = (phys: "F", mech: "D", emq: "E")
+// 과목마다 그림: 물리학 = 뉴턴의 요람(I), 역학과 에너지 = 포물선 운동(D), 전자기와 양자 = 슈뢰딩거의 고양이(J)
+#let DESIGN = (phys: "I", mech: "D", emq: "J")
 
 #let cover(design, key) = {
   let t = THEMES.at(key)
@@ -65,8 +65,12 @@
     footer(t)
   } else if design == "I" {
     titleblock(t)
-    at(154, 167, text(size: 10pt, fill: t.deep, $arrow(v)$))
+    at(154, 185, text(size: 10pt, fill: t.deep, $arrow(v)$))
     eq(t, $m_1 v_1 + m_2 v_2 = m_1 v'_1 + m_2 v'_2$)
+    footer(t)
+  } else if design == "J" {
+    titleblock(t)
+    eq(t, $|psi chevron.r = 1 / sqrt(2) (|"살아 있음" chevron.r + |"죽음" chevron.r)$)
     footer(t)
   } else {
     titleblock(t)
