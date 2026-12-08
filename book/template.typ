@@ -266,7 +266,7 @@
   context {
     let t = C.get()
     let n = prob-no.get().first()
-    block(width: 100%, below: 4mm, breakable: false, grid(columns: (7mm, 1fr), gutter: 0mm,
+    block(width: 100%, below: 10mm, breakable: false, grid(columns: (7mm, 1fr), gutter: 0mm,
       text(font: HEAD, size: 11pt, fill: t.main)[#if n < 10 [0]#n],
       {
         body
