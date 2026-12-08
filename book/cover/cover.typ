@@ -1,11 +1,11 @@
 // 물리 느낌 표지 D·E·F. 무늬는 art.py가 만든 SVG. 글꼴: 나눔고딕 ExtraBold(제목), 카카오 작은글씨(나머지)
 #let THEMES = (
   phys: (main: rgb("#38A3EC"), deep: rgb("#0E62AD"), soft: rgb("#E8F5FE"),
-         title: ("PHYSICS",), en: "PHYSICS", units: "힘과 에너지 · 전기와 자기 · 빛과 물질"),
+         title: "물리학", en: "PHYSICS", units: "힘과 에너지 · 전기와 자기 · 빛과 물질"),
   mech: (main: rgb("#1565C0"), deep: rgb("#0B3F80"), soft: rgb("#E6EFFA"),
-         title: ("MECHANICS", "& ENERGY"), en: "MECHANICS & ENERGY", units: "시공간과 운동 · 열과 에너지 · 탄성파와 소리"),
+         title: "역학과 에너지", en: "MECHANICS & ENERGY", units: "시공간과 운동 · 열과 에너지 · 탄성파와 소리"),
   emq:  (main: rgb("#0D2B5E"), deep: rgb("#0D2B5E"), soft: rgb("#E5EAF3"),
-         title: ("ELECTROMAGNETISM", "& QUANTUM"), en: "ELECTROMAGNETISM & QUANTUM", units: "전자기적 상호작용 · 빛과 정보통신 · 양자와 미시세계"),
+         title: "전자기와 양자", en: "ELECTROMAGNETISM & QUANTUM", units: "전자기적 상호작용 · 빛과 정보통신 · 양자와 미시세계"),
 )
 #let head = "NanumGothic"
 #let body = "Kakao Small Sans"
@@ -17,13 +17,9 @@
 
 #let at(x, y, c) = place(top + left, dx: x * 1mm, dy: y * 1mm, c)
 
-#let titleblock(t, y: 22) = {
-  at(20.5, y, text(font: head, size: 16pt, fill: t.main, tracking: 4pt)[HIGH SCHOOL])
-  let one = t.title.len() == 1
-  let sz = if one { 68pt } else { 44pt }
-  for (i, line) in t.title.enumerate() {
-    at(19, y + 9 + i * 17, text(font: head, size: sz, fill: t.deep, tracking: if one { 1pt } else { 0pt })[#line])
-  }
+#let titleblock(t, y: 24) = {
+  at(20, y, text(size: 10pt, fill: t.main, weight: "bold", tracking: 2.5pt)[#t.en])
+  at(19, y + 9, text(font: head, size: if t.title.clusters().len() > 3 { 52pt } else { 64pt }, fill: t.deep)[#t.title])
 }
 
 #let footer(t, y: 262, color: white) = at(20, y, block(width: 170mm)[
