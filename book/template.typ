@@ -83,11 +83,21 @@
     // 중단원과 소단원: 중단원 제목 바로 아래에 소단원을 붙이고, 중단원끼리는 넉넉히 띄운다
     for (i, p) in parts.enumerate() {
       block(above: if i == 0 { 0mm } else { 8.5mm }, below: 0mm, {   // 다른 중단원끼리: 약 1줄
-        text(font: HEAD, size: 13pt, fill: t.deep)[#(i + 1) #h(2mm) #p.at(0)]
+        let pg(lbl, name) = {
+          let ms = query(lbl).filter(m => m.value == name)
+          if ms.len() == 0 { [] } else { str(counter(page).at(ms.first().location()).first()) }
+        }
+        let leader = box(width: 1fr, inset: (x: 2mm), repeat(gap: 1.2mm, text(fill: t.line)[·]))
+        grid(columns: (auto, 1fr, auto), align: (left + bottom, bottom, right + bottom),
+          text(font: HEAD, size: 13pt, fill: t.deep)[#(i + 1) #h(2mm) #p.at(0)], leader,
+          text(font: HEAD, size: 11pt, fill: t.deep)[#pg(<part-start>, p.at(0))])
         set par(spacing: 0.7em)
         for (j, s) in p.at(1).enumerate() {
           // 중단원 제목과 첫 소단원 사이는 조금 더(약 0.8줄), 소단원끼리는 약 0.5줄
-          block(above: if j == 0 { 6mm } else { 3mm }, below: 0mm, inset: (left: 7mm), text(size: 10pt)[#text(fill: t.main, weight: "bold")[0#(j + 1)] #h(2mm) #s])
+          block(above: if j == 0 { 4.5mm } else { 3mm }, below: 0mm, inset: (left: 7mm),
+            grid(columns: (auto, 1fr, auto), align: (left + bottom, bottom, right + bottom),
+              text(size: 10pt)[#text(fill: t.main, weight: "bold")[0#(j + 1)] #h(2mm) #s], leader,
+              text(size: 10pt, fill: GRAY)[#pg(<sec-start>, s)]))
         }
       })
     }
@@ -110,7 +120,7 @@
   pagebreak(weak: true)
   unit-title.update(unit); sub-title.update([#num. #title])
   fresh-part.update(true)
-  [#metadata(none) <part-start>]
+  [#metadata(title) <part-start>]
   context {
     let t = C.get()
     block(width: 100%, below: 5mm, {
@@ -128,6 +138,7 @@
   // 절은 새 쪽에서 시작(중단원 제목 바로 뒤는 그대로)
   context if not fresh-part.get() { pagebreak(weak: true) }
   fresh-part.update(false)
+  [#metadata(title) <sec-start>]
   blank-no.update(0)
   context {
     let t = C.get()
