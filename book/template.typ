@@ -278,6 +278,29 @@
   })
 }
 
+// 식 칸: 학생용은 빈 상자(직접 쓰기), 교사용은 상자 안에 식이 보인다. 두 판의 크기는 같다
+#let fbox(body, w: 62mm, h: 13mm) = context {
+  let t = C.get()
+  let f = text(fill: ANS, size: 11pt, body)
+  align(center, box(width: w, height: h, stroke: 0.8pt + t.main, radius: 2pt, align(center + horizon, if TEACHER { f } else { hide(f) })))
+}
+
+// 증명해 보기: 예제와 같은 모양, 풀이 칸에 직접 증명
+#let proof(body, sol: none, space: 24mm) = context {
+  let t = C.get()
+  block(width: 100%, inset: (x: 4mm, y: 3mm), radius: 2pt, stroke: (paint: t.main, thickness: 0.7pt, dash: "dashed"), breakable: false, {
+    box(fill: t.main, inset: (x: 2mm, y: 1mm), radius: 1.5pt, text(fill: white, size: 8pt, weight: "bold")[증명해 보기])
+    h(2mm)
+    body
+    v(1.5mm)
+    layout(sz => {
+      let solbox = block(width: 100%, fill: rgb("#FFF4F1"), inset: 3mm, radius: 2pt, text(size: 8.8pt)[#text(fill: ANS, weight: "bold")[증명] #h(1.5mm) #sol])
+      let need = if sol != none { measure(block(width: sz.width, solbox)).height + 1mm } else { 0mm }
+      block(width: 100%, height: calc.max(space, need), if TEACHER and sol != none { solbox })
+    })
+  })
+}
+
 // 그림: 그림(내용)과 설명, 출처
 #let fig(body, cap: none, src: none) = context {
   let t = C.get()
