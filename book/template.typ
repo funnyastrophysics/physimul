@@ -89,8 +89,9 @@
       text(font: HEAD, size: 10pt, fill: t.deep)[이 단원의 성취기준]
       v(1.5mm)
       set text(size: 8.3pt)
+      set par(leading: 0.95em)
       for s in standards {
-        block(below: 1.6mm, grid(columns: (22mm, 1fr), gutter: 1mm, text(fill: t.deep, weight: "bold")[[#s.at(0)]], s.at(1)))
+        block(below: 3.6mm, grid(columns: (22mm, 1fr), gutter: 1mm, text(fill: t.deep, weight: "bold")[[#s.at(0)]], s.at(1)))
       }
     })
   }
