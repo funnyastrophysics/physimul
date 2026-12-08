@@ -40,6 +40,8 @@ src/                  시뮬레이션 원본과 만드는 도구
   build.py                python3 build.py 이름1 이름2 ... → site/sim/<이름>/index.html
   practice/               기출문제를 만드는 도구 (4번 참고)
 practice-src/         기출문제 원본 그림 (GitHub에 올리지 않음, 작업 공간에만 있음)
+book/                 교재 만들기 도구와 성취기준 (book/README.md)
+book-src/             교재 원본 프린트·교과서 (GitHub에 올리지 않음)
 .github/workflows/pages.yml   site 폴더를 GitHub Pages로 내보내는 설정
 ```
 
@@ -229,6 +231,7 @@ PRACTICE_CODE=수업코드 node src/practice/encrypt.js practice-src/cut_hak  # 
 - 방법: hwpx(zip 속 XML)에서 글·그림·표·한글 수식을 꺼내고, 프로그램으로 쪽을 짜서 PDF로(작업 공간의 Chromium으로 HTML→PDF 가능, 설치 불필요. 한글 글꼴이 WenQuanYi뿐이라 글꼴 확보부터 확인). Typst도 가능하나 작업 공간에 없음(설치는 허락 필요) — 그 경우 .typ을 만들어 typst.app에서 PDF로.
 - 연습 문항은 직접 풀어 정답 확인. 한글 '그리기 개체'로 그린 도형은 옮기기 어려우니 그림으로 저장해 달라고 부탁.
 - 참고: 수업 원고 hwpx 만드는 도구와 hwpx 구조 메모는 `src/lesson-docs/README.md`.
+- 진행(2026-12-08): 2015·2022 프린트와 성취수준 문서를 받음(`book/README.md`). 성취기준·성취수준 51개를 `book/curriculum/`에 정리. 남은 것: 교과서 쪽, 글꼴, 견본 단원·학생용/교사용·판형·책 제목 결정.
 
 ### 그 밖에 남은 일
 
