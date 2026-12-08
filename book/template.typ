@@ -76,12 +76,12 @@
     v(84mm)
     // 중단원과 소단원: 중단원 제목 바로 아래에 소단원을 붙이고, 중단원끼리는 넉넉히 띄운다
     for (i, p) in parts.enumerate() {
-      block(above: if i == 0 { 0mm } else { 7mm }, below: 0mm, {
+      block(above: if i == 0 { 0mm } else { 8.5mm }, below: 0mm, {   // 다른 중단원끼리: 약 1줄
         text(font: HEAD, size: 13pt, fill: t.deep)[#(i + 1) #h(2mm) #p.at(0)]
-        v(3mm, weak: true)
+        v(3mm, weak: true)   // 같은 중단원 안: 약 0.5줄
         set par(spacing: 0.7em)
         for (j, s) in p.at(1).enumerate() {
-          block(above: 1.8mm, below: 0mm, inset: (left: 7mm), text(size: 10pt)[#text(fill: t.main, weight: "bold")[0#(j + 1)] #h(2mm) #s])
+          block(above: 3mm, below: 0mm, inset: (left: 7mm), text(size: 10pt)[#text(fill: t.main, weight: "bold")[0#(j + 1)] #h(2mm) #s])
         }
       })
     }
