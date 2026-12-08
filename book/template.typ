@@ -56,6 +56,8 @@
     },
   )
   set text(font: BODY, lang: "ko", size: if PAPER == "b5" { 9.4pt } else { 10.2pt })
+  // 한글은 어절(띄어쓰기) 단위로만 줄을 바꾼다: "쌍/으로", "힘/을"처럼 낱말이 갈라지지 않게
+  show regex("[가-힣]+"): it => box(it)
   set par(justify: true, leading: 0.82em, spacing: 1.5em)
   show math.equation: set text(font: "New Computer Modern Math")
   set table(stroke: 0.5pt + rgb("#C9D6E3"), inset: 2.2mm)
