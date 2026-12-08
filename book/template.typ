@@ -38,7 +38,7 @@
       let u = unit-title.get(); let s = sub-title.get()
       if u == "" { return }
       // 중단원이 시작하는 쪽에는 머리글을 쓰지 않는다(앞 중단원 이름이 남는 것 방지)
-      if query(<part-start>).any(m => m.location().page() == here().page()) { return }
+      if (query(<part-start>) + query(<extra-start>)).any(m => m.location().page() == here().page()) { return }
       set text(size: 7.5pt, fill: t.deep)
       let lab = [#u #h(2mm) #text(fill: t.main)[|] #h(2mm) #s]
       if calc.odd(p) { align(right, lab) } else { align(left, lab) }
@@ -320,10 +320,27 @@
   if yl != none { T(x0 + 1.5, y0 - h - 1, text(size: 7.5pt, yl), anchor: left + bottom) }
 }
 
+// ── 부록 같은 대단원 밖의 장 ──
+#let extra-chapter(title, en) = {
+  pagebreak(weak: true, to: "odd")
+  unit-title.update(title); sub-title.update(en)
+  [#metadata((title: title, en: en)) <extra-start>]
+  context {
+    let t = C.get()
+    block(width: 100%, below: 8mm, {
+      text(size: 9pt, fill: t.main, weight: "bold", tracking: 2pt)[#upper(en)]
+      v(1mm)
+      text(font: HEAD, size: 24pt, fill: t.deep)[#title]
+      v(1.5mm)
+      line(length: 100%, stroke: 1.2pt + t.main)
+    })
+  }
+}
+
 // ── 책 전체 차례: 대단원·중단원·절과 쪽 번호 ──
 #let book-toc() = context {
   let t = C.get()
-  let marks = query(<unit-start>).map(m => (kind: "unit", m: m)) + query(<part-start>).map(m => (kind: "part", m: m)) + query(<sec-start>).map(m => (kind: "sec", m: m))
+  let marks = query(<unit-start>).map(m => (kind: "unit", m: m)) + query(<part-start>).map(m => (kind: "part", m: m)) + query(<sec-start>).map(m => (kind: "sec", m: m)) + query(<extra-start>).map(m => (kind: "extra", m: m))
   marks = marks.sorted(key: x => (x.m.location().page(), x.m.location().position().y))
   let pg(m) = str(counter(page).at(m.location()).first())
   let leader = box(width: 1fr, inset: (x: 2mm), repeat(gap: 1.2mm, text(fill: t.line)[·]))
@@ -335,6 +352,10 @@
       pi = 0
       block(above: 9mm, below: 0mm, grid(columns: (auto, 1fr, auto), align: (left + bottom, bottom, right + bottom),
         box(fill: t.main, inset: (x: 3mm, y: 2mm), radius: 2pt, text(font: HEAD, size: 14pt, fill: white)[#x.m.value.num #h(2mm) #x.m.value.title]),
+        leader, text(font: HEAD, size: 12pt, fill: t.deep)[#pg(x.m)]))
+    } else if x.kind == "extra" {
+      block(above: 9mm, below: 0mm, grid(columns: (auto, 1fr, auto), align: (left + bottom, bottom, right + bottom),
+        box(stroke: 1pt + t.main, inset: (x: 3mm, y: 2mm), radius: 2pt, text(font: HEAD, size: 14pt, fill: t.deep)[#x.m.value.title]),
         leader, text(font: HEAD, size: 12pt, fill: t.deep)[#pg(x.m)]))
     } else if x.kind == "part" {
       pi += 1; si = 0
