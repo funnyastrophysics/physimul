@@ -1,11 +1,11 @@
 // 물리 느낌 표지 D·E·F. 무늬는 art.py가 만든 SVG. 글꼴: 나눔고딕 ExtraBold(제목), 카카오 작은글씨(나머지)
 #let THEMES = (
   phys: (main: rgb("#38A3EC"), deep: rgb("#0E62AD"), soft: rgb("#E8F5FE"),
-         title: "물리학", en: "PHYSICS", units: ("Force & Energy", "Electricity & Magnetism", "Light & Matter")),
+         title: "물리학", en: "PHYSICS", units: (("힘과 에너지", "Force & Energy"), ("전기와 자기", "Electricity & Magnetism"), ("빛과 물질", "Light & Matter"))),
   mech: (main: rgb("#1565C0"), deep: rgb("#0B3F80"), soft: rgb("#E6EFFA"),
-         title: "역학과 에너지", en: "MECHANICS & ENERGY", units: ("시공간과 운동", "열과 에너지", "탄성파와 소리")),
+         title: "역학과 에너지", en: "MECHANICS & ENERGY", units: (("시공간과 운동", "Space-Time & Motion"), ("열과 에너지", "Heat & Energy"), ("탄성파와 소리", "Elastic Waves & Sound"))),
   emq:  (main: rgb("#0D2B5E"), deep: rgb("#0D2B5E"), soft: rgb("#E5EAF3"),
-         title: "전자기와 양자", en: "ELECTROMAGNETISM & QUANTUM", units: ("전자기적 상호작용", "빛과 정보통신", "양자와 미시세계")),
+         title: "전자기와 양자", en: "ELECTROMAGNETISM & QUANTUM", units: (("전자기적 상호작용", "Electromagnetic Interactions"), ("빛과 정보통신", "Light & Information"), ("양자와 미시세계", "Quantum & Microscopic World"))),
 )
 #let head = "NanumGothic"
 #let body = "Kakao Small Sans"
@@ -35,12 +35,13 @@
   // 단원 구분: 색 띠 위쪽에 번호 목록
   at(20, 226, block(width: 170mm, {
     set par(leading: 0.9em)
-    for (i, u) in t.units.enumerate() {
-      text(size: 11pt, fill: color, weight: "bold")[#(i + 1).]
-      h(2.5mm)
-      text(size: 11pt, fill: color.transparentize(10%))[#u]
-      linebreak()
-    }
+    // 번호 · 한글 이름 · 영어 이름을 칸을 맞춰 쓴다
+    grid(columns: (7mm, auto, auto), column-gutter: (0mm, 6mm), row-gutter: 3.2mm,
+      ..t.units.enumerate().map(((i, u)) => (
+        text(size: 11pt, fill: color, weight: "bold")[#(i + 1).],
+        text(size: 11pt, fill: color, weight: "bold")[#u.at(0)],
+        text(size: 10pt, fill: color.transparentize(25%))[#u.at(1)],
+      )).flatten())
   }))
   at(20, 274, block(width: 170mm)[
     #text(size: 12.5pt, fill: color, weight: "bold")[#author] #h(1fr) #text(size: 9pt, fill: color.transparentize(30%))[2026]
