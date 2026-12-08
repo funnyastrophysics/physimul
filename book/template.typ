@@ -2,9 +2,9 @@
 // 학생용/교사용: typst compile --input mode=teacher ... (기본은 학생용)
 
 #let MODE = sys.inputs.at("mode", default: "student")
-// 판형: --input paper=a4 | b5 | tb(교과서 210×275). 기본 b5
+// 판형: --input paper=a4 | b5 | tb(교과서 210×275) | ref(참고서 210×265). 기본 b5
 #let PAPER = sys.inputs.at("paper", default: "b5")
-#let PAGE = (b5: (182mm, 257mm), a4: (210mm, 297mm), tb: (210mm, 275mm)).at(PAPER)
+#let PAGE = (b5: (182mm, 257mm), a4: (210mm, 297mm), tb: (210mm, 275mm), ref: (210mm, 265mm)).at(PAPER)
 #let TEACHER = MODE == "teacher"
 
 // ── 색과 글꼴 ──
