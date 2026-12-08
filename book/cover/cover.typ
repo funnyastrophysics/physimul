@@ -11,8 +11,9 @@
 #let body = "Kakao Small Sans"
 #let author = "이정태 지음"
 
-// 판형 B5(182×257mm). 그림은 A4(210×297) 좌표로 그리고 86.67%로 줄인다(B5 ≈ A4 × 0.8667).
-#set page(width: 182mm, height: 257mm, margin: 0pt)
+// 판형: 기본 A4(210×297). 그림은 A4 좌표로 그린다. --input paper=b5 이면 86.67%로 줄여 B5(182×257)로.
+#let B5 = sys.inputs.at("paper", default: "a4") == "b5"
+#set page(width: if B5 { 182mm } else { 210mm }, height: if B5 { 257mm } else { 297mm }, margin: 0pt)
 #set text(font: body, lang: "ko")
 
 #let at(x, y, c) = place(top + left, dx: x * 1mm, dy: y * 1mm, c)
@@ -95,7 +96,7 @@
   }
 }
 
-#let cover(design, key) = place(top + left, scale(86.667%, origin: top + left, reflow: false,
+#let cover(design, key) = place(top + left, scale(if B5 { 86.667% } else { 100% }, origin: top + left, reflow: false,
   box(width: 210mm, height: 297mm, clip: true, cover-a4(design, key))))
 
 #for k in ("phys", "mech", "emq") { cover(DESIGN.at(k), k); pagebreak(weak: true) }

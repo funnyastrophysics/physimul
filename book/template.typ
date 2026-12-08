@@ -2,8 +2,8 @@
 // 학생용/교사용: typst compile --input mode=teacher ... (기본은 학생용)
 
 #let MODE = sys.inputs.at("mode", default: "student")
-// 판형: --input paper=a4 | b5 | tb(교과서 210×275) | ref(참고서 210×265). 기본 b5
-#let PAPER = sys.inputs.at("paper", default: "b5")
+// 판형: --input paper=a4 | b5 | tb(교과서 210×275) | ref(참고서 210×265). 기본 a4 (2026-12-08 A4로 정함)
+#let PAPER = sys.inputs.at("paper", default: "a4")
 #let PAGE = (b5: (182mm, 257mm), a4: (210mm, 297mm), tb: (210mm, 275mm), ref: (210mm, 265mm)).at(PAPER)
 #let TEACHER = MODE == "teacher"
 
@@ -31,7 +31,7 @@
   C.update(THEME.at(subject))
   set page(
     width: PAGE.at(0), height: PAGE.at(1),
-    margin: (top: 20mm, bottom: 20mm, inside: 18mm, outside: 16mm),
+    margin: if PAPER == "b5" { (top: 20mm, bottom: 20mm, inside: 18mm, outside: 16mm) } else { (top: 22mm, bottom: 22mm, inside: 20mm, outside: 18mm) },
     header: context {
       let t = C.get()
       let p = here().page()
@@ -55,7 +55,7 @@
       else { grid(columns: (auto, 1fr), align: (left + horizon, right + horizon), num, cr) }
     },
   )
-  set text(font: BODY, lang: "ko", size: 9.4pt)
+  set text(font: BODY, lang: "ko", size: if PAPER == "b5" { 9.4pt } else { 10.2pt })
   set par(justify: true, leading: 0.82em, spacing: 1.5em)
   show math.equation: set text(font: "New Computer Modern Math")
   set table(stroke: 0.5pt + rgb("#C9D6E3"), inset: 2.2mm)
@@ -72,7 +72,7 @@
   unit-title.update(""); sub-title.update("")
   context {
     let t = C.get()
-    place(top + left, dx: -18mm, dy: -20mm, rect(width: PAGE.at(0), height: 96mm, fill: t.main))
+    place(top + left, dx: if PAPER == "b5" { -18mm } else { -20mm }, dy: if PAPER == "b5" { -20mm } else { -22mm }, rect(width: PAGE.at(0), height: 100mm, fill: t.main))
     place(top + left, dx: 0mm, dy: 2mm, text(font: HEAD, size: 80pt, fill: white.transparentize(15%))[#num])
     place(top + left, dx: 0mm, dy: 34mm, block[
       #text(size: 10pt, fill: white, tracking: 2pt, weight: "bold")[#upper(en)]
@@ -115,8 +115,8 @@
     let t = C.get()
     block(width: 100%, below: 5mm, {
       grid(columns: (auto, 1fr), gutter: 3mm, align: horizon,
-        box(fill: t.deep, inset: (x: 3mm, y: 2mm), radius: 2pt, text(font: HEAD, size: 16pt, fill: white)[#num]),
-        text(font: HEAD, size: 18pt, fill: t.deep)[#title])
+        box(fill: t.deep, inset: (x: 3mm, y: 2mm), radius: 2pt, text(font: HEAD, size: 17pt, fill: white)[#num]),
+        text(font: HEAD, size: 20pt, fill: t.deep)[#title])
       v(1.5mm)
       line(length: 100%, stroke: 1.2pt + t.main)
     })
@@ -133,7 +133,7 @@
     let t = C.get()
     block(width: 100%, above: 4mm, below: 4.5mm, breakable: false,
       rect(width: 100%, fill: t.main, inset: (x: 4mm, y: 2.6mm), radius: 1.5pt,
-        text(font: HEAD, size: 12.5pt, fill: white)[#num #h(2.5mm) #title]))
+        text(font: HEAD, size: 13.5pt, fill: white)[#num #h(2.5mm) #title]))
   }
 }
 
@@ -147,7 +147,7 @@
 #let topic(body) = context {
   let t = C.get()
   block(above: 5mm, below: 5.5mm, sticky: true,
-    text(font: HEAD, size: 11pt, fill: t.deep)[#box(width: 2.2mm, height: 2.2mm, fill: t.main, baseline: -0.4mm) #h(1.5mm)#body])
+    text(font: HEAD, size: 12pt, fill: t.deep)[#box(width: 2.2mm, height: 2.2mm, fill: t.main, baseline: -0.4mm) #h(1.5mm)#body])
 }
 
 // ── 빈칸 ──
@@ -159,20 +159,19 @@
     let n = blank-no.get().first()
     let num = text(size: 6pt, fill: t.main, weight: "bold", baseline: -0.6em)[#n]
     let width = if w == auto { calc.max(12mm, measure(ans).width + 6mm) } else { w }
-    if TEACHER {
-      box(width: width, stroke: (bottom: 0.5pt + t.main), inset: (bottom: 0.6mm), outset: (bottom: 0.3mm),
-        align(center, text(fill: ANS, weight: "bold")[#ans]))
-      num
-    } else {
-      box(width: width, height: 0.95em, stroke: (bottom: 0.5pt + t.main))
-      num
-    }
+    // 학생용도 정답을 보이지 않게(hide) 넣어 두어 두 판의 줄 높이·쪽 배치가 똑같게 한다
+    let a = align(center, text(fill: ANS, weight: "bold")[#ans])
+    box(width: width, stroke: (bottom: 0.5pt + t.main), inset: (bottom: 0.6mm), outset: (bottom: 0.3mm),
+      if TEACHER { a } else { hide(a) })
+    num
   }
 }
 // 고르기: #pick("변한다", "변하지 않는다", ok: 2)
 #let pick(..opts, ok: 1) = {
   let items = opts.pos().enumerate().map(((i, o)) => {
-    if TEACHER and i + 1 == ok { box(stroke: 0.7pt + ANS, inset: (x: 0.6mm, y: 0.3mm), outset: (y: 0.5mm), radius: 40%, text(fill: ANS, weight: "bold", o)) } else { o }
+    let mark = TEACHER and i + 1 == ok
+    box(stroke: if mark { 0.7pt + ANS } else { none }, inset: (x: 0.6mm, y: 0.3mm), outset: (y: 0.5mm), radius: 40%,
+      text(fill: if mark { ANS } else { black }, o))
   })
   [( #items.join[, ] )]
 }
