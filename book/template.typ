@@ -51,10 +51,12 @@
     },
   )
   set text(font: BODY, lang: "ko", size: 9.4pt)
-  set par(justify: true, leading: 0.82em, spacing: 1.15em)
+  set par(justify: true, leading: 0.82em, spacing: 1.5em)
   show math.equation: set text(font: "New Computer Modern Math")
   set table(stroke: 0.5pt + rgb("#C9D6E3"), inset: 2.2mm)
   show table.cell.where(y: 0): set text(weight: "bold")
+  show table: set block(above: 4.5mm, below: 4.5mm)
+  show grid: set block(above: 4mm, below: 4mm)
   body
 }
 
@@ -127,7 +129,7 @@
 }
 
 // 한 덩어리: 소제목 하나의 내용 전체를 한 쪽에 모은다(쪽이 넘어가면 통째로 다음 쪽으로)
-#let keep(body) = block(width: 100%, breakable: false, body)
+#let keep(body) = block(width: 100%, breakable: false, above: 10mm, body)
 
 // 교육과정 밖 표시
 #let outside = box(stroke: 0.6pt + GRAY, inset: (x: 1.4mm, y: 0.8mm), radius: 1.5pt, baseline: 0.8mm, text(size: 7pt, fill: GRAY, weight: "regular")[교육과정 밖])
