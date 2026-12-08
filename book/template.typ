@@ -129,6 +129,9 @@
 // 한 덩어리: 소제목 하나의 내용 전체를 한 쪽에 모은다(쪽이 넘어가면 통째로 다음 쪽으로)
 #let keep(body) = block(width: 100%, breakable: false, body)
 
+// 교육과정 밖 표시
+#let outside = box(stroke: 0.6pt + GRAY, inset: (x: 1.4mm, y: 0.8mm), radius: 1.5pt, baseline: 0.8mm, text(size: 7pt, fill: GRAY, weight: "regular")[교육과정 밖])
+
 // 소제목
 #let topic(body) = context {
   let t = C.get()
@@ -202,10 +205,11 @@
     box(fill: t.deep, inset: (x: 2mm, y: 1mm), radius: 1.5pt, text(fill: white, size: 8pt, weight: "bold")[예제])
     h(2mm)
     body
-    if TEACHER and sol != none {
-      v(1.5mm)
+    // 학생용 풀이 칸과 같은 높이 안에 교사용 풀이를 넣어 두 판의 쪽 배치를 똑같이 한다
+    v(1.5mm)
+    block(width: 100%, height: space, if TEACHER and sol != none {
       block(width: 100%, fill: rgb("#FFF4F1"), inset: 3mm, radius: 2pt, text(size: 8.8pt)[#text(fill: ANS, weight: "bold")[풀이] #h(1.5mm) #sol])
-    } else { v(space) }
+    })
   })
 }
 
@@ -235,7 +239,7 @@
     h(2mm); box(width: 1fr, line(length: 100%, stroke: 0.6pt + t.deep))
   })
 }
-#let prob(body, ans: none, sol: none, space: 14mm) = {
+#let prob(body, ans: none, sol: none, space: 16mm) = {
   prob-no.step()
   context {
     let t = C.get()
@@ -244,10 +248,10 @@
       text(font: HEAD, size: 11pt, fill: t.main)[#if n < 10 [0]#n],
       {
         body
-        if TEACHER and ans != none {
-          v(1mm)
+        v(1mm)
+        block(width: 100%, height: space, if TEACHER and ans != none {
           block(width: 100%, fill: rgb("#FFF4F1"), inset: (x: 3mm, y: 2mm), radius: 2pt, text(size: 8.6pt)[#text(fill: ANS, weight: "bold")[정답] #ans #if sol != none [#h(2mm) #text(fill: GRAY)[|] #h(2mm) #sol]])
-        } else { v(space) }
+        })
       }))
   }
 }
