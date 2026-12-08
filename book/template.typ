@@ -84,10 +84,10 @@
     for (i, p) in parts.enumerate() {
       block(above: if i == 0 { 0mm } else { 8.5mm }, below: 0mm, {   // 다른 중단원끼리: 약 1줄
         text(font: HEAD, size: 13pt, fill: t.deep)[#(i + 1) #h(2mm) #p.at(0)]
-        v(3mm, weak: true)   // 같은 중단원 안: 약 0.5줄
         set par(spacing: 0.7em)
         for (j, s) in p.at(1).enumerate() {
-          block(above: 3mm, below: 0mm, inset: (left: 7mm), text(size: 10pt)[#text(fill: t.main, weight: "bold")[0#(j + 1)] #h(2mm) #s])
+          // 중단원 제목과 첫 소단원 사이는 조금 더(약 0.8줄), 소단원끼리는 약 0.5줄
+          block(above: if j == 0 { 6mm } else { 3mm }, below: 0mm, inset: (left: 7mm), text(size: 10pt)[#text(fill: t.main, weight: "bold")[0#(j + 1)] #h(2mm) #s])
         }
       })
     }
