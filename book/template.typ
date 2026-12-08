@@ -4,8 +4,8 @@
 #let MODE = sys.inputs.at("mode", default: "student")
 // 판형: --input paper=a4 | b5 | tb(교과서 210×275) | ref(참고서 210×265). 기본 a4 (2026-12-08 A4로 정함)
 #let PAPER = sys.inputs.at("paper", default: "a4")
-// 쪽 아래 빈 곳이 크면 메모 칸을 채운다: --input memo=off 로 끔
-#let MEMO = sys.inputs.at("memo", default: "on") == "on"
+// 쪽 아래 빈 곳에 메모 칸(쓰지 않음, --input memo=on 으로 켬)
+#let MEMO = sys.inputs.at("memo", default: "off") == "on"
 #let PAGE = (b5: (182mm, 257mm), a4: (210mm, 297mm), tb: (210mm, 275mm), ref: (210mm, 265mm)).at(PAPER)
 #let TEACHER = MODE == "teacher"
 
@@ -175,7 +175,12 @@
 }
 
 // 한 덩어리: 소제목 하나의 내용 전체를 한 쪽에 모은다(쪽이 넘어가면 통째로 다음 쪽으로)
-#let keep(body) = block(width: 100%, breakable: false, above: 10mm, { body; [#metadata("end") <blk-end>] })
+// 덩어리 뒤에 같은 크기의 늘어나는 빈칸을 둔다: 쪽에 남는 공간이 덩어리 사이와 마지막 덩어리 아래에 똑같이 나뉜다
+// (weak: 쪽 맨 위로 넘어간 빈칸은 사라진다)
+#let keep(body) = {
+  block(width: 100%, breakable: false, above: 10mm, { body; [#metadata("end") <blk-end>] })
+  v(1fr, weak: true)
+}
 
 // 소제목 아래 단계(작은 제목): ▸ + 나눔고딕
 #let subhead(body) = context {
