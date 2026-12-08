@@ -1,0 +1,287 @@
+// 교재 틀 (B5). 본문 파일에서 #import "template.typ": * 후 #show: book.with(...)
+// 학생용/교사용: typst compile --input mode=teacher ... (기본은 학생용)
+
+#let MODE = sys.inputs.at("mode", default: "student")
+#let TEACHER = MODE == "teacher"
+
+// ── 색과 글꼴 ──
+#let THEME = (
+  phys: (main: rgb("#38A3EC"), deep: rgb("#0E62AD"), soft: rgb("#E8F5FE"), line: rgb("#B9DDF7")),
+  mech: (main: rgb("#1565C0"), deep: rgb("#0B3F80"), soft: rgb("#E6EFFA"), line: rgb("#A9C3E8")),
+  emq:  (main: rgb("#0D2B5E"), deep: rgb("#0D2B5E"), soft: rgb("#E5EAF3"), line: rgb("#A8B4CC")),
+)
+#let C = state("theme", THEME.phys)
+#let ANS = rgb("#E0533D")            // 교사용 정답 색
+#let GRAY = rgb("#6B7280")
+#let HEAD = "NanumGothic"            // 제목: 나눔고딕 ExtraBold
+#let BODY = "Kakao Small Sans"       // 본문: 카카오 작은글씨
+#let HAND = "GangwonEduSaeeum"       // 선생님 한마디
+
+#let unit-title = state("unit-title", "")
+#let sub-title = state("sub-title", "")
+#let blank-no = counter("blank")
+#let prob-no = counter("prob")
+
+// ── 쪽 모양 ──
+#let book(subject: "phys", body) = {
+  C.update(THEME.at(subject))
+  set page(
+    width: 182mm, height: 257mm,
+    margin: (top: 20mm, bottom: 20mm, inside: 18mm, outside: 16mm),
+    header: context {
+      let t = C.get()
+      let p = here().page()
+      let u = unit-title.get(); let s = sub-title.get()
+      if u == "" { return }
+      set text(size: 7.5pt, fill: t.deep)
+      let lab = [#u #h(2mm) #text(fill: t.main)[|] #h(2mm) #s]
+      if calc.odd(p) { align(right, lab) } else { align(left, lab) }
+      v(-2.2mm)
+      line(length: 100%, stroke: 0.4pt + t.line)
+    },
+    footer: context {
+      let t = C.get()
+      let p = here().page()
+      set text(size: 7pt, fill: GRAY)
+      let num = box(fill: t.main, inset: (x: 2.2mm, y: 1.4mm), radius: 1pt, text(fill: white, weight: "bold", size: 8pt)[#p])
+      let cr = [© 2026 이정태 · 수업용 자료, 무단 배포 금지]
+      if calc.odd(p) { grid(columns: (1fr, auto), align: (left + horizon, right + horizon), cr, num) }
+      else { grid(columns: (auto, 1fr), align: (left + horizon, right + horizon), num, cr) }
+    },
+  )
+  set text(font: BODY, lang: "ko", size: 9.4pt)
+  set par(justify: true, leading: 0.82em, spacing: 1.15em)
+  show math.equation: set text(font: "New Computer Modern Math")
+  set table(stroke: 0.5pt + rgb("#C9D6E3"), inset: 2.2mm)
+  show table.cell.where(y: 0): set text(weight: "bold")
+  body
+}
+
+// ── 대단원 도입 쪽 ──
+#let unit-opener(num, title, en, parts: (), standards: ()) = {
+  pagebreak(weak: true, to: "odd")
+  unit-title.update(""); sub-title.update("")
+  context {
+    let t = C.get()
+    place(top + left, dx: -18mm, dy: -20mm, rect(width: 182mm, height: 96mm, fill: t.main))
+    place(top + left, dx: 0mm, dy: 8mm, text(font: HEAD, size: 90pt, fill: white.transparentize(15%))[#num])
+    place(top + left, dx: 0mm, dy: 46mm, block[
+      #text(size: 10pt, fill: white, tracking: 2pt, weight: "bold")[#upper(en)]
+      #v(1mm)
+      #text(font: HEAD, size: 30pt, fill: white)[#title]
+    ])
+    v(84mm)
+    for (i, p) in parts.enumerate() {
+      block(below: 4mm, {
+        text(font: HEAD, size: 13pt, fill: t.deep)[#(i + 1) #h(2mm) #p.at(0)]
+        v(1mm)
+        for (j, s) in p.at(1).enumerate() {
+          box(width: 100%, inset: (left: 7mm), text(size: 10pt)[#text(fill: t.main, weight: "bold")[0#(j + 1)] #h(2mm) #s])
+          linebreak()
+        }
+      })
+    }
+    v(4mm)
+    block(width: 100%, fill: t.soft, inset: 4mm, radius: 2pt, {
+      text(font: HEAD, size: 10pt, fill: t.deep)[이 단원의 성취기준]
+      v(1.5mm)
+      set text(size: 8.3pt)
+      for s in standards {
+        block(below: 1.6mm, grid(columns: (22mm, 1fr), gutter: 1mm, text(fill: t.deep, weight: "bold")[[#s.at(0)]], s.at(1)))
+      }
+    })
+  }
+  pagebreak()
+}
+
+// ── 중단원 시작 ──
+#let part(num, title, unit: "") = {
+  pagebreak(weak: true)
+  unit-title.update(unit); sub-title.update([#num. #title])
+  context {
+    let t = C.get()
+    block(width: 100%, below: 5mm, {
+      grid(columns: (auto, 1fr), gutter: 3mm, align: horizon,
+        box(fill: t.deep, inset: (x: 3mm, y: 2mm), radius: 2pt, text(font: HEAD, size: 16pt, fill: white)[#num]),
+        text(font: HEAD, size: 18pt, fill: t.deep)[#title])
+      v(1.5mm)
+      line(length: 100%, stroke: 1.2pt + t.main)
+    })
+  }
+}
+
+// ── 절 제목: 파란 띠 ──
+#let section(num, title) = {
+  blank-no.update(0)
+  context {
+    let t = C.get()
+    block(width: 100%, above: 4mm, below: 4.5mm, breakable: false,
+      rect(width: 100%, fill: t.main, inset: (x: 4mm, y: 2.6mm), radius: 1.5pt,
+        text(font: HEAD, size: 12.5pt, fill: white)[#num #h(2.5mm) #title]))
+  }
+}
+
+// 소제목
+#let topic(body) = context {
+  let t = C.get()
+  block(above: 4.5mm, below: 2.2mm, sticky: true,
+    text(font: HEAD, size: 11pt, fill: t.deep)[#box(width: 2.2mm, height: 2.2mm, fill: t.main, baseline: -0.4mm) #h(1.5mm)#body])
+}
+
+// ── 빈칸 ──
+// #bl[정답] : 학생용은 번호 붙은 밑줄, 교사용은 정답이 빨간 글씨로
+#let bl(ans, w: auto) = {
+  blank-no.step()
+  context {
+    let t = C.get()
+    let n = blank-no.get().first()
+    let num = text(size: 6pt, fill: t.main, weight: "bold", baseline: -0.6em)[#n]
+    let width = if w == auto { calc.max(12mm, measure(ans).width + 6mm) } else { w }
+    if TEACHER {
+      box(width: width, stroke: (bottom: 0.5pt + t.main), inset: (bottom: 0.6mm), outset: (bottom: 0.3mm),
+        align(center, text(fill: ANS, weight: "bold")[#ans]))
+      num
+    } else {
+      box(width: width, height: 0.95em, stroke: (bottom: 0.5pt + t.main))
+      num
+    }
+  }
+}
+// 고르기: #pick("변한다", "변하지 않는다", ok: 2)
+#let pick(..opts, ok: 1) = {
+  let items = opts.pos().enumerate().map(((i, o)) => {
+    if TEACHER and i + 1 == ok { box(stroke: 0.7pt + ANS, inset: (x: 0.6mm, y: 0.3mm), outset: (y: 0.5mm), radius: 40%, text(fill: ANS, weight: "bold", o)) } else { o }
+  })
+  [( #items.join[, ] )]
+}
+
+// ── 상자들 ──
+#let concept(title: none, body) = context {
+  let t = C.get()
+  block(width: 100%, fill: t.soft, inset: (x: 4mm, y: 3mm), radius: 2pt, stroke: (left: 2.2pt + t.main), breakable: false, {
+    if title != none { text(font: HEAD, size: 9.5pt, fill: t.deep)[#title]; v(1mm) }
+    body
+  })
+}
+#let eqbox(body, note: none) = context {
+  let t = C.get()
+  align(center, block(stroke: 0.8pt + t.main, inset: (x: 6mm, y: 3mm), radius: 2pt, {
+    body
+    if note != none { h(4mm); text(size: 8.5pt, fill: GRAY)[#note] }
+  }))
+}
+#let tip(body) = context {
+  let t = C.get()
+  block(width: 100%, inset: (x: 4mm, y: 2.8mm), radius: 6pt, stroke: (paint: t.main, thickness: 0.6pt, dash: "dashed"), breakable: false,
+    grid(columns: (auto, 1fr), gutter: 3mm, align: horizon,
+      box(fill: t.main, inset: (x: 1.8mm, y: 1.2mm), radius: 3pt, text(fill: white, size: 7.5pt, weight: "bold")[선생님 한마디]),
+      text(font: HAND, size: 12.5pt, fill: t.deep, body)))
+}
+#let more(title, body) = context {   // 더 알아보기, 교육과정 밖 내용 등
+  let t = C.get()
+  block(width: 100%, inset: (x: 4mm, y: 3mm), radius: 2pt, stroke: 0.6pt + t.line, breakable: false, {
+    text(font: HEAD, size: 9pt, fill: t.main)[#title]
+    v(1mm)
+    set text(size: 8.8pt)
+    body
+  })
+}
+
+// 예제: 풀이는 교사용에만, 학생용에는 풀이 칸
+#let example(body, sol: none, space: 22mm) = context {
+  let t = C.get()
+  block(width: 100%, inset: (x: 4mm, y: 3mm), radius: 2pt, stroke: 0.7pt + t.main, breakable: false, {
+    box(fill: t.deep, inset: (x: 2mm, y: 1mm), radius: 1.5pt, text(fill: white, size: 8pt, weight: "bold")[예제])
+    h(2mm)
+    body
+    if TEACHER and sol != none {
+      v(1.5mm)
+      block(width: 100%, fill: rgb("#FFF4F1"), inset: 3mm, radius: 2pt, text(size: 8.8pt)[#text(fill: ANS, weight: "bold")[풀이] #h(1.5mm) #sol])
+    } else { v(space) }
+  })
+}
+
+// 그림: 그림(내용)과 설명, 출처
+#let fig(body, cap: none, src: none) = context {
+  let t = C.get()
+  figure(kind: "fig", supplement: none, numbering: none, gap: 1.5mm,
+    body,
+    caption: if cap != none or src != none {
+      set text(size: 7.8pt, fill: GRAY)
+      [#if cap != none { cap }#if src != none { h(2mm); text(size: 7pt)[(출처: #src)] }]
+    })
+}
+// 사진 자리(맛보기에서 아직 넣지 않은 사진)
+#let photo(desc, w: 40mm, h: 26mm) = context {
+  let t = C.get()
+  box(width: w, height: h, fill: t.soft, stroke: (paint: t.line, dash: "dashed"), radius: 2pt,
+    align(center + horizon, text(size: 7.5pt, fill: t.deep)[사진 자리 \ #desc]))
+}
+
+// ── 확인 문제 ──
+#let practice-head() = context {
+  let t = C.get()
+  prob-no.update(0)
+  block(above: 6mm, below: 3mm, sticky: true, {
+    box(fill: t.deep, inset: (x: 2.5mm, y: 1.4mm), radius: 1.5pt, text(font: HEAD, fill: white, size: 10pt)[확인 문제])
+    h(2mm); box(width: 1fr, line(length: 100%, stroke: 0.6pt + t.deep))
+  })
+}
+#let prob(body, ans: none, sol: none, space: 14mm) = {
+  prob-no.step()
+  context {
+    let t = C.get()
+    let n = prob-no.get().first()
+    block(width: 100%, below: 4mm, breakable: false, grid(columns: (7mm, 1fr), gutter: 0mm,
+      text(font: HEAD, size: 11pt, fill: t.main)[#if n < 10 [0]#n],
+      {
+        body
+        if TEACHER and ans != none {
+          v(1mm)
+          block(width: 100%, fill: rgb("#FFF4F1"), inset: (x: 3mm, y: 2mm), radius: 2pt, text(size: 8.6pt)[#text(fill: ANS, weight: "bold")[정답] #ans #if sol != none [#h(2mm) #text(fill: GRAY)[|] #h(2mm) #sol]])
+        } else { v(space) }
+      }))
+  }
+}
+// 보기
+#let bogi(..items) = context {
+  let t = C.get()
+  block(width: 100%, stroke: 0.5pt + GRAY, inset: (x: 3.5mm, y: 2.5mm), radius: 2pt, above: 2mm, below: 2mm, {
+    set par(spacing: 0.8em)
+    for (i, it) in items.pos().enumerate() { [#("ㄱ", "ㄴ", "ㄷ", "ㄹ").at(i). #it \ ] }
+  })
+}
+#let choices(..cs) = {
+  let circ = ("①", "②", "③", "④", "⑤")
+  grid(columns: (1fr,) * calc.min(5, cs.pos().len()), gutter: 1mm, ..cs.pos().enumerate().map(((i, c)) => [#circ.at(i) #c]))
+}
+
+// ── 그림 도구 (mm 단위 좌표, 원점 왼쪽 위, y는 아래로) ──
+#let canvas(w, h, ..items) = box(width: w * 1mm, height: h * 1mm, { for it in items.pos() { it } })
+#let P(x, y, c) = place(top + left, dx: x * 1mm, dy: y * 1mm, c)
+#let L(x1, y1, x2, y2, s: 0.6pt + black) = place(top + left, line(start: (x1 * 1mm, y1 * 1mm), end: (x2 * 1mm, y2 * 1mm), stroke: s))
+#let A(x1, y1, x2, y2, col: black, w: 0.9pt, head: 2.2) = {
+  let dx = x2 - x1; let dy = y2 - y1
+  let len = calc.sqrt(dx * dx + dy * dy)
+  let ux = dx / len; let uy = dy / len
+  let bx = x2 - ux * head * 0.85; let by = y2 - uy * head * 0.85
+  L(x1, y1, bx, by, s: w + col)
+  place(top + left, polygon(fill: col, stroke: none,
+    (x2 * 1mm, y2 * 1mm),
+    ((x2 - ux * head - uy * head * 0.45) * 1mm, (y2 - uy * head + ux * head * 0.45) * 1mm),
+    ((x2 - ux * head + uy * head * 0.45) * 1mm, (y2 - uy * head - ux * head * 0.45) * 1mm)))
+}
+#let T(x, y, body, anchor: center + horizon) = place(top + left, dx: x * 1mm, dy: y * 1mm,
+  place(anchor, body))
+#let R(x, y, w, h, fill: none, s: 0.6pt + black, r: 0pt) = P(x, y, rect(width: w * 1mm, height: h * 1mm, fill: fill, stroke: s, radius: r))
+#let Circ(x, y, r, fill: none, s: 0.6pt + black) = P(x - r, y - r, circle(radius: r * 1mm, fill: fill, stroke: s))
+#let Poly(..pts, fill: none, s: 0.6pt + black) = place(top + left, polygon(fill: fill, stroke: s, ..pts.pos().map(((x, y)) => (x * 1mm, y * 1mm))))
+#let Path(..pts, s: 0.6pt + black) = place(top + left, curve(stroke: s, curve.move((pts.pos().first().at(0) * 1mm, pts.pos().first().at(1) * 1mm)), ..pts.pos().slice(1).map(((x, y)) => curve.line((x * 1mm, y * 1mm)))))
+// 그래프 축
+#let axes(x0, y0, w, h, xl: none, yl: none, col: black) = {
+  A(x0, y0, x0 + w, y0, col: col, w: 0.6pt, head: 1.8)
+  A(x0, y0, x0, y0 - h, col: col, w: 0.6pt, head: 1.8)
+  T(x0 - 1.5, y0 + 1.8, text(size: 7pt)[0])
+  if xl != none { T(x0 + w, y0 + 3.2, text(size: 7.5pt, xl), anchor: right + horizon) }
+  if yl != none { T(x0 + 1.5, y0 - h - 1, text(size: 7.5pt, yl), anchor: left + bottom) }
+}
