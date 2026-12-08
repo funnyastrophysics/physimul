@@ -185,7 +185,8 @@
 // 소제목 아래 단계(작은 제목): ▸ + 나눔고딕
 #let subhead(body) = context {
   let t = C.get()
-  block(above: 5.5mm, below: 2.2mm, sticky: true,
+  // 아래 간격은 그림·표가 붙을 때(4mm)와 같게 맞춘다
+  block(above: 7mm, below: 5mm, sticky: true,
     text(font: HEAD, size: 10.6pt, fill: t.deep)[#text(fill: t.main)[▸] #h(1mm)#body])
 }
 
@@ -441,7 +442,8 @@
         text(font: HEAD, size: 12.5pt, fill: t.deep)[#pi #h(2mm) #x.m.value], leader, text(font: HEAD, size: 11pt, fill: t.deep)[#pg(x.m)]))
     } else {
       si += 1
-      block(above: 3mm, below: 0mm, inset: (left: 11mm), grid(columns: (auto, 1fr, auto), align: (left + bottom, bottom, right + bottom),
+      // 중단원 바로 아래 첫 절은 조금 더 띄운다(대단원 도입 쪽 차례와 같은 간격)
+      block(above: if si == 1 { 4.5mm } else { 3mm }, below: 0mm, inset: (left: 11mm), grid(columns: (auto, 1fr, auto), align: (left + bottom, bottom, right + bottom),
         text(size: 10.2pt)[#text(fill: t.main, weight: "bold")[0#si] #h(2mm) #x.m.value], leader, text(size: 10pt, fill: GRAY)[#pg(x.m)]))
     }
   }
