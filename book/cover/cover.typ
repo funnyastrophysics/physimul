@@ -44,7 +44,7 @@
       )).flatten())
   }))
   at(20, 274, block(width: 170mm)[
-    #text(size: 12.5pt, fill: color, weight: "bold")[#author] #h(1.5mm) #text(size: 11pt, fill: color.transparentize(15%))[for YMK] #h(1fr) #text(size: 9pt, fill: color.transparentize(30%))[2026]
+    #text(size: 12.5pt, fill: color, weight: "bold")[#author] #h(1.5mm) #text(size: 11pt, fill: color.transparentize(45%))[for YMK] #h(1fr) #text(size: 9pt, fill: color.transparentize(30%))[2026]
   ])
 }
 
