@@ -206,7 +206,19 @@ def cat(t):
     g += f'<g clip-path="url(#R)" fill="none" stroke="{t["main"]}" stroke-width="1.5" stroke-dasharray="1.8 1.3">{shape}{tailp}</g>'
     g += f'<g clip-path="url(#R)" fill="white" stroke="none">{shape}</g>'
     # 눈: 왼쪽 뜬 눈, 오른쪽 ×
-    g += f'<ellipse cx="100" cy="169" rx="1.5" ry="2.1" fill="white"/>'
+    # 살아 있는 쪽: 눈동자와 반짝임, 웃는 입꼬리, 수염, 흔드는 앞발
+    g += f'<ellipse cx="99.6" cy="168.6" rx="2.3" ry="2.9" fill="white"/>'
+    g += f'<ellipse cx="100.1" cy="168.9" rx="1.0" ry="2.3" fill="{t["deep"]}"/>'
+    g += f'<circle cx="99.2" cy="167.4" r="0.55" fill="white"/>'
+    g += f'<path d="M 104.9,173.4 L 103.3,172.4 L 104.9,172.2 Z" fill="#F2A497"/>'
+    g += f'<path d="M 104.9,174.0 Q 104.6,176.4 102.6,176.3 Q 101.3,176.1 100.9,174.9" fill="none" stroke="white" stroke-width="0.55" stroke-linecap="round"/>'
+    g += f'<path d="M 98.5,173.6 L 92.5,172.0 M 98.5,174.8 L 92.8,175.4" stroke="white" stroke-width="0.35" stroke-linecap="round" opacity="0.9"/>'
+    # 상자 테두리 위로 흔드는 앞발과 움직임 표시
+    g += f'<ellipse cx="84.5" cy="180.5" rx="3.4" ry="2.6" transform="rotate(-55 84.5 180.5)" fill="{t["deep"]}"/>'
+    g += f'<path d="M 92,196 Q 87.5,190 85.5,182.5" fill="none" stroke="{t["deep"]}" stroke-width="3.6" stroke-linecap="round"/>'
+    g += f'<path d="M 79.5,176 Q 77.8,179.5 78.8,183 M 76.8,174.5 Q 74.3,179.5 75.9,184.5" fill="none" stroke="{t["main"]}" stroke-width="0.5" stroke-linecap="round" opacity="0.8"/>'
+    # 죽은 쪽: 일자 입
+    g += f'<path d="M 105.2,175.0 L 108.6,175.0" stroke="{t["main"]}" stroke-width="0.6" stroke-dasharray="1 0.8"/>'
     g += f'<path d="M 108.3,167.3 L 111.7,170.7 M 111.7,167.3 L 108.3,170.7" stroke="{t["main"]}" stroke-width="0.8"/>'
     g += f'<line x1="{cx}" y1="146" x2="{cx}" y2="196" stroke="{t["main"]}" stroke-width="0.3" opacity="0.6"/>'
     # 상자 앞면, 옆면, 열린 덮개
