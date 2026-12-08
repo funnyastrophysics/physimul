@@ -32,7 +32,7 @@ def build(name):
 {script.strip()}
 }})();
 </script>
-<script src="../../practice/panel.js?v=202611271" defer></script>
+<script src="../../practice/panel.js?v=202612081" defer></script>
 </body>
 </html>
 '''

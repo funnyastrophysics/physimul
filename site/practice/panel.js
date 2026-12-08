@@ -10,6 +10,7 @@
     '.pq button{cursor:pointer}.pq button:disabled{opacity:.45}.pq button.pq-main{background:#2f6fdf;border-color:#2f6fdf;color:#fff;font-weight:700}' +
     '.pq .pq-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}.pq input{flex:1 1 140px;min-width:0}' +
     '.pq select{width:100%;max-width:100%;margin:0 0 10px}' +
+    '.pq .pq-grp{grid-column:1/-1;margin:26px 0 0;padding-bottom:5px;border-bottom:2px solid #2f6fdf;color:#1f3a68;font-size:17px}' +
     '.pq .pq-zoom{overflow-x:auto;margin:0 0 10px;-webkit-overflow-scrolling:touch}.pq img{display:block;width:100%;max-width:none;height:auto;cursor:zoom-in}.pq .pq-tip{font-size:12px;color:#5b6475;margin:-4px 0 10px}' +
     '.pq-pop{position:fixed;inset:0;z-index:9999;background:rgba(20,24,32,.94);display:none;flex-direction:column}' +
     '.pq-pbar{display:flex;gap:8px;align-items:center;padding:10px 12px;background:#1d2330}.pq-pbar button{font:inherit;font-size:16px;font-weight:700;min-width:42px;padding:8px 10px;white-space:nowrap;border-radius:8px;border:1px solid #5b6475;background:#2a3140;color:#fff;touch-action:manipulation}.pq-pbar button:disabled{opacity:.35}' +
@@ -58,6 +59,8 @@
 
   // 출처: 평가원(수능·6월·9월 모의평가) / 교육청(학력평가). 고른 탭은 기기에 기억
   function isEdu(x) { return !/_(06|09|11)_\d\d$/.test(x.id); }
+  function getSort() { try { var v = localStorage.getItem('pq-sort'); return v === 'easy' || v === 'hard' ? v : ''; } catch (e) { return ''; } }
+  function setSort(v) { try { localStorage.setItem('pq-sort', v); } catch (e) {} }
   function getOrg() { try { return localStorage.getItem('pq-org') === 'edu' ? 'edu' : 'kice'; } catch (e) { return 'kice'; } }
   function setOrg(v) { try { localStorage.setItem('pq-org', v); } catch (e) {} }
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
@@ -77,12 +80,28 @@
 
   // box: 붙일 요소, o: { base: data 폴더 경로, file: 목록 파일 이름, title, sub, simBase: 시뮬레이션 폴더 경로, names: {시뮬레이션 이름: 제목}, codes: {성취기준: 짧은 이름} }
   function mount(box, o) {
-    var key = null, all = null, list = null, idx = 0, std = '', tp = '', lv = '', mode = '', urls = [], cache = {};
+    var key = null, all = null, list = null, idx = 0, std = '', tp = '', lv = '', mode = '', urls = [], cache = {}, srt = getSort();
     // std: 고른 2022 성취기준, tp: 고른 주제
     function pool() { var h = hasBoth(); return all.filter(function (x) { return !h || isEdu(x) === (getOrg() === 'edu'); }); }
     function hasBoth() { return all.some(isEdu) && all.some(function (x) { return !isEdu(x); }); }
     function scope() { return pool().filter(function (x) { return (!std || x.c === std) && (!tp || x.t === tp) && (!lv || lvOf(x) === lv); }); }
-    function apply() { var g = getLog(); list = scope().filter(function (x) { var r = g[x.id]; return mode === 'new' ? !r : mode === 'wrong' ? r && !r[0] : true; }); idx = 0; }
+    function apply() { var g = getLog(); list = sortList(scope().filter(function (x) { var r = g[x.id]; return mode === 'new' ? !r : mode === 'wrong' ? r && !r[0] : true; })); idx = 0; }
+    // 늘어놓기: ''는 받은 순서(최신 출제부터), easy/hard는 주제(유형)별로 묶고 묶음 안에서 정답률 순.
+    // 정답률이 없는 문항(2015학년도 이전)은 묶음 끝에 최신 순으로.
+    function sortList(a) {
+      if (!srt) return a;
+      var k = srt === 'easy' ? 1 : -1;
+      return a.map(function (x, i) { return [x, i]; }).sort(function (p, q) {
+        var x = p[0], y = q[0];
+        if (x.c !== y.c) return x.c < y.c ? -1 : 1;
+        if (x.t !== y.t) return (x.t || '').localeCompare(y.t || '', 'ko');
+        var rx = x.r == null || x.r === '' ? null : +x.r, ry = y.r == null || y.r === '' ? null : +y.r;
+        if ((rx == null) !== (ry == null)) return rx == null ? 1 : -1;
+        if (rx != null && rx !== ry) return k * (ry - rx);
+        if ((x.p || 2) !== (y.p || 2)) return k * ((x.p || 2) - (y.p || 2));
+        return p[1] - q[1];
+      }).map(function (p) { return p[0]; });
+    }
     box.className = 'pq';
     function freeUrls() { urls.forEach(function (u) { URL.revokeObjectURL(u); }); urls = []; }
     function pic(blob, alt) { var u = URL.createObjectURL(blob); urls.push(u); var w = el('div', 'pq-zoom'), im = el('img'); im.alt = alt; im.src = u; im.addEventListener('click', function () { zoomPop(u, alt); }); w.appendChild(im); return w; }
@@ -192,6 +211,9 @@
         var l0 = el('option', '', '난이도: 전체 (' + lbase.length + '문제)'); l0.value = ''; ls.appendChild(l0);
         LV.forEach(function (L) { if (!lc[L[0]] && lv !== L[0]) return; var op = el('option', '', L[1] + ' (' + (lc[L[0]] || 0) + '문제)'); op.value = L[0]; ls.appendChild(op); }); ls.value = lv;
         ls.addEventListener('change', function () { lv = ls.value; apply(); show(); }); box.appendChild(ls);
+        var so = el('select'); so.setAttribute('aria-label', '문제 늘어놓는 순서');
+        [['', '순서: 최신 출제부터'], ['easy', '순서: 주제(유형)별 쉬운 문제부터'], ['hard', '순서: 주제(유형)별 어려운 문제부터']].forEach(function (a) { var op = el('option', '', a[1]); op.value = a[0]; so.appendChild(op); }); so.value = srt;
+        so.addEventListener('change', function () { srt = so.value; setSort(srt); apply(); show(); }); box.appendChild(so);
       }
       box.appendChild(recRow);
       var ms = el('select'); ms.setAttribute('aria-label', '볼 문제 고르기');
@@ -212,6 +234,11 @@
         more.type = 'button'; moreRow.appendChild(more); moreRow.appendChild(out);
         var addMore = function () {
           list.slice(shown, shown + PAGE).forEach(function (x, j) {
+            var prevX = list[shown + j - 1];
+            if (srt && (!prevX || prevX.c !== x.c || prevX.t !== x.t)) {
+              var n = list.filter(function (y) { return y.c === x.c && y.t === x.t; }).length;
+              holder.appendChild(el('h3', 'pq-grp', (x.t || '주제 없음') + ' · ' + n + '문제'));
+            }
             var card = el('div', 'pq-item'); card.appendChild(item(x, true, shown + j + 1).el);
             holder.appendChild(card); });
           shown = Math.min(list.length, shown + PAGE);
@@ -223,7 +250,7 @@
         box.appendChild(holder); addMore(); box.appendChild(moreRow); tail(); return;
       }
       var sel = el('select'); sel.setAttribute('aria-label', '문제 고르기');
-      list.forEach(function (x, k) { var r = g[x.id], op = el('option', '', (r ? (r[0] ? '✓ ' : '✗ ') : '') + (k + 1) + '. ' + x.src); op.value = k; sel.appendChild(op); }); sel.value = idx;
+      list.forEach(function (x, k) { var r = g[x.id], op = el('option', '', (r ? (r[0] ? '✓ ' : '✗ ') : '') + (k + 1) + '. ' + (srt ? '[' + (x.t || '주제 없음') + '] ' + (x.r != null && x.r !== '' ? '정답률 ' + x.r + '% · ' : '') : '') + x.src); op.value = k; sel.appendChild(op); }); sel.value = idx;
       sel.addEventListener('change', function () { idx = +sel.value; show(); }); box.appendChild(sel);
       var one = item(it, false, 0), prev = el('button', '', '이전'), next = el('button', '', '다음 문제');
       prev.disabled = idx === 0; next.disabled = idx === list.length - 1;
