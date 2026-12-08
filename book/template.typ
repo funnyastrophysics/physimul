@@ -18,6 +18,7 @@
 #let HAND = "GangwonEduSaeeum"       // 선생님 한마디
 
 #let unit-title = state("unit-title", "")
+#let fresh-part = state("fresh-part", false)   // 중단원 제목 바로 뒤인지
 #let sub-title = state("sub-title", "")
 #let blank-no = counter("blank")
 #let prob-no = counter("prob")
@@ -98,6 +99,7 @@
 #let part(num, title, unit: "") = {
   pagebreak(weak: true)
   unit-title.update(unit); sub-title.update([#num. #title])
+  fresh-part.update(true)
   context {
     let t = C.get()
     block(width: 100%, below: 5mm, {
@@ -112,6 +114,9 @@
 
 // ── 절 제목: 파란 띠 ──
 #let section(num, title) = {
+  // 절은 새 쪽에서 시작(중단원 제목 바로 뒤는 그대로)
+  context if not fresh-part.get() { pagebreak(weak: true) }
+  fresh-part.update(false)
   blank-no.update(0)
   context {
     let t = C.get()
@@ -120,6 +125,9 @@
         text(font: HEAD, size: 12.5pt, fill: white)[#num #h(2.5mm) #title]))
   }
 }
+
+// 한 덩어리: 소제목 하나의 내용 전체를 한 쪽에 모은다(쪽이 넘어가면 통째로 다음 쪽으로)
+#let keep(body) = block(width: 100%, breakable: false, body)
 
 // 소제목
 #let topic(body) = context {
