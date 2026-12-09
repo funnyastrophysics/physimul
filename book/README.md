@@ -6,7 +6,7 @@ README 5절 ④ 참고. 교과서 내용이 든 원본(프린트 hwpx, 교과서
 |---|---|
 | `cover/` | 표지. `art.py`가 무늬 SVG(`art/`)를 만들고 `cover.typ`이 세 권 표지를 짠다. `cd book/cover && python3 art.py && python3 -c "import typst; typst.compile('cover.typ', output='표지.pdf', font_paths=['../../book-src/fonts'])"` |
 | `template.typ` | 책 틀(B5): 쪽 머리·꼬리(저작권), 대단원 도입, 중단원, 파란 띠 절, 번호 빈칸 `#bl[정답]`, 고르기 `#pick(..., ok: n)`, 개념·식·예제·선생님 한마디 상자, 확인 문제, 그림 도구(canvas, A, L, T …) |
-| `build.py` | `python3 book/build.py <원고.typ> <이름> [--png]` → `book-src/out/`에 학생용·교사용 PDF. 판형은 `PAPER=a4|b5|tb|ref`(tb = 교과서 210×275, ref = 참고서 210×265, 기본 b5) |
+| `build.py` | `python3 book/build.py <원고.typ> <이름> [--png] [--print]` → `book-src/out/`에 학생용·교사용 PDF. 판형은 `PAPER=a4|b5|tb|ref`(tb = 교과서 210×275, ref = 참고서 210×265, 기본 a4). `--print`는 인쇄소용(아래 '인쇄소에 맡길 때') |
 | `dump_hwpx.py` | 학습지 hwpx를 글·수식·표·그림 순서대로 풀어 보기 |
 | `curriculum/` | 2022 개정 성취기준·성취수준(물리학, 역학과 에너지, 전자기와 양자). `성취기준_성취수준.md`는 읽기용, `standards.json`은 프로그램용, `extract.py`는 원본 hwpx에서 뽑는 도구 |
 
@@ -75,6 +75,14 @@ Typst에서 쓰는 이름: `Kakao Small Sans`(얇게는 `카카오 작은글씨`
 
 `book-src/phys/물리학.typ`(비공개 저장소 `phys/`): 표지 → 책 정보·QR(책 이름, 지은이, 이용 안내) → 차례(쪽 번호 자동) → 오리엔테이션 3쪽(`00_오리엔테이션.typ`: '왜 배울까?' 정답은 ④ 대학 가려고, 한 학기 지도·생존 수칙, 책 사용 설명서) → Ⅰ·Ⅱ·Ⅲ단원(`#include`) → 부록(`99_부록.typ`: 물리 상수, 단위 접두어, 그리스 문자; 틀의 `extra-chapter`로 차례에 나옴). 쪽 번호는 Ⅰ단원 도입 쪽이 1쪽이고 책 전체로 이어지며, 대단원은 홀수 쪽에서 시작한다.
 `python3 book/build.py book-src/phys/물리학.typ 물리학` → `book-src/out/물리학_학생용.pdf`, `물리학_교사용.pdf`. QR 그림은 `phys/qr-site.svg`.
+
+## 인쇄소에 맡길 때 (2026-12-09, 외부 인쇄소로 정함)
+- 본문: `python3 book/build.py book-src/phys/물리학.typ 물리학 --print` → `book-src/out/인쇄용/물리학_학생용_인쇄용.pdf`(교사용도).
+  - 쪽마다 재단 여유(도련) 3mm: 쪽 크기 216×303mm, 여백도 3mm씩 커져 글자 자리는 일반판과 같다(머리글·바닥글 자리도 `header-ascent`/`footer-descent`로 고정). 단원 첫 쪽 파란 띠는 바깥 끝까지 칠한다.
+  - 표지 자리에 속표지(제목·지은이만), 맨 뒤에 빈 쪽을 붙여 전체 쪽수를 4의 배수로(109 → 112쪽).
+  - 일반판과 인쇄용의 글자 위치가 2~109쪽에서 모두 같은지 `pdftotext -bbox`로 확인했다(3mm 옮겨 비교).
+- 앞표지: `book/cover/cover-print.typ`를 컴파일 → `book-src/out/인쇄용/표지_앞_인쇄용.pdf`(물리학·역학과 에너지·전자기와 양자 3쪽, `--input keys=phys`로 하나만). 재단 여유는 표지 가장자리를 거울처럼 비춰 채운다.
+- 아직: 뒤표지와 책등. 인쇄소가 종이와 제본 방식에 맞춰 알려 주는 책등 두께를 받으면 펼침 표지(뒤표지 + 책등 + 앞표지)로 만든다. 색은 RGB로 넘기고, 인쇄소가 CMYK로 바꾸며 조금 달라질 수 있으니 시험 인쇄(교정쇄)를 받아 볼 것.
 
 ## 수업 슬라이드 (PowerPoint)
 

@@ -8,6 +8,9 @@
 #let MEMO = sys.inputs.at("memo", default: "off") == "on"
 #let PAGE = (b5: (182mm, 257mm), a4: (210mm, 297mm), tb: (210mm, 275mm), ref: (210mm, 265mm)).at(PAPER)
 #let TEACHER = MODE == "teacher"
+// 인쇄소용: --input print=on 이면 쪽 바깥으로 재단 여유(도련) 3mm를 붙인다(쪽 크기 +6mm, 여백 +3mm)
+#let PRINT = sys.inputs.at("print", default: "off") == "on"
+#let BLEED = if PRINT { 3mm } else { 0mm }
 
 // ── 색과 글꼴 ──
 #let THEME = (
@@ -32,8 +35,11 @@
 #let book(subject: "phys", body) = {
   C.update(THEME.at(subject))
   set page(
-    width: PAGE.at(0), height: PAGE.at(1),
-    margin: if PAPER == "b5" { (top: 20mm, bottom: 20mm, inside: 18mm, outside: 16mm) } else { (top: 22mm, bottom: 22mm, inside: 20mm, outside: 18mm) },
+    width: PAGE.at(0) + 2 * BLEED, height: PAGE.at(1) + 2 * BLEED,
+    margin: if PAPER == "b5" { (top: 20mm + BLEED, bottom: 20mm + BLEED, inside: 18mm + BLEED, outside: 16mm + BLEED) } else { (top: 22mm + BLEED, bottom: 22mm + BLEED, inside: 20mm + BLEED, outside: 18mm + BLEED) },
+    // 머리글·바닥글 자리를 재단선 기준으로 고정(인쇄용에서 여백이 3mm 커져도 같은 자리)
+    header-ascent: if PAPER == "b5" { 6mm } else { 6.6mm },
+    footer-descent: if PAPER == "b5" { 6mm } else { 6.6mm },
     background: context {
       if not MEMO { return }
       let t = C.get()
@@ -98,7 +104,7 @@
   [#metadata((num: num, title: title, en: en)) <unit-start>]
   context {
     let t = C.get()
-    place(top + left, dx: if PAPER == "b5" { -18mm } else { -20mm }, dy: if PAPER == "b5" { -20mm } else { -22mm }, rect(width: PAGE.at(0), height: 100mm, fill: t.main))
+    place(top + left, dx: (if PAPER == "b5" { -18mm } else { -20mm }) - BLEED, dy: (if PAPER == "b5" { -20mm } else { -22mm }) - BLEED, rect(width: PAGE.at(0) + 2 * BLEED, height: 100mm + BLEED, fill: t.main))
     place(top + left, dx: 0mm, dy: 2mm, text(font: HEAD, size: 80pt, fill: white.transparentize(15%))[#num])
     place(top + left, dx: 0mm, dy: 34mm, block[
       #text(size: 10pt, fill: white, tracking: 2pt, weight: "bold")[#upper(en)]
