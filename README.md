@@ -142,6 +142,7 @@ PRACTICE_CODE=수업코드 node src/practice/encrypt.js             # ③ 암호
 | `src/practice/classify.py` | codes_detail.json을 그대로 쓰고, 거기에 없는 문항(새 모의평가 등)만 시뮬레이션·낱말 규칙으로 분류 |
 | `src/practice/codes.json` | ②의 결과. 문항 하나만 고치려면 `codes_fix.json`에 `{"p1_2024_11_05": {"new": "12역학03-02", "topic": "…"}}` |
 | `src/practice/units.json` | 2022 과목·영역 이름, 성취기준 짧은 이름 |
+| `src/practice/std_7cha.json`, `fill_old_7cha.py` | 7차(2008~2013학년도) 문항의 출제 당시 성취기준. 7차 과학과 교육과정(1997) 물리Ⅰ·Ⅱ '영역별 성취 기준'을 옮긴 것과, 주제·해설 제목으로 1,460문항에 `old`(예: `물리Ⅰ(1)(아)`)를 자동으로 채운 도구(2026-12-11). 사람이 검토하지 않음 |
 | `src/practice/answers_manual.json` | 정답표가 그림뿐이라 직접 읽어 넣은 정답(2011학년도) |
 
 ### 꼭 알아 둘 점
@@ -241,7 +242,6 @@ PRACTICE_CODE=수업코드 node src/practice/encrypt.js practice-src/cut_hak  # 
 
 - 측정 도구를 phyphox 안내로 바꿀지 결정, 동영상 분석을 어떻게 할지
 - 개인 도메인 연결(유력 후보 jetphysics.kr, 그 밖에 phyjt.kr, let.me.kr 등). 연결하면 주소가 바뀌어 학습 기록이 한 번 초기화됩니다.
-- 2013학년도 이전 문항의 출제 당시 성취기준(자료 없음)
 - 더 긴 수업 코드로 교체
 
 ---
