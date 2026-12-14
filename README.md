@@ -31,7 +31,7 @@
 ```
 site/                 공개되는 웹사이트
   index.html          첫 화면 (탭: 시뮬레이션 / 측정 도구 / 연습문제). 시뮬레이션은 '과목별 보기 / 주제별 보기'를 먼저 고르고, 그 아래에서 과목(물리학 / 역학과 에너지 / 전자기와 양자 / 고급 물리학) 또는 주제(역학과 열역학 / 전자기학 / 빛과 파동 / 현대물리)를 고름. 두 보기에서 마지막으로 고른 것을 각각 기억(home-last). 과목별 목록은 index.html 아래 스크립트의 SUBJ 표(과목 → 영역 → 시뮬레이션 이름)로 '주제별 전체'의 카드를 복사해 만듦. 새 시뮬레이션은 주제별 전체에 카드를 넣고 SUBJ에도 이름을 넣는다. 고른 과목은 기기에 기억(home-view)
-  sim/<이름>/         시뮬레이션 49개
+  sim/<이름>/         시뮬레이션 50개
   tools/accel/        측정 도구: 가속도 기록
   practice/           단원별 기출문제 (index.html, panel.js, data/)
 src/                  시뮬레이션 원본과 만드는 도구
@@ -43,18 +43,18 @@ practice-src/         기출문제 원본 그림 (GitHub에 올리지 않음, �
 .github/workflows/pages.yml   site 폴더를 GitHub Pages로 내보내는 설정
 ```
 
-### 시뮬레이션 49개
+### 시뮬레이션 50개
 
 | 첫 화면 분류 | 이름 |
 |---|---|
 | 역학과 열역학 15 | accel, pulley, forces, torque, rotation, projectile, circular, orbit, collision, energy, shm, heating, gas, engine, collide2d |
 | 전자기학 14 | charging, efield, gauss, circuit, capacitor, rlc, magnet, bfield, lorentz, motor, generator, induction, emwave, kirchhoff |
-| 빛과 파동 8 | wave, superposition, standing, doppler, soundinterf, optics, slit, polarization |
+| 빛과 파동 9 | wave, superposition, standing, doppler, soundinterf, optics, slit, polarization, michelson |
 | 현대물리 12 | photoelectric, laser, spectrum, rutherford, atom, diode, qubit, tunnel, well, relativity, equivalence, blackbody |
 
 **원본이 두 종류입니다.**
 
-- `src/<이름>.src`가 있는 38개: `.src`나 `common.*`를 고치고 `python3 build.py`로 다시 만듭니다. `common.*`를 고쳤으면 38개를 모두 다시 만듭니다.
+- `src/<이름>.src`가 있는 39개: `.src`나 `common.*`를 고치고 `python3 build.py`로 다시 만듭니다. `common.*`를 고쳤으면 39개를 모두 다시 만듭니다.
   `cd src && python3 build.py $(ls *.src | sed 's/\.src$//')`
 - 처음 받은 11개(shm, energy, collision, projectile, capacitor, circuit, efield, induction, optics, slit, gas): `site/sim/<이름>/index.html` 자체가 원본이라 직접 고칩니다.
 
@@ -77,7 +77,8 @@ practice-src/         기출문제 원본 그림 (GitHub에 올리지 않음, �
 
 ## 3. 지금까지 한 일
 
-- 시뮬레이션 49개 (처음 30개 + 3차 7개 + pulley, superposition, generator, rutherford, emwave, rotation, gauss, rlc, well, collide2d, kirchhoff, blackbody)
+- 시뮬레이션 50개 (처음 30개 + 3차 7개 + pulley, superposition, generator, rutherford, emwave, rotation, gauss, rlc, well, collide2d, kirchhoff, blackbody, michelson)
+  - michelson(마이컬슨 간섭계, 2026-12-14, 12고물03-02): 간섭계(거울 밀기, 고리 무늬, 가운데 밝기, 무늬 수로 파장 구하기) / 중력파 검출(L자 팔이 늘고 줄며 밝기 변화)
   - blackbody(흑체복사와 콤프턴 산란, 2026-12-14, 12고물04-03): 흑체복사(플랑크 곡선, λmax·σT⁴, 보이는 색, 레일리-진스·태양 비교) / 콤프턴 산란(θ에 따른 Δλ, 전자 반동, Δλ–θ 그래프)
   - kirchhoff(키르히호프 법칙, 2026-12-14, 12고물02-05): 고리 두 개 회로(전지 2·저항 3, 전류 점 흐름, 접점·고리 전압 확인) / 휘트스톤 브리지(가변 저항으로 균형, 미지 저항 3개)
   - collide2d(평면 충돌과 질량 중심, 2026-12-14, 12고물01-02): 평면 충돌(에어 테이블, 비껴 맞히기·질량·반발 계수, 운동량 벡터 합, 질량 중심) / 분열과 질량 중심(불꽃놀이 포탄, 땅에 닿기 전까지 질량 중심은 포물선)
@@ -102,7 +103,7 @@ practice-src/         기출문제 원본 그림 (GitHub에 올리지 않음, �
   - 문항 id는 `p1_2024_11_05`(과목_학년도_월_번호). 2026년 11월에 이 형식으로 바꾸면서 학생 학습 기록이 한 번 초기화됨
   - 시뮬레이션 화면 아래 '연결된 기출문제', 첫 화면 연습문제 탭의 '단원별 기출문제'
   - 수업 코드로 암호화, 정답 확인 뒤 해설(EBS) 표시, 그림 확대, 학습 기록(기기에 저장)
-  - `panel.js`를 고치면 `panel.js?v=날짜`의 날짜를 바꿉니다(practice/index.html, 시뮬레이션 49개, build.py). 안 바꾸면 휴대폰이 옛 파일을 계속 씁니다
+  - `panel.js`를 고치면 `panel.js?v=날짜`의 날짜를 바꿉니다(practice/index.html, 시뮬레이션 50개, build.py). 안 바꾸면 휴대폰이 옛 파일을 계속 씁니다
   - 그림을 누르면 화면 전체를 덮는 창으로 크게 보기(−/+ 100~400%, 맞춤, 닫기·휴대폰 뒤로 버튼)
   - 난이도별 보기: 화면에서 정답률로 계산(최상 <30%, 상 30~49, 중상 50~59, 중 60~79, 중하 80~89, 하 ≥90, 정답률 없음). 문항 위에 '(난이도 상)' 표시
   - 순서 고르기(2026-12-08): 최신 출제부터 / 주제(유형)별 쉬운 문제부터 / 주제(유형)별 어려운 문제부터. 주제별로 묶어 '한꺼번에 보기'에 주제 제목, 묶음 안에서는 정답률 순 → 같으면 배점 순 → 정답률 없는 문항은 끝(교육청 기출은 정답률이 없어 배점 순). 고른 순서는 기기에 기억(`pq-sort`)
