@@ -454,30 +454,37 @@
   let t = C.get()
   let marks = query(<unit-start>).map(m => (kind: "unit", m: m)) + query(<part-start>).map(m => (kind: "part", m: m)) + query(<sec-start>).map(m => (kind: "sec", m: m)) + query(<extra-start>).map(m => (kind: "extra", m: m))
   marks = marks.sorted(key: x => (x.m.location().page(), x.m.location().position().y))
+  // 항목이 많으면(고급 물리학: 66개) 두 단으로 좁혀 한 쪽에 넣는다
+  let two = marks.len() > 45
+  let sp(a, b) = if two { b } else { a }
   let pg(m) = str(counter(page).at(m.location()).first())
   let leader = box(width: 1fr, inset: (x: 2mm), repeat(gap: 1.2mm, text(fill: t.line)[·]))
   text(font: HEAD, size: 26pt, fill: t.deep)[차례]
-  v(10mm)
-  let pi = 0; let si = 0
-  for x in marks {
-    if x.kind == "unit" {
-      pi = 0
-      block(above: 9mm, below: 0mm, grid(columns: (auto, 1fr, auto), align: (left + bottom, bottom, right + bottom),
-        box(fill: t.main, inset: (x: 3mm, y: 2mm), radius: 2pt, text(font: HEAD, size: 14pt, fill: white)[#x.m.value.num #h(2mm) #x.m.value.title]),
-        leader, text(font: HEAD, size: 12pt, fill: t.deep)[#pg(x.m)]))
-    } else if x.kind == "extra" {
-      block(above: 9mm, below: 0mm, grid(columns: (auto, 1fr, auto), align: (left + bottom, bottom, right + bottom),
-        box(stroke: 1pt + t.main, inset: (x: 3mm, y: 2mm), radius: 2pt, text(font: HEAD, size: 14pt, fill: t.deep)[#x.m.value.title]),
-        leader, text(font: HEAD, size: 12pt, fill: t.deep)[#pg(x.m)]))
-    } else if x.kind == "part" {
-      pi += 1; si = 0
-      block(above: 6mm, below: 0mm, inset: (left: 4mm), grid(columns: (auto, 1fr, auto), align: (left + bottom, bottom, right + bottom),
-        text(font: HEAD, size: 12.5pt, fill: t.deep)[#pi #h(2mm) #x.m.value], leader, text(font: HEAD, size: 11pt, fill: t.deep)[#pg(x.m)]))
-    } else {
-      si += 1
-      // 중단원 바로 아래 첫 절은 조금 더 띄운다(대단원 도입 쪽 차례와 같은 간격)
-      block(above: if si == 1 { 4.5mm } else { 3mm }, below: 0mm, inset: (left: 11mm), grid(columns: (auto, 1fr, auto), align: (left + bottom, bottom, right + bottom),
-        text(size: 10.2pt)[#text(fill: t.main, weight: "bold")[#x.m.value.num] #h(2mm) #x.m.value.title], leader, text(size: 10pt, fill: GRAY)[#pg(x.m)]))
+  v(sp(10mm, 6mm))
+  let body = {
+    let pi = 0; let si = 0; let first = true
+    for x in marks {
+      if x.kind == "unit" {
+        pi = 0
+        block(above: if first { 0mm } else { sp(9mm, 6.5mm) }, below: 0mm, sticky: true, grid(columns: (auto, 1fr, auto), align: (left + bottom, bottom, right + bottom),
+          box(fill: t.main, inset: (x: 3mm, y: sp(2mm, 1.6mm)), radius: 2pt, text(font: HEAD, size: sp(14pt, 12pt), fill: white)[#x.m.value.num #h(2mm) #x.m.value.title]),
+          leader, text(font: HEAD, size: sp(12pt, 10.5pt), fill: t.deep)[#pg(x.m)]))
+      } else if x.kind == "extra" {
+        block(above: sp(9mm, 6.5mm), below: 0mm, grid(columns: (auto, 1fr, auto), align: (left + bottom, bottom, right + bottom),
+          box(stroke: 1pt + t.main, inset: (x: 3mm, y: sp(2mm, 1.6mm)), radius: 2pt, text(font: HEAD, size: sp(14pt, 12pt), fill: t.deep)[#x.m.value.title]),
+          leader, text(font: HEAD, size: sp(12pt, 10.5pt), fill: t.deep)[#pg(x.m)]))
+      } else if x.kind == "part" {
+        pi += 1; si = 0
+        block(above: sp(6mm, 4mm), below: 0mm, sticky: true, inset: (left: sp(4mm, 2mm)), grid(columns: (auto, 1fr, auto), align: (left + bottom, bottom, right + bottom),
+          text(font: HEAD, size: sp(12.5pt, 10.5pt), fill: t.deep)[#pi #h(2mm) #x.m.value], leader, text(font: HEAD, size: sp(11pt, 9.5pt), fill: t.deep)[#pg(x.m)]))
+      } else {
+        si += 1
+        // 중단원 바로 아래 첫 절은 조금 더 띄운다(대단원 도입 쪽 차례와 같은 간격)
+        block(above: if si == 1 { sp(4.5mm, 2.8mm) } else { sp(3mm, 1.9mm) }, below: 0mm, inset: (left: sp(11mm, 6mm)), grid(columns: (auto, 1fr, auto), align: (left + bottom, bottom, right + bottom),
+          text(size: sp(10.2pt, 8.8pt))[#text(fill: t.main, weight: "bold")[#x.m.value.num] #h(sp(2mm, 1.5mm)) #x.m.value.title], leader, text(size: sp(10pt, 8.6pt), fill: GRAY)[#pg(x.m)]))
+      }
+      first = false
     }
   }
+  if two { columns(2, gutter: 9mm, body) } else { body }
 }
