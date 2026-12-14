@@ -36,9 +36,10 @@
   .ph{font-size:17px;margin:0 0 2px;padding-left:10px;border-left:4px solid var(--accent)}
   .ph span{font-size:13px;color:var(--sub);font-weight:400}
   .part .desc{margin:0 0 10px 14px}
-  .chips.sub a{background:#eef0f4;color:var(--sub);font-weight:400}
-  .chips.sub a.on{background:#5b6475;color:#fff}
-  .js #byTopic{display:none}.js #byTopic.show{display:flex}
+  .seg{display:flex;gap:0;margin:0 0 12px;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--panel)}
+  .seg button{flex:1;font:inherit;font-size:14px;font-weight:700;padding:10px 6px;border:0;background:none;color:var(--sub);cursor:pointer}
+  .seg button.on{background:#1d2330;color:#fff}
+  .js #byTopic,.js #subj{display:none}.js #byTopic.show,.js #subj.show{display:flex}
   .grid .item h3 small{font-size:12px;color:var(--sub);font-weight:400}
   footer{color:var(--sub);font-size:12px;text-align:center;margin-top:20px;line-height:1.7}
 </style>
@@ -59,8 +60,9 @@
   <section id="sim">
     <h2>시뮬레이션</h2>
     <p class="desc">값을 바꾸고 직접 조작하면서 현상을 관찰해요.</p>
-    <div class="chips" id="subj"><a href="#s-phys">물리학</a><a href="#s-mech">역학과 에너지</a><a href="#s-emq">전자기와 양자</a><a href="#s-adv">고급 물리학</a><a href="#mech">주제별 전체</a></div>
-    <div id="byTopic" class="chips sub"><a href="#mech">역학과 열역학</a><a href="#em">전자기학</a><a href="#wave">빛과 파동</a><a href="#modern">현대물리</a></div>
+    <div class="seg" id="viewMode"><button type="button" data-v="subj">과목별 보기</button><button type="button" data-v="topic">주제별 보기</button></div>
+    <div class="chips" id="subj"><a href="#s-phys">물리학</a><a href="#s-mech">역학과 에너지</a><a href="#s-emq">전자기와 양자</a><a href="#s-adv">고급 물리학</a></div>
+    <div class="chips" id="byTopic"><a href="#mech">역학과 열역학</a><a href="#em">전자기학</a><a href="#wave">빛과 파동</a><a href="#modern">현대물리</a></div>
     <div id="bySubj"></div>
     <div class="part" id="mech">
       <h3 class="ph">역학과 열역학 <span>14</span></h3>
@@ -351,7 +353,7 @@
       ['광학', ['optics', 'slit', 'polarization']],
       ['현대 물리', ['equivalence', 'relativity', 'photoelectric', 'atom', 'well', 'tunnel']]]]
   };
-  var secs = ['sim', 'tools', 'practice'], parts = ['mech', 'em', 'wave', 'modern'], view = '', KEY = 'home-view';
+  var secs = ['sim', 'tools', 'practice'], parts = ['mech', 'em', 'wave', 'modern'], view = '', KEY = 'home-view', last = { subj: 's-phys', topic: 'mech' };
   var card = {}; document.querySelectorAll('.part .item').forEach(function (a) { var m = a.getAttribute('href').match(/sim\/([^/]+)\//); if (m) card[m[1]] = a; });
   var box = document.getElementById('bySubj');
   Object.keys(SUBJ).forEach(function (k) {
@@ -369,17 +371,21 @@
     var sec = secs.indexOf(id) >= 0 ? id : 'sim';
     if (all.indexOf(id) >= 0) view = id; else if (!view) view = all.indexOf(rd()) >= 0 ? rd() : 's-phys';
     if (sec === 'sim') wr(view);
+    last[parts.indexOf(view) >= 0 ? 'topic' : 'subj'] = view; try { localStorage.setItem('home-last', JSON.stringify(last)); } catch (e) {}
     secs.forEach(function (k) { document.getElementById(k).classList.toggle('show', k === sec); });
     all.forEach(function (k) { document.getElementById(k).classList.toggle('show', k === view); });
     var topic = parts.indexOf(view) >= 0;
-    document.getElementById('byTopic').classList.toggle('show', topic);
+    document.getElementById('byTopic').classList.toggle('show', topic); document.getElementById('subj').classList.toggle('show', !topic);
+    document.querySelectorAll('#viewMode button').forEach(function (b) { b.classList.toggle('on', (b.dataset.v === 'topic') === topic); });
     document.querySelectorAll('nav.tabs a').forEach(function (a) { a.classList.toggle('on', a.getAttribute('href') === '#' + sec); });
-    document.querySelectorAll('#subj a').forEach(function (a) { var h = a.getAttribute('href').slice(1); a.classList.toggle('on', h === view || (topic && h === 'mech')); });
+    document.querySelectorAll('#subj a').forEach(function (a) { a.classList.toggle('on', a.getAttribute('href') === '#' + view); });
     document.querySelectorAll('#byTopic a').forEach(function (a) { a.classList.toggle('on', a.getAttribute('href') === '#' + view); });
     if (!keep) { try { history.replaceState(null, '', '#' + (sec === 'sim' ? view : sec)); } catch (e) {} }
   }
   document.querySelectorAll('nav.tabs a, .chips a').forEach(function (a) {
     a.addEventListener('click', function (e) { e.preventDefault(); show(a.getAttribute('href').slice(1)); }); });
+  try { var L0 = JSON.parse(localStorage.getItem('home-last') || 'null'); if (L0 && L0.subj && L0.topic) last = L0; } catch (e) {}
+  document.querySelectorAll('#viewMode button').forEach(function (b) { b.addEventListener('click', function () { show(last[b.dataset.v]); }); });
   window.addEventListener('hashchange', function () { show(location.hash.slice(1), true); });
   show(location.hash.slice(1), true); if (location.hash) window.scrollTo(0, 0);
 })();
