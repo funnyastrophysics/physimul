@@ -243,7 +243,7 @@
       </div>
     </div>
     <div class="part" id="modern">
-      <h3 class="ph">현대물리 <span>13</span></h3>
+      <h3 class="ph">현대물리 <span>14</span></h3>
       <p class="desc">빛과 물질의 이중성, 원자와 반도체, 양자 기술, 상대성 이론</p>
       <div class="grid">
         <a class="item" href="sim/photoelectric/">
@@ -293,6 +293,10 @@
         <a class="item" href="sim/relativity/">
           <h3>빛 시계와 시간 팽창</h3>
           <p>움직이는 우주선의 빛 시계로 시간 팽창을, 우주선의 길이로 길이 수축을 확인해요.</p>
+        </a>
+        <a class="item" href="sim/spacetime/">
+          <h3>시공간 도표 (민코프스키)</h3>
+          <p>움직이는 관찰자의 시공간 축이 기울어지는 모습으로 로렌츠 변환과 동시성의 상대성, 쌍둥이 역설을 이해해요.</p>
         </a>
         <a class="item" href="sim/equivalence/">
           <h3>등가 원리와 블랙홀</h3>
@@ -366,7 +370,7 @@
     'phys': ['물리학', [
       ['힘과 에너지', ['torque', 'accel', 'pulley', 'forces', 'collision', 'energy', 'engine', 'collide2d']],
       ['전기와 자기', ['efield', 'circuit', 'capacitor', 'magnet', 'bfield', 'motor', 'induction', 'generator', 'bfield3d']],
-      ['빛과 물질', ['slit', 'optics', 'photoelectric', 'spectrum', 'rutherford', 'diode', 'relativity']]]],
+      ['빛과 물질', ['slit', 'optics', 'photoelectric', 'spectrum', 'rutherford', 'diode', 'relativity', 'spacetime']]]],
     'mech': ['역학과 에너지', [
       ['시공간과 운동', ['forces', 'projectile', 'circular', 'orbit', 'equivalence']],
       ['열과 에너지', ['heating', 'gas', 'engine']],
@@ -379,7 +383,7 @@
       ['역학', ['projectile', 'collision', 'energy', 'rotation', 'orbit', 'gas', 'engine', 'collide2d']],
       ['전자기학', ['efield', 'gauss', 'capacitor', 'bfield', 'induction', 'emwave', 'circuit', 'generator', 'rlc', 'kirchhoff', 'maxwell', 'bfield3d']],
       ['광학', ['optics', 'slit', 'polarization', 'michelson']],
-      ['현대 물리', ['equivalence', 'relativity', 'photoelectric', 'atom', 'well', 'tunnel', 'blackbody', 'particles']]]]
+      ['현대 물리', ['equivalence', 'relativity', 'photoelectric', 'atom', 'well', 'tunnel', 'blackbody', 'particles', 'spacetime']]]]
   };
   var secs = ['sim', 'tools', 'practice'], parts = ['mech', 'em', 'wave', 'modern'], view = '', KEY = 'home-view', last = { subj: 's-phys', topic: 'mech' };
   var card = {}; document.querySelectorAll('.part .item').forEach(function (a) { var m = a.getAttribute('href').match(/sim\/([^/]+)\//); if (m) card[m[1]] = a; });
