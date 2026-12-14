@@ -1,0 +1,124 @@
+회전 운동과 각운동량
+  <h1>회전 운동과 각운동량</h1>
+  <p class="hint" id="hintTxt"></p>
+  <div class="card">
+    <div class="tabs" id="tabs">
+      <button data-m="roll">굴러 내려가기</button>
+      <button data-m="spin">각운동량 보존</button>
+    </div>
+    <canvas id="sim" style="height:320px;border-radius:8px;background:#fafbfd;border:1px solid var(--line)"></canvas>
+    <div class="row m-roll"><button class="b primary" id="goB">출발</button><button class="b" id="resetB">처음으로</button></div>
+    <div class="row m-roll" id="pick"></div>
+    <div class="row m-spin"><button class="b primary" id="pauseB">멈추기</button><label class="chk"><input type="checkbox" id="cTrail" checked> 아령이 지나간 자리</label></div>
+    <div class="stats" id="stats"></div>
+  </div>
+  <div class="card">
+    <div class="sl m-roll"><div class="top"><span>빗면의 기울기 θ</span><b id="thV"></b></div>
+      <input type="range" id="thS" min="5" max="40" step="1" value="15"><div class="range"><span>5°</span><span>40°</span></div></div>
+    <div class="sl m-roll"><div class="top"><span>빗면의 길이</span><b id="lenV"></b></div>
+      <input type="range" id="lenS" min="1" max="4" step="0.5" value="2"><div class="range"><span>1 m</span><span>4 m</span></div></div>
+    <div class="sl m-spin"><div class="top"><span>팔을 벌린 정도 (아령까지의 거리 r)</span><b id="rV"></b></div>
+      <input type="range" id="rS" min="0.15" max="0.9" step="0.01" value="0.8"><div class="range"><span>오므림</span><span>쫙 폄</span></div></div>
+    <div class="sl m-spin"><div class="top"><span>아령 하나의 질량 m</span><b id="mV"></b></div>
+      <input type="range" id="mS" min="0" max="5" step="0.5" value="2"><div class="range"><span>0 kg</span><span>5 kg</span></div></div>
+    <p class="note" id="noteTxt"></p>
+  </div>
+---SCRIPT---
+const S = $('sim'); let s; const rs = () => { s = fitCanvas(S); }; window.addEventListener('resize', rs);
+let mode;
+bindLabels({ thS: ['thV', v => v + '°'], lenS: ['lenV', v => fmt(v, 1) + ' m'], rS: ['rV', v => fmt(v, 2) + ' m'], mS: ['mV', v => fmt(v, 1) + ' kg'] });
+
+// ── 굴러 내려가기: a = g sinθ / (1 + I/MR²) ──
+const BODIES = [
+  { id: 'ring', n: '고리 (속이 빈 원통)', k: 1, col: '#d64541' },
+  { id: 'disk', n: '원판 (속찬 원통)', k: 1 / 2, col: '#2f6fdf' },
+  { id: 'solid', n: '속찬 구', k: 2 / 5, col: '#2e9e6a' },
+  { id: 'shell', n: '속이 빈 구', k: 2 / 3, col: '#8e44ad' },
+  { id: 'box', n: '미끄러지는 상자 (마찰 없음)', k: 0, col: '#e0782f' }];
+const on = { ring: 1, disk: 1, solid: 1, shell: 0, box: 0 };
+BODIES.forEach(b => { const lb = document.createElement('label'); lb.className = 'chk'; lb.innerHTML = '<input type="checkbox"' + (on[b.id] ? ' checked' : '') + '> <span style="color:' + b.col + ';font-weight:700">●</span> ' + b.n;
+  lb.querySelector('input').addEventListener('change', e => { on[b.id] = e.target.checked ? 1 : 0; reset(); }); $('pick').appendChild(lb); });
+let tt = 0, started = false, clock = null;
+const g = 9.8, th = () => +$('thS').value * Math.PI / 180, Lr = () => +$('lenS').value;
+const acc = b => g * Math.sin(th()) / (1 + b.k), tEnd = b => Math.sqrt(2 * Lr() / acc(b));
+const active = () => BODIES.filter(b => on[b.id]);
+function reset(){ tt = 0; started = false; $('goB').textContent = '출발'; if (clock) clock.zero(); }
+function drawRoll(dt){
+  tt += dt;
+  const { ctx, W, H } = s, a = th(), L = Lr(), bs = active();
+  const maxT = bs.length ? Math.max(...bs.map(tEnd)) : 1;
+  // 물체마다 따로 놓인 평행한 빗면(레인): 왼쪽 위에서 오른쪽 아래로
+  const n = Math.max(1, bs.length), gap = 38, top = 70, bot = H - 22, ux = Math.cos(a), uy = Math.sin(a), nx = Math.sin(a), ny = -Math.cos(a);
+  const len = Math.min((W - 50) / ux, (bot - top - (n - 1) * gap) / uy), sc = len / L, R = Math.max(8, Math.min(14, gap * 0.36));
+  const x0 = 24, y0 = top + 4;
+  bs.forEach((b, i) => {
+    const ox = x0, oy = y0 + i * gap, ex = ox + len * ux, ey = oy + len * uy;
+    line(ctx, [[ox, oy], [ex, ey]], '#9aa3b2', 2); line(ctx, [[ex, ey], [ex + nx * 16, ey + ny * 16]], '#1d2330', 1.5, true);
+    if (i === n - 1){ ctx.strokeStyle = '#5b6475'; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(ex, ey, 30, Math.PI, Math.PI + a); ctx.stroke(); line(ctx, [[ex - 44, ey], [ex + 6, ey]], '#9aa3b2', 1); T(ctx, 'θ', ex - 40, ey - 9, { size: 12 }); }
+    const d = Math.min(L, 0.5 * acc(b) * tt * tt), px = ox + ux * d * sc, py = oy + uy * d * sc, cx = px + nx * R, cy = py + ny * R;
+    if (b.id === 'box'){ ctx.save(); ctx.translate(cx, cy); ctx.rotate(a); ctx.fillStyle = b.col; ctx.fillRect(-R, -R, 2 * R, 2 * R); ctx.restore(); }
+    else {
+      const ang = d * sc / R, hollow = b.id === 'ring' || b.id === 'shell';   // 미끄러지지 않고 구름: 구른 거리 = R·회전각
+      ctx.lineWidth = hollow ? 4 : 1.5; ctx.strokeStyle = b.col; ctx.fillStyle = hollow ? '#fff' : b.col;
+      ctx.beginPath(); ctx.arc(cx, cy, R, 0, 7); ctx.fill(); ctx.stroke();
+      line(ctx, [[cx, cy], [cx + R * Math.cos(ang), cy + R * Math.sin(ang)]], hollow ? b.col : '#fff', 2);
+    }
+  });
+  T(ctx, '빗면 길이 ' + fmt(L, 1) + ' m · 같은 높이에서 동시에 출발', 10, H - 10, { color: '#5b6475', size: 11, align: 'left' });
+  // 오른쪽 위: 순위(도착 시간)
+  const rank = bs.map(b => [b, tEnd(b)]).sort((p, q) => p[1] - q[1]);
+  rank.forEach(([b, te], i) => { const done = tt >= te; T(ctx, (i + 1) + '. ' + b.n.split(' (')[0] + (done ? '  ' + fmt(te, 2) + ' s' : ''), W - 10, 18 + i * 18, { color: b.col, size: 12, align: 'right', bold: done }); });
+  if (started && tt >= maxT) $('goB').textContent = '다시 출발';
+  const b0 = rank.length ? rank[0][0] : null;
+  setStats([['시간', fmt(tt, 2) + ' s'], ['가속도 a = g sinθ / (1 + I/MR²)', b0 ? rank.map(([b]) => '<span style="color:' + b.col + '">' + fmt(acc(b), 2) + '</span>').join(' · ') + ' m/s²' : '—'],
+    ['I/MR² (회전 관성의 비율)', rank.map(([b]) => '<span style="color:' + b.col + '">' + (b.k === 0 ? '0' : b.k === 1 ? '1' : b.k === 0.5 ? '1/2' : b.k === 0.4 ? '2/5' : '2/3') + '</span>').join(' · '), BLUE],
+    ['바닥에서 회전 운동 에너지의 비율', rank.map(([b]) => '<span style="color:' + b.col + '">' + Math.round(b.k / (1 + b.k) * 100) + '%</span>').join(' · '), ORANGE]]);
+}
+$('goB').addEventListener('click', () => { reset(); started = true; });
+$('resetB').addEventListener('click', reset);
+['thS', 'lenS'].forEach(id => $(id).addEventListener('input', reset));
+
+// ── 각운동량 보존: 회전 의자 ──
+const IB = 1.2;   // 몸과 의자의 회전 관성 (kg·m²)
+let Lmom = null, phi = 0, run = true, trail = [], lastR = null;
+const Iof = (r, m) => IB + 2 * m * r * r;
+function initSpin(){ Lmom = Iof(+$('rS').value, +$('mS').value) * 2 * Math.PI * 0.5; trail = []; }   // 팔을 편 처음 상태에서 0.5바퀴/s
+function drawSpin(dt){
+  const { ctx, W, H } = s, r = +$('rS').value, m = +$('mS').value; if (Lmom == null) initSpin();
+  const I = Iof(r, m), w = Lmom / I; if (run) phi += w * dt;
+  const cx = W / 2, cy = H / 2 + 8, sc = Math.min(W, H) * 0.42 / 0.95;
+  // 바닥 원
+  ctx.strokeStyle = '#d9dde4'; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(cx, cy, 0.95 * sc, 0, 7); ctx.stroke();
+  ctx.fillStyle = '#5b6475'; ctx.beginPath(); ctx.arc(cx, cy, 0.22 * sc, 0, 7); ctx.fill();   // 의자
+  const hx = Math.cos(phi), hy = Math.sin(phi);
+  const hands = [[cx + hx * r * sc, cy + hy * r * sc], [cx - hx * r * sc, cy - hy * r * sc]];
+  if ($('cTrail').checked && run){ trail.push(hands[0]); if (trail.length > 140) trail.shift(); }
+  if ($('cTrail').checked) trail.forEach((p, i) => { ctx.fillStyle = 'rgba(47,111,223,' + (i / trail.length * 0.5) + ')'; ctx.fillRect(p[0] - 1.5, p[1] - 1.5, 3, 3); });
+  // 팔
+  hands.forEach(h => line(ctx, [[cx, cy], h], '#e0b48a', 9));
+  // 머리(위에서 본 모습)와 코(앞 방향)
+  ctx.fillStyle = '#3a4252'; ctx.beginPath(); ctx.arc(cx, cy, 0.13 * sc, 0, 7); ctx.fill();
+  const fx = Math.cos(phi + Math.PI / 2), fy = Math.sin(phi + Math.PI / 2); ctx.fillStyle = '#e0b48a'; ctx.beginPath(); ctx.arc(cx + fx * 0.13 * sc, cy + fy * 0.13 * sc, 0.035 * sc, 0, 7); ctx.fill();
+  // 아령
+  if (m > 0) hands.forEach(h => { ctx.fillStyle = '#1d2330'; ctx.beginPath(); ctx.arc(h[0], h[1], 6 + m * 1.6, 0, 7); ctx.fill(); });
+  // 각운동량 방향: 위에서 보아 시계 반대 방향 회전 → 화면에서 나오는 방향
+  T(ctx, '위에서 본 모습 · 각운동량 L의 방향: 화면에서 나오는 쪽 ⊙', W / 2, 16, { color: '#5b6475', size: 11 });
+  const K = 0.5 * I * w * w;
+  setStats([['회전 관성 I = I몸 + 2mr²', fmt(I, 2) + ' kg·m²'], ['각속도 ω', fmt(w, 2) + ' rad/s (' + fmt(w / (2 * Math.PI), 2) + '바퀴/s)', BLUE],
+    ['각운동량 L = Iω', fmt(I * w, 2) + ' kg·m²/s (일정)', GREEN], ['회전 운동 에너지 ½Iω²', fmt(K, 1) + ' J', ORANGE]]);
+}
+$('pauseB').addEventListener('click', () => { run = !run; $('pauseB').textContent = run ? '멈추기' : '계속'; });
+$('mS').addEventListener('input', initSpin);
+$('rS').addEventListener('input', () => { trail = []; });
+
+const maxRoll = () => { const bs = active(); return bs.length ? Math.max(...bs.map(tEnd)) : 1; };
+let lastNow = performance.now();
+function draw(dt){ const { ctx, W, H } = s, now = performance.now(), real = Math.min(0.05, (now - lastNow) / 1000); lastNow = now;
+  ctx.clearRect(0, 0, W, H); if (mode === 'roll') drawRoll(dt); else drawSpin(real); }
+const TEXT = {
+  roll: ['질량과 반지름이 달라도 모양이 같으면 같이 굴러 내려갈까요? 경주할 물체를 고르고 출발을 누르세요. 빗면의 기울기와 길이도 바꿔 보세요.',
+    '미끄러지지 않고 굴러 내려가는 물체는 중력 퍼텐셜 에너지가 병진 운동 에너지(½Mv²)와 회전 운동 에너지(½Iω²)로 나뉩니다. 구르는 조건 v = Rω를 쓰면 가속도는 a = g sinθ / (1 + I/MR²)이 되어, 질량이나 반지름과는 관계없이 I/MR²(질량이 회전축에서 얼마나 멀리 퍼져 있는지)만으로 정해집니다. 질량이 바깥에 몰린 고리(I/MR² = 1)는 에너지의 절반이 회전에 쓰여 가장 느리고, 속찬 구(2/5)는 가장 빠릅니다. 마찰 없이 미끄러지기만 하는 상자는 회전에 에너지를 쓰지 않으므로 가장 먼저 도착합니다. 회전 관성은 질량이 회전축에서 멀리 있을수록 커지며, 회전 상태를 바꾸기 어려운 정도를 나타냅니다.'],
+  spin: ['회전 의자에 앉아 아령을 든 사람을 위에서 본 모습입니다. 팔을 벌린 정도 슬라이더를 움직여 팔을 오므렸다 펴 보며 각속도와 각운동량을 비교하세요.',
+    '회전축에 대해 외부 돌림힘이 작용하지 않으면 각운동량 L = Iω는 보존됩니다. 팔을 오므리면 아령이 회전축에 가까워져 회전 관성 I가 작아지므로 각속도 ω가 커지고, 팔을 펴면 ω가 작아집니다. 피겨 스케이팅 선수가 팔을 몸에 붙여 빠르게 회전하는 것도 같은 원리입니다. 이때 회전 운동 에너지 ½Iω² = L²/2I는 팔을 오므릴 때 커지는데, 이는 사람이 팔을 안쪽으로 당기며 일을 해 주기 때문입니다. 각운동량은 벡터이며, 오른손 네 손가락을 회전 방향으로 감아쥘 때 엄지가 가리키는 방향입니다.'] };
+setupTabs(m => { mode = m; $('hintTxt').textContent = TEXT[m][0]; $('noteTxt').textContent = TEXT[m][1]; rs(); });
+clock = loopT(draw, { reset: () => { tt = 0; }, start: () => { started = true; }, active: () => mode === 'roll' && started && tt < maxRoll() + 0.2, visible: () => mode === 'roll', max: () => Math.ceil(maxRoll() * 10 + 2) / 10, step: 0.1 });
