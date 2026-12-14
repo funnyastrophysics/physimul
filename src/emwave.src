@@ -1,0 +1,154 @@
+전자기파
+  <h1>전자기파</h1>
+  <p class="hint" id="hintTxt"></p>
+  <div class="card">
+    <div class="tabs" id="tabs">
+      <button data-m="wave">진행하는 전자기파</button>
+      <button data-m="pol">편광</button>
+      <button data-m="spec">스펙트럼</button>
+    </div>
+    <canvas id="sim" style="height:330px;border-radius:8px;background:#141a28"></canvas>
+    <div class="row m-wave m-pol"><button class="b primary" id="runB">멈추기</button><button class="b" id="viewB">처음 방향으로</button><button class="b" id="sideB">옆에서 보기</button><button class="b" id="frontB">앞에서 보기</button></div>
+    <div class="row m-wave"><label class="chk"><input type="checkbox" id="cE" checked> 전기장 E</label><label class="chk"><input type="checkbox" id="cB" checked> 자기장 B</label><label class="chk"><input type="checkbox" id="cV" checked> 화살표</label></div>
+    <div class="row m-pol"><select id="polS"><option value="lin">선편광</option><option value="circ">원편광 (오른쪽으로 돎)</option><option value="circL">원편광 (왼쪽으로 돎)</option><option value="unp">편광되지 않은 빛 (자연광)</option></select></div>
+    <div class="stats" id="stats"></div>
+  </div>
+  <div class="card">
+    <div class="sl m-wave m-pol"><div class="top"><span>화면에 보이는 파장의 수</span><b id="nV"></b></div>
+      <input type="range" id="nS" min="1" max="4" step="0.5" value="2"><div class="range"><span>1개</span><span>4개</span></div></div>
+    <div class="sl m-pol" id="angSl"><div class="top"><span>편광 방향 (전기장이 진동하는 방향)</span><b id="aV"></b></div>
+      <input type="range" id="aS" min="0" max="180" step="5" value="30"><div class="range"><span>0°</span><span>180°</span></div></div>
+    <div class="sl m-spec"><div class="top"><span>파장 λ</span><b id="lV"></b></div>
+      <input type="range" id="lS" min="-12" max="3" step="0.05" value="-6.27"><div class="range"><span>1 pm</span><span>1 km</span></div></div>
+    <div class="row m-spec" id="presets"></div>
+    <p class="note" id="noteTxt"></p>
+  </div>
+---SCRIPT---
+const S = $('sim'); let s; const rs = () => { s = fitCanvas(S); }; window.addEventListener('resize', rs);
+const ERED = '#ff6b6b', BLU = '#5aa9ff', PALE = '#c9d2e3', DIM = '#8d97aa', C = 2.998e8;
+let mode, t = 0, run = true, yaw = -0.62, pitch = 0.32;
+const nice = d => d.toFixed(0) + '°';
+bindLabels({ nS: ['nV', v => v + '개'], aS: ['aV', nice], lS: ['lV', v => lamTxt(Math.pow(10, v))] });
+
+// ── 3차원 → 화면: x = 진행 방향, y = 위, z = 앞 ──
+function P(x, y, z){
+  const cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
+  const X = x * cy + z * sy, Z1 = -x * sy + z * cy, Y = y * cp - Z1 * sp, Z = y * sp + Z1 * cp;
+  const { W, H } = s, k = Math.min(W / 7.6, H / 3.3), f = 9 / (9 - Z * 0.6);
+  return [W * 0.47 + X * k * f, H * 0.5 - Y * k * f, Z];
+}
+const L3 = (pts, col, lw, dash) => line(s.ctx, pts.map(p => P(...p)), col, lw, dash);
+function arr3(a, b, col, lw){ const p = P(...a), q = P(...b); arrow(s.ctx, p[0], p[1], q[0], q[1], col, lw || 2, 7); }
+function label3(p, txt, col, from){ const q = P(...p); let dx = 0, dy = 0; if (from){ const o = P(...from), L = Math.hypot(q[0] - o[0], q[1] - o[1]) || 1; dx = (q[0] - o[0]) / L * 13; dy = (q[1] - o[1]) / L * 13; } T(s.ctx, txt, q[0] + dx, q[1] + dy, { color: col, size: 14, bold: true }); }
+function axes3(){
+  const X0 = -3.3, X1 = 3.5;
+  arr3([X0, 0, 0], [X1, 0, 0], PALE, 1.4);
+  const c = s.ctx, items = mode === 'pol' ? [[ERED, '전기장 E'], [PALE, '진행 방향 (화살표 쪽)']] : [[ERED, '전기장 E'], [BLU, '자기장 B'], [PALE, '진행 방향 (화살표 쪽)']];
+  items.forEach(([col, txt], i) => { line(c, [[12, 18 + i * 18], [30, 18 + i * 18]], col, 3); T(c, txt, 36, 18 + i * 18, { color: col, size: 12, align: 'left' }); });
+  L3([[X0, -1.3, 0], [X0, 1.3, 0]], 'rgba(255,107,107,0.35)', 1, true);
+  L3([[X0, 0, -1.3], [X0, 0, 1.3]], 'rgba(90,169,255,0.35)', 1, true);
+}
+pointer(S, (x, y) => { if (mode === 'spec') return false; drag = [x, y, yaw, pitch]; },
+  (x, y) => { yaw = drag[2] + (x - drag[0]) * 0.008; pitch = Math.max(-1.3, Math.min(1.3, drag[3] + (y - drag[1]) * 0.008)); });
+let drag = null;
+$('runB').addEventListener('click', () => { run = !run; $('runB').textContent = run ? '멈추기' : '움직이기'; });
+$('viewB').addEventListener('click', () => { yaw = -0.62; pitch = 0.32; });
+$('sideB').addEventListener('click', () => { yaw = 0; pitch = 0; });
+$('frontB').addEventListener('click', () => { yaw = -Math.PI / 2 + 0.001; pitch = 0; });
+
+// ── 진행하는 전자기파 ──
+function drawWave(){
+  const n = +$('nS').value, k = 2 * Math.PI * n / 6, X0 = -3, X1 = 3, N = 60, A = 1.15;
+  axes3();
+  const ph = x => Math.sin(k * x - t * 2.2);
+  const eTips = [], bTips = [];
+  for (let i = 0; i <= 240; i++){ const x = X0 + (X1 - X0) * i / 240, v = ph(x); eTips.push([x, A * v, 0]); bTips.push([x, 0, A * v]); }
+  if ($('cB').checked){
+    if ($('cV').checked) for (let i = 0; i <= N; i++){ const x = X0 + (X1 - X0) * i / N, v = ph(x); if (Math.abs(v) > 0.05) L3([[x, 0, 0], [x, 0, A * v]], 'rgba(90,169,255,0.45)', 1.2); }
+    L3(bTips, BLU, 2.2);
+  }
+  if ($('cE').checked){
+    if ($('cV').checked) for (let i = 0; i <= N; i++){ const x = X0 + (X1 - X0) * i / N, v = ph(x); if (Math.abs(v) > 0.05) L3([[x, 0, 0], [x, A * v, 0]], 'rgba(255,107,107,0.5)', 1.2); }
+    L3(eTips, ERED, 2.4);
+  }
+  // 맨 앞(오른쪽 끝) 한 점의 E, B를 굵게
+  const x = X1, v = ph(x);
+  if ($('cE').checked && Math.abs(v) > 0.08){ arr3([x, 0, 0], [x, A * v, 0], ERED, 3); label3([x, A * v, 0], 'E', ERED, [x, 0, 0]); }
+  if ($('cB').checked && Math.abs(v) > 0.08){ arr3([x, 0, 0], [x, 0, A * v], BLU, 3); label3([x, 0, A * v], 'B', BLU, [x, 0, 0]); }
+  T(s.ctx, '그림을 밀어 돌려 보세요', s.W - 8, s.H - 12, { color: DIM, size: 11, align: 'right' });
+  setStats([['진행 속력 (진공)', '3.0 × 10⁸ m/s'], ['E와 B의 방향', '서로 수직, 진행 방향과도 수직', ORANGE], ['E와 B의 위상', '같음 (함께 최대·0)', BLUE], ['세기의 비', 'E = cB']]);
+}
+
+// ── 편광 ──
+function drawPol(){
+  const n = +$('nS').value, k = 2 * Math.PI * n / 6, X0 = -3, X1 = 3, A = 1.15, typ = $('polS').value, ang = +$('aS').value * Math.PI / 180;
+  $('angSl').style.display = typ === 'lin' ? '' : 'none';
+  axes3();
+  let E;
+  if (typ === 'lin') E = x => { const v = Math.sin(k * x - t * 2.2); return [v * Math.cos(ang), v * Math.sin(ang)]; };
+  else if (typ === 'unp') E = x => { const q = Math.floor((x - t * 2.2 / k) * k / Math.PI * 0.5 + 100), a = (Math.sin(q * 12.9898) * 43758.5453 % 1) * Math.PI, v = Math.sin(k * x - t * 2.2); return [v * Math.cos(a), v * Math.sin(a)]; };
+  else { const sg = typ === 'circ' ? 1 : -1; E = x => [Math.cos(k * x - t * 2.2), sg * Math.sin(k * x - t * 2.2)]; }
+  const tips = [];
+  for (let i = 0; i <= 260; i++){ const x = X0 + (X1 - X0) * i / 260, e = E(x); tips.push([x, A * e[0], A * e[1]]); }
+  for (let i = 0; i <= 48; i++){ const x = X0 + (X1 - X0) * i / 48, e = E(x); L3([[x, 0, 0], [x, A * e[0], A * e[1]]], 'rgba(255,107,107,0.55)', 1.3); }
+  if (typ !== 'unp') L3(tips, ERED, 2.3);
+  const e = E(X1); arr3([X1, 0, 0], [X1, A * e[0], A * e[1]], ERED, 3); label3([X1, A * e[0], A * e[1]], 'E', ERED, [X1, 0, 0]);
+  // 오른쪽 위: 빛이 오는 쪽에서 본 전기장 끝의 자취
+  const { ctx, W } = s, cx = W - 58, cy = 62, r = 40;
+  ctx.fillStyle = 'rgba(20,26,40,0.85)'; ctx.fillRect(cx - 52, cy - 54, 104, 112); ctx.strokeStyle = 'rgba(141,151,170,0.5)'; ctx.strokeRect(cx - 52, cy - 54, 104, 112);
+  line(ctx, [[cx - r - 6, cy], [cx + r + 6, cy]], 'rgba(141,151,170,0.4)', 1); line(ctx, [[cx, cy - r - 6], [cx, cy + r + 6]], 'rgba(141,151,170,0.4)', 1);
+  if (typ === 'lin') line(ctx, [[cx - r * Math.sin(ang), cy - r * Math.cos(ang)], [cx + r * Math.sin(ang), cy + r * Math.cos(ang)]], 'rgba(255,107,107,0.6)', 2);
+  else if (typ !== 'unp'){ ctx.strokeStyle = 'rgba(255,107,107,0.6)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(cx, cy, r, 0, 7); ctx.stroke(); }
+  // 앞에서 보면 z가 오른쪽(빛이 화면 밖으로 나옴)
+  const ex = cx + r * e[1], ey = cy - r * e[0]; arrow(ctx, cx, cy, ex, ey, ERED, 2.5, 7);
+  T(ctx, '마주 보고 본 E', cx, cy + 50, { color: DIM, size: 10 });
+  const name = { lin: '선편광', circ: '원편광(오른쪽)', circL: '원편광(왼쪽)', unp: '자연광' }[typ];
+  setStats([['빛의 종류', name], ['전기장의 방향', typ === 'lin' ? '한 방향으로만 진동 (' + nice(+$('aS').value) + ')' : typ === 'unp' ? '방향이 제멋대로 바뀜' : '크기는 그대로, 방향이 돎', ORANGE],
+    ['편광판을 지나면', typ === 'unp' ? '선편광, 세기 1/2' : typ === 'lin' ? '투과축 방향 성분만 지남' : '선편광, 세기 1/2', BLUE]]);
+}
+
+// ── 스펙트럼 ──
+const BANDS = [[-13, -11, '감마선', '#b48cff'], [-11, -8, 'X선', '#8f9bff'], [-8, Math.log10(3.8e-7), '자외선', '#7c6cff'], [Math.log10(3.8e-7), Math.log10(7.5e-7), '가시광선', null],
+  [Math.log10(7.5e-7), -3, '적외선', '#ff7a5c'], [-3, 0, '마이크로파', '#ffb35c'], [0, 4, '라디오파', '#f0d35c']];
+const USES = { '감마선': '암 치료, 식품·의료 기구 살균, 원자핵에서 나옴', 'X선': '병원 엑스레이·CT, 공항 짐 검사, 결정 구조 분석', '자외선': '살균 램프, 형광 물질, 피부를 그을림(비타민 D)',
+  '가시광선': '눈으로 보는 빛(빨강~보라), 광합성', '적외선': '열화상 카메라, 리모컨, 광섬유 통신', '마이크로파': '전자레인지, 휴대 전화·와이파이, 레이더', '라디오파': '라디오·TV 방송, 무선 통신, 전파 망원경' };
+const PRESETS = [['X선 (병원)', 1e-10], ['초록빛', 5.3e-7], ['리모컨', 9.4e-7], ['와이파이 2.4 GHz', 0.125], ['FM 라디오 100 MHz', 3]];
+PRESETS.forEach(([n, l]) => { const b = el('button', 'b', n); b.addEventListener('click', () => { $('lS').value = Math.log10(l); $('lS').dispatchEvent(new Event('input')); }); $('presets').appendChild(b); });
+function el(tag, cls, txt){ const e = document.createElement(tag); e.className = cls; e.textContent = txt; return e; }
+function sci(v, u){ const e = Math.floor(Math.log10(v)), m = v / Math.pow(10, e); return (e >= -2 && e <= 3 ? fmt(v, e < 0 ? 2 - e : 1) : fmt(m, 2) + ' × 10' + sup(e)) + ' ' + u; }
+function sup(n){ return String(n).replace('-', '⁻').split('').map(c => '⁰¹²³⁴⁵⁶⁷⁸⁹'[+c] || c).join(''); }
+function lamTxt(l){ const u = [[1e3, 'km'], [1, 'm'], [1e-2, 'cm'], [1e-3, 'mm'], [1e-6, 'μm'], [1e-9, 'nm'], [1e-12, 'pm']]; for (const [k, n] of u) if (l >= k * 0.999) return fmt(l / k, l / k < 10 ? 2 : l / k < 100 ? 1 : 0) + ' ' + n; return fmt(l / 1e-12, 2) + ' pm'; }
+function drawSpec(){
+  const { ctx, W, H } = s, L = 14, R = W - 14, x = v => L + (v + 12) / 15 * (R - L), y0 = 120, bh = 46, lg = +$('lS').value, lam = Math.pow(10, lg);
+  T(ctx, '파장이 짧다 ← (진동수·광자 에너지가 크다)', L, 22, { color: PALE, size: 11, align: 'left' });
+  T(ctx, '(진동수가 작다) → 파장이 길다', R, 42, { color: PALE, size: 11, align: 'right' });
+  BANDS.forEach(([a, b, n, c]) => { const xa = Math.max(L, x(a)), xb = Math.min(R, x(b)); if (xb <= xa) return;
+    if (c){ ctx.fillStyle = c + '55'; ctx.fillRect(xa, y0, xb - xa, bh); }
+    else { for (let px = xa; px < xb; px++){ const nm = 380 + (px - xa) / (xb - xa) * 370; ctx.fillStyle = rgbCss(lamRGB(nm)); ctx.fillRect(px, y0, 1.2, bh); } }
+    ctx.strokeStyle = 'rgba(20,26,40,0.9)'; ctx.strokeRect(xa, y0, xb - xa, bh);
+    const mid = (xa + xb) / 2;
+    if (n === '가시광선') T(ctx, n, mid, y0 + bh + 34, { color: '#fff', size: 11, bold: true }); else T(ctx, n, mid, y0 - 10, { color: PALE, size: 11, bold: true });
+  });
+  line(ctx, [[x(Math.log10(3.8e-7)), y0 + bh], [x(Math.log10(3.8e-7)) - 6, y0 + bh + 22]], DIM, 1); line(ctx, [[x(Math.log10(7.5e-7)), y0 + bh], [x(Math.log10(7.5e-7)) + 6, y0 + bh + 22]], DIM, 1);
+  [[-12, '1 pm', 'left'], [-9, '1 nm'], [-6, ''], [-3, '1 mm'], [0, '1 m'], [3, '1 km', 'right']].forEach(([v, n, al]) => { line(ctx, [[x(v), y0 + bh], [x(v), y0 + bh + 5]], DIM, 1); if (n) T(ctx, n, x(v) + (al === 'left' ? -2 : al === 'right' ? 2 : 0), y0 + bh + 14, { color: DIM, size: 10, align: al || 'center' }); });
+  // 고른 파장
+  const px = x(lg); line(ctx, [[px, y0 - 24], [px, y0 + bh + 4]], '#fff', 2); ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.moveTo(px, y0 - 24); ctx.lineTo(px - 6, y0 - 34); ctx.lineTo(px + 6, y0 - 34); ctx.fill();
+  // 아래: 고른 파장의 파동 모양(파장을 직접 그릴 수는 없으므로 비교용)
+  const band = BANDS.find(b => lg >= b[0] && lg < b[1]) || BANDS[BANDS.length - 1], yw = 250, wl = 16 + (lg + 12) / 15 * 150;
+  const col = band[2] === '가시광선' ? rgbCss(lamRGB(lam * 1e9)) : (band[3] || '#fff');
+  const pts = []; for (let X = L; X <= R; X += 2) pts.push([X, yw - 26 * Math.sin((X - L) / wl * 2 * Math.PI - t * 3)]); line(ctx, pts, col, 2.2);
+  T(ctx, '파동 모양 (파장이 길수록 물결 간격이 넓게 — 크기는 비교용)', W / 2, H - 14, { color: DIM, size: 10 });
+  const f = C / lam, eV = 1239.84 / (lam * 1e9);
+  setStats([['종류', band[2]], ['파장 λ', lamTxt(lam)], ['진동수 f = c/λ', sci(f, 'Hz'), BLUE], ['광자 에너지 E = hf', sci(eV, 'eV'), ORANGE], ['쓰임', USES[band[2]]]]);
+}
+
+function draw(dt){ const { ctx, W, H } = s; ctx.clearRect(0, 0, W, H); if (run || mode === 'spec') t += dt; if (mode === 'wave') drawWave(); else if (mode === 'pol') drawPol(); else drawSpec(); }
+const TEXT = {
+  wave: ['전기장(빨강)과 자기장(파랑)이 함께 진동하며 나아가는 전자기파입니다. 그림을 손가락으로 밀어 여러 방향에서 보세요. 옆에서 보기와 앞에서 보기 버튼도 눌러 보세요.',
+    '맥스웰은 변하는 전기장이 자기장을 만들고, 변하는 자기장이 다시 전기장을 만든다는 것을 바탕으로 전자기파가 존재함을 예측했습니다. 전자기파에서 전기장과 자기장은 서로 수직이고, 둘 다 진행 방향에 수직이므로 전자기파는 횡파입니다. 두 장은 같은 위상으로 진동하여(함께 최대, 함께 0) 진공에서 E = cB 관계를 만족하고, 진행 방향은 E에서 B 쪽으로 오른손을 감아쥘 때 엄지가 가리키는 방향(E × B)입니다. 매질 없이 진공에서도 전파되며, 진공에서의 속력은 파장과 관계없이 c = 3.0 × 10⁸ m/s입니다. 그림의 크기와 빠르기는 보기 좋게 바꾼 것입니다.'],
+  pol: ['전기장이 진동하는 방향을 편광 방향이라고 합니다. 종류를 바꾸며 전기장 화살표 끝이 그리는 모양을 보고, 오른쪽 위의 작은 그림에서 빛을 마주 보았을 때 전기장이 어떻게 움직이는지 비교하세요.',
+    '선편광은 전기장이 한 평면에서만 진동하는 빛이고, 원편광은 전기장의 크기는 그대로인 채 방향이 일정하게 돌아가며 그 끝이 나선을 그리는 빛입니다. 원편광은 진동 방향이 서로 수직이고 위상이 1/4주기 어긋난 두 선편광을 합친 것으로 볼 수 있습니다. 햇빛이나 전등 빛 같은 자연광은 진동 방향이 매우 짧은 시간마다 제멋대로 바뀌는 빛이라 편광되어 있지 않습니다. 편광판은 투과축 방향의 전기장 성분만 통과시키므로 자연광을 통과시키면 세기가 절반인 선편광이 되고, 선편광을 통과시키면 세기가 cos²θ배가 됩니다(말뤼스 법칙). 3D 영화 안경은 왼쪽과 오른쪽 눈에 서로 다른 편광의 빛만 들어가게 하여 입체감을 만듭니다.'],
+  spec: ['파장을 바꾸거나 아래 버튼을 눌러 전자기파의 종류와 진동수, 광자 에너지, 쓰임새를 확인하세요.',
+    '감마선, X선, 자외선, 가시광선, 적외선, 마이크로파, 라디오파는 모두 전자기파이며 진공에서 같은 속력 c로 나아갑니다. 이들은 파장(또는 진동수)만 다를 뿐이고, 진동수는 f = c/λ, 광자 한 개의 에너지는 E = hf = hc/λ입니다. 파장이 짧을수록 광자 에너지가 커서 감마선과 X선은 물질을 잘 투과하고 원자를 이온화할 수 있으며, 파장이 긴 라디오파는 장애물을 잘 돌아 나가(회절) 방송과 통신에 쓰입니다. 사람 눈에 보이는 가시광선은 약 380 nm ~ 750 nm로 전체 스펙트럼의 아주 좁은 부분입니다. 띠의 경계는 정확히 정해진 값이 아니라 대략적인 구분입니다.'] };
+setupTabs(m => { mode = m; $('hintTxt').textContent = TEXT[m][0]; $('noteTxt').textContent = TEXT[m][1]; rs(); });
+loop(draw);
