@@ -52,6 +52,8 @@
       <button data-m="single">단일 슬릿 회절</button>
       <button data-m="film">얇은 막 간섭</button>
       <button data-m="quantum">하나씩 보내기</button>
+      <button data-m="grating">회절격자</button>
+      <button data-m="res">분해능</button>
     </div>
     <canvas id="sim"></canvas>
     <canvas id="graph"></canvas>
@@ -64,6 +66,7 @@
         <select id="qKind"><option value="e">전자</option><option value="p">광자</option></select></label>
       <label class="chk"><input type="checkbox" id="qObs"> 어느 슬릿을 지나는지 관측하기</label>
     </div>
+    <div class="row m-grating hide"><label class="chk"><input type="checkbox" id="gWhite"> 흰빛(여러 색)으로 비추기</label></div>
     <div class="row m-film hide">
       <label style="font-size:15px">비추는 빛
         <select id="fLight"><option value="white">햇빛 (흰빛)</option><option value="mono">단색광</option></select></label>
@@ -74,14 +77,20 @@
 
   <div class="card">
     <div class="controls">
-      <div class="sl m-double m-single m-quantum m-film" id="ctlLam"><div class="top"><span>빛의 파장 λ</span><b id="lamV"></b></div>
+      <div class="sl m-double m-single m-quantum m-film m-grating m-res" id="ctlLam"><div class="top"><span>빛의 파장 λ</span><b id="lamV"></b></div>
         <input type="range" id="lamS" min="400" max="700" step="5" value="550"><div class="range"><span>400 nm (보라)</span><span>700 nm (빨강)</span></div></div>
-      <div class="sl m-double m-quantum"><div class="top"><span>두 슬릿 사이 간격 d</span><b id="dV"></b></div>
+      <div class="sl m-double m-quantum m-grating"><div class="top"><span>이웃한 슬릿 사이 간격 d</span><b id="dV"></b></div>
         <input type="range" id="dS" min="0.1" max="0.5" step="0.05" value="0.25"><div class="range"><span>0.10 mm</span><span>0.50 mm</span></div></div>
       <div class="sl m-single"><div class="top"><span>슬릿의 폭 a</span><b id="aV"></b></div>
         <input type="range" id="aS" min="0.02" max="0.2" step="0.01" value="0.06"><div class="range"><span>0.02 mm</span><span>0.20 mm</span></div></div>
-      <div class="sl m-double m-single"><div class="top"><span>슬릿과 스크린 사이 거리 L</span><b id="LV"></b></div>
+      <div class="sl m-double m-single m-grating"><div class="top"><span>슬릿과 스크린 사이 거리 L</span><b id="LV"></b></div>
         <input type="range" id="LS" min="0.5" max="2" step="0.1" value="1"><div class="range"><span>0.5 m</span><span>2.0 m</span></div></div>
+      <div class="sl m-grating hide"><div class="top"><span>슬릿의 개수 N</span><b id="nV"></b></div>
+        <input type="range" id="nS" min="2" max="30" step="1" value="6"><div class="range"><span>2개 (이중 슬릿)</span><span>30개</span></div></div>
+      <div class="sl m-res hide"><div class="top"><span>렌즈(구멍)의 지름 D</span><b id="DV"></b></div>
+        <input type="range" id="DS" min="0.5" max="6" step="0.1" value="2"><div class="range"><span>0.5 mm</span><span>6 mm</span></div></div>
+      <div class="sl m-res hide"><div class="top"><span>두 점광원 사이의 각</span><b id="sepV"></b></div>
+        <input type="range" id="sepS" min="0.5" max="10" step="0.1" value="3.4"><div class="range"><span>0.5 × 10⁻⁴ rad</span><span>10 × 10⁻⁴ rad</span></div></div>
       <div class="sl m-film hide"><div class="top"><span>막 윗부분의 두께</span><b id="tV"></b></div>
         <input type="range" id="tS" min="0" max="400" step="5" value="250"><div class="range"><span>0 nm</span><span>400 nm</span></div></div>
     </div>
@@ -117,10 +126,18 @@
   function intensity(y, kind){
     const lam = +$('lamS').value * 1e-9, L = kind === 'quantum' ? 1 : +$('LS').value;
     if (kind === 'single'){ const a = +$('aS').value * 1e-3; return sinc2(Math.PI * a * y / (lam * L)); }
+    if (kind === 'grating') return gratingI(y, lam, L);
     const d = +$('dS').value * 1e-3, a = d / 4;
     const env = sinc2(Math.PI * a * y / (lam * L));
     return env * Math.cos(Math.PI * d * y / (lam * L)) ** 2;
   }
+  function gratingI(y, lam, L){ const d = +$('dS').value * 1e-3, N = +$('nS').value, x = Math.PI * d * y / (lam * L), sx = Math.sin(x);
+    const multi = Math.abs(sx) < 1e-6 ? 1 : (Math.sin(N * x) / (N * sx)) ** 2; return sinc2(Math.PI * d / 4 * y / (lam * L)) * multi; }
+  const WL = [430, 470, 510, 550, 590, 630, 670];
+  function J1(x){ const ax = Math.abs(x); if (ax < 8){ const y = x * x; return x * (72362614232.0 + y * (-7895059235.0 + y * (242396853.1 + y * (-2972611.439 + y * (15704.48260 + y * (-30.16036606)))))) / (144725228442.0 + y * (2300535178.0 + y * (18583304.74 + y * (99447.43394 + y * (376.9991397 + y))))); }
+    const z = 8 / ax, y = z * z, xx = ax - 2.356194491, a1 = 1 + y * (0.183105e-2 + y * (-0.3516396496e-4 + y * (0.2457520174e-5 + y * (-0.240337019e-6)))), a2 = 0.04687499995 + y * (-0.2002690873e-3 + y * (0.8449199096e-5 + y * (-0.88228987e-6 + y * 0.105787412e-6)));
+    const r = Math.sqrt(0.636619772 / ax) * (Math.cos(xx) * a1 - z * Math.sin(xx) * a2); return x < 0 ? -r : r; }
+  const airy = (th, D, lam) => { const x = Math.PI * D * th / lam; return Math.abs(x) < 1e-6 ? 1 : (2 * J1(x) / x) ** 2; };
   const YR = 0.012;   // 스크린에 보이는 범위 ±12 mm
 
   // ---------- 파동 그림 (이중·단일 슬릿) ----------
@@ -132,6 +149,7 @@
     const bx = Math.round(nx * 0.22), cy = ny / 2;
     const srcs = kind === 'single'
       ? (() => { const a = 2 + +$('aS').value / 0.2 * 9, n = 7; return Array.from({ length: n }, (_, i) => cy - a / 2 + a * i / (n - 1)); })()
+      : kind === 'grating' ? (() => { const n = Math.min(12, +$('nS').value), d = 3 + (+$('dS').value - 0.1) / 0.4 * 6; return Array.from({ length: n }, (_, i) => cy + (i - (n - 1) / 2) * d); })()
       : (() => { const d = 4 + (+$('dS').value - 0.1) / 0.4 * 26; return [cy - d / 2, cy + d / 2]; })();
     const D = img.data;
     for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++){
@@ -151,10 +169,14 @@
     // 스크린 (실제 비율의 무늬)
     const scrX = sw + 8, scrW = W - scrX;
     ctx.fillStyle = '#000'; ctx.fillRect(sw, 0, W - sw, H);
-    for (let py = 0; py < H; py++){ const y = (py / H - 0.5) * 2 * YR, I = intensity(y, kind); ctx.fillStyle = css(rgb, I * 1.1); ctx.fillRect(scrX, py, scrW, 1); }
+    const white = kind === 'grating' && $('gWhite').checked;
+    for (let py = 0; py < H; py++){ const y = (py / H - 0.5) * 2 * YR;
+      if (white){ let r = 0, gg = 0, b = 0; WL.forEach(l => { const I = gratingI(y, l * 1e-9, +$('LS').value), c3 = lamRGB(l); r += c3[0] * I; gg += c3[1] * I; b += c3[2] * I; }); ctx.fillStyle = css([r / 2.2, gg / 2.2, b / 2.2], 1.4); }
+      else ctx.fillStyle = css(rgb, intensity(y, kind) * 1.1);
+      ctx.fillRect(scrX, py, scrW, 1); }
     ctx.fillStyle = '#fff'; ctx.font = '12px ' + FONT; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
     ctx.fillText('스크린', scrX + scrW / 2, 4);
-    ctx.textAlign = 'left'; ctx.fillText(kind === 'single' ? '슬릿' : '이중 슬릿', X + 6, 4);
+    ctx.textAlign = 'left'; ctx.fillText(kind === 'single' ? '슬릿' : kind === 'grating' ? '회절격자 (슬릿 ' + $('nS').value + '개)' : '이중 슬릿', X + 6, 4);
     ctx.fillStyle = 'rgba(255,255,255,0.75)'; ctx.font = '11px ' + FONT; ctx.fillText('(파동 그림은 크기를 과장)', 6, H - 16);
   }
 
@@ -163,8 +185,9 @@
     const L = 14, R = 14, top = 22, h = GH - 50, pw = GW - L - R, rgb = lamRGB(+$('lamS').value);
     gctx.font = 'bold 12px ' + FONT; gctx.fillStyle = '#5b6475'; gctx.textAlign = 'left'; gctx.textBaseline = 'top'; gctx.fillText('스크린 위 빛의 세기', L, 2);
     gctx.strokeStyle = '#d9dde4'; gctx.strokeRect(L, top, pw, h);
-    gctx.beginPath(); for (let i = 0; i <= pw; i++){ const y = (i / pw - 0.5) * 2 * YR, I = intensity(y, kind); const yy = top + h - I * h * 0.95; i ? gctx.lineTo(L + i, yy) : gctx.moveTo(L + i, yy); }
-    gctx.strokeStyle = css(rgb, 0.85); gctx.lineWidth = 2.2; gctx.stroke();
+    const curves = kind === 'grating' && $('gWhite').checked ? [450, 550, 650] : [+$('lamS').value];
+    curves.forEach(l => { gctx.beginPath(); for (let i = 0; i <= pw; i++){ const y = (i / pw - 0.5) * 2 * YR, I = kind === 'grating' ? gratingI(y, l * 1e-9, +$('LS').value) : intensity(y, kind); const yy = top + h - I * h * 0.95; i ? gctx.lineTo(L + i, yy) : gctx.moveTo(L + i, yy); }
+      gctx.strokeStyle = css(lamRGB(l), 0.85); gctx.lineWidth = curves.length > 1 ? 1.6 : 2.2; gctx.stroke(); });
     gctx.fillStyle = '#5b6475'; gctx.font = '11px ' + FONT; gctx.textAlign = 'center';
     for (let mm = -12; mm <= 12; mm += 4){ const X = L + (mm / 1000 / YR + 1) / 2 * pw; gctx.fillText((mm > 0 ? '+' : mm < 0 ? '−' : '') + Math.abs(mm), X, top + h + 4); }
     gctx.fillText('스크린 가운데로부터의 거리 (mm)', L + pw / 2, top + h + 18);
@@ -257,9 +280,33 @@
     return hits.length;
   }
 
+  // ---------- 분해능 (원형 구멍, 에어리 무늬) ----------
+  const roff = document.createElement('canvas'), rctx = roff.getContext('2d'); let rimg = null;
+  function drawRes(){
+    const lam = +$('lamS').value * 1e-9, D = +$('DS').value * 1e-3, sep = +$('sepS').value * 1e-4, thR = 1.22 * lam / D, span = Math.max(6 * thR, 2.2 * sep + 4 * thR), rgb = lamRGB(+$('lamS').value);
+    const nx = 140, ny = Math.round(nx * H / W); if (roff.width !== nx || roff.height !== ny){ roff.width = nx; roff.height = ny; rimg = rctx.createImageData(nx, ny); }
+    const Dd = rimg.data, sc = span / nx;
+    for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++){ const tx = (i - nx / 2) * sc, ty = (j - ny / 2) * sc, I = airy(Math.hypot(tx + sep / 2, ty), D, lam) + airy(Math.hypot(tx - sep / 2, ty), D, lam), v = Math.min(1, Math.pow(I, 0.6)), p = (j * nx + i) * 4;
+      Dd[p] = 255 * rgb[0] * v; Dd[p + 1] = 255 * rgb[1] * v; Dd[p + 2] = 255 * rgb[2] * v; Dd[p + 3] = 255; }
+    rctx.putImageData(rimg, 0, 0); ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H); ctx.imageSmoothingEnabled = true; ctx.drawImage(roff, 0, 0, W, H);
+    ctx.fillStyle = '#fff'; ctx.font = '12px ' + FONT; ctx.textAlign = 'left'; ctx.textBaseline = 'top'; ctx.fillText('렌즈로 본 두 점광원(별)의 상', 6, 4);
+    gctx.clearRect(0, 0, GW, GH);
+    const Lm = 14, top = 22, h = GH - 50, pw = GW - 28;
+    gctx.font = 'bold 12px ' + FONT; gctx.fillStyle = '#5b6475'; gctx.textAlign = 'left'; gctx.textBaseline = 'top'; gctx.fillText('가운데를 가로지르는 빛의 세기', Lm, 2);
+    gctx.strokeStyle = '#d9dde4'; gctx.strokeRect(Lm, top, pw, h);
+    const prof = f => { gctx.beginPath(); for (let i = 0; i <= pw; i++){ const tx = (i / pw - 0.5) * span, yy = top + h - Math.min(1.6, f(tx)) / 1.6 * h; i ? gctx.lineTo(Lm + i, yy) : gctx.moveTo(Lm + i, yy); } };
+    gctx.setLineDash([4, 4]); gctx.lineWidth = 1.2; gctx.strokeStyle = '#9aa3b2'; prof(tx => airy(tx + sep / 2, D, lam)); gctx.stroke(); prof(tx => airy(tx - sep / 2, D, lam)); gctx.stroke(); gctx.setLineDash([]);
+    gctx.lineWidth = 2.2; gctx.strokeStyle = css(rgb, 0.85); prof(tx => airy(tx + sep / 2, D, lam) + airy(tx - sep / 2, D, lam)); gctx.stroke();
+    gctx.fillStyle = '#5b6475'; gctx.font = '11px ' + FONT; gctx.textAlign = 'center'; gctx.fillText('점선: 각 광원의 회절 무늬, 실선: 합', Lm + pw / 2, top + h + 4);
+    return { thR, sep };
+  }
   function setStats(items){ $('stats').innerHTML = items.map(([k, v]) => `<div class="stat"><div class="k">${k}</div><div class="val">${v}</div></div>`).join(''); }
 
   const TEXT = {
+    grating: ['슬릿이 일정한 간격으로 여러 개 늘어선 회절격자입니다. 슬릿의 개수를 늘리며 밝은 무늬가 어떻게 달라지는지 보고, 흰빛으로도 비춰 보세요.',
+      '슬릿 사이 간격이 d인 회절격자에서는 이웃한 슬릿을 지난 빛의 경로차 d sinθ가 파장의 정수배일 때 모든 빛이 보강 간섭하여 밝은 무늬(주극대)가 생깁니다: d sinθ = mλ. 밝은 무늬의 위치는 이중 슬릿과 같지만, 슬릿 수 N이 많을수록 밝은 무늬가 가늘고 선명해지고 그 사이는 거의 어두워집니다. 흰빛을 비추면 파장마다 밝은 무늬의 위치가 달라 색이 나뉘므로(분광), 회절격자는 빛의 스펙트럼을 재는 분광기에 쓰입니다. CD나 DVD 표면에서 무지개색이 보이는 것도 같은 원리입니다.'],
+    res: ['렌즈(둥근 구멍)를 지난 빛도 회절하여 한 점의 상이 고리 모양으로 퍼집니다. 두 점광원 사이의 각과 렌즈의 지름을 바꾸며 두 점이 구별되는지 보세요.',
+      '둥근 구멍을 지난 빛은 회절하여 가운데 밝은 원반과 둘레의 고리 무늬(에어리 무늬)를 만듭니다. 그래서 가까이 있는 두 점의 상이 겹치면 구별할 수 없게 되며, 한 점 상의 중심이 다른 점 상의 첫 어두운 고리에 올 때를 구별의 한계로 봅니다(레일리 기준): θ = 1.22λ/D. 구멍(렌즈)의 지름 D가 클수록, 파장이 짧을수록 더 가까운 두 점을 구별할 수 있어 분해능이 좋아집니다. 큰 망원경을 만들고, 전자 현미경이 광학 현미경보다 훨씬 작은 것을 볼 수 있는 까닭입니다.'],
     double: ['두 슬릿을 지난 빛이 겹치면서 밝은 무늬와 어두운 무늬가 번갈아 나타납니다. 파장, 슬릿 간격, 스크린까지 거리를 바꾸며 무늬 간격의 변화를 관찰하세요.',
       '두 슬릿에서 온 빛의 경로차가 파장의 정수배이면 보강 간섭(밝은 무늬), 반파장의 홀수배이면 상쇄 간섭(어두운 무늬)이 일어납니다. 무늬 간격은 파장이 길수록, 스크린이 멀수록 넓고, 슬릿 간격이 넓을수록 좁습니다. 간섭은 빛이 파동이라는 증거입니다.'],
     single: ['좁은 슬릿 하나를 지난 빛이 퍼져 나가는 회절 무늬를 관찰하세요. 슬릿의 폭을 좁히면 가운데 밝은 무늬가 넓어집니다.',
@@ -274,7 +321,7 @@
     document.querySelectorAll('[class*="m-"]').forEach(e => { const cls = [...e.classList].filter(k => k.startsWith('m-')); if (cls.length) e.classList.toggle('hide', !cls.includes('m-' + m)); });
     $('hintTxt').textContent = TEXT[m][0]; $('noteTxt').textContent = TEXT[m][1];
     $('ctlLam').classList.toggle('hide', m === 'quantum' || (m === 'film' && $('fLight').value === 'white'));
-    g.style.height = m === 'film' ? '120px' : '170px'; resize();
+    g.style.height = m === 'film' ? '120px' : '170px'; c.style.height = m === 'res' ? '220px' : ''; resize();
   }
   document.querySelectorAll('#tabs button').forEach(b => b.addEventListener('click', () => setMode(b.dataset.m)));
   $('fLight').addEventListener('change', () => setMode('film'));
@@ -284,7 +331,7 @@
   $('lamS').addEventListener('input', () => { if (mode === 'quantum') clearQ(); });
   $('tS').addEventListener('input', () => { drain = 0; });
   function labels(){ $('lamV').textContent = $('lamS').value + ' nm'; $('dV').textContent = (+$('dS').value).toFixed(2) + ' mm'; $('aV').textContent = (+$('aS').value).toFixed(2) + ' mm';
-    $('LV').textContent = (+$('LS').value).toFixed(1) + ' m'; $('tV').textContent = $('tS').value + ' nm'; }
+    $('LV').textContent = (+$('LS').value).toFixed(1) + ' m'; $('tV').textContent = $('tS').value + ' nm'; $('nV').textContent = $('nS').value + '개'; $('DV').textContent = (+$('DS').value).toFixed(1) + ' mm'; $('sepV').textContent = (+$('sepS').value).toFixed(1) + ' × 10⁻⁴ rad'; }
   document.querySelectorAll('input[type=range]').forEach(r => r.addEventListener('input', labels));
 
   let last = performance.now();
@@ -295,6 +342,12 @@
       drawWaves(mode); drawGraphIntensity(mode);
       if (mode === 'double'){ const dx = lam * +$('LS').value / (+$('dS').value * 1e-3); setStats([['밝은 무늬 사이 간격', (dx * 1000).toFixed(2) + ' mm'], ['파장', $('lamS').value + ' nm']]); }
       else { const w = 2 * lam * +$('LS').value / (+$('aS').value * 1e-3); setStats([['가운데 밝은 무늬의 폭', (w * 1000).toFixed(1) + ' mm'], ['파장', $('lamS').value + ' nm']]); }
+    } else if (mode === 'grating'){
+      drawWaves('grating'); drawGraphIntensity('grating');
+      const dx = lam * +$('LS').value / (+$('dS').value * 1e-3); setStats([['밝은 무늬(주극대) 사이 간격', (dx * 1000).toFixed(2) + ' mm'], ['슬릿 수 N', $('nS').value + '개'], ['밝은 무늬 사이의 작은 무늬', (+$('nS').value - 2) + '개']]);
+    } else if (mode === 'res'){
+      const r = drawRes(), ok = r.sep >= r.thR * 0.999;
+      setStats([['레일리 기준 θ = 1.22λ/D', (r.thR * 1e4).toFixed(2) + ' × 10⁻⁴ rad'], ['두 점 사이의 각', (r.sep * 1e4).toFixed(2) + ' × 10⁻⁴ rad'], ['판정', ok ? '두 점으로 구별됨' : '하나로 보임']]);
     } else if (mode === 'film'){
       if ($('fDrain').checked) drain = (drain + dt * 25) % (+$('tS').value + 1);
       const top = drawFilm(); drawFilmGraph(top);
