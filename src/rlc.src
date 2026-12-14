@@ -1,0 +1,135 @@
+교류 회로와 공진
+  <h1>교류 회로와 공진</h1>
+  <p class="hint" id="hintTxt"></p>
+  <div class="card">
+    <div class="tabs" id="tabs">
+      <button data-m="one">저항·코일·축전기</button>
+      <button data-m="rlc">RLC 공진</button>
+      <button data-m="radio">라디오 튜닝</button>
+    </div>
+    <canvas id="sim" style="height:380px;border-radius:8px;background:#fafbfd;border:1px solid var(--line)"></canvas>
+    <div class="row m-one"><select id="elS"><option value="R">저항만 연결</option><option value="L">코일만 연결</option><option value="C">축전기만 연결</option></select><button class="b" id="pauseB">멈추기</button></div>
+    <div class="stats" id="stats"></div>
+  </div>
+  <div class="card">
+    <div class="sl m-one m-rlc"><div class="top"><span>교류 전원의 진동수 f</span><b id="fV"></b></div>
+      <input type="range" id="fS" min="1" max="3" step="0.01" value="2.2"><div class="range"><span>10 Hz</span><span>1000 Hz</span></div></div>
+    <div class="sl m-rlc"><div class="top"><span>저항 R</span><b id="RV"></b></div>
+      <input type="range" id="RS" min="5" max="100" step="1" value="20"><div class="range"><span>5 Ω</span><span>100 Ω</span></div></div>
+    <div class="sl m-one m-rlc"><div class="top"><span>코일의 자체 유도 계수 L</span><b id="LV"></b></div>
+      <input type="range" id="LS" min="10" max="200" step="1" value="100"><div class="range"><span>10 mH</span><span>200 mH</span></div></div>
+    <div class="sl m-one m-rlc"><div class="top"><span>축전기의 전기 용량 C</span><b id="CV"></b></div>
+      <input type="range" id="CS" min="1" max="50" step="0.5" value="10"><div class="range"><span>1 μF</span><span>50 μF</span></div></div>
+    <div class="sl m-radio"><div class="top"><span>가변 축전기의 전기 용량 C</span><b id="CrV"></b></div>
+      <input type="range" id="CrS" min="30" max="500" step="1" value="156"><div class="range"><span>30 pF</span><span>500 pF</span></div></div>
+    <p class="note" id="noteTxt"></p>
+  </div>
+---SCRIPT---
+const S = $('sim'); let s; const rs = () => { s = fitCanvas(S); }; window.addEventListener('resize', rs);
+const VC = '#d64541', IC = '#2f6fdf', RC_ = '#2e9e6a', LC_ = '#8e44ad', CC_ = '#e0782f', V0 = 10;   // 전원 전압의 실횻값 10 V
+let mode, ph = 0, run = true;
+const F = () => Math.pow(10, +$('fS').value), Rv = () => +$('RS').value, Lv = () => +$('LS').value / 1000, Cv = () => +$('CS').value * 1e-6;
+const hz = f => f < 100 ? fmt(f, 1) + ' Hz' : fmt(f, 0) + ' Hz';
+bindLabels({ fS: ['fV', v => hz(Math.pow(10, v))], RS: ['RV', v => v + ' Ω'], LS: ['LV', v => v + ' mH'], CS: ['CV', v => fmt(v, 1) + ' μF'], CrS: ['CrV', v => v + ' pF'] });
+const XL = f => 2 * Math.PI * f * Lv(), XC = f => 1 / (2 * Math.PI * f * Cv());
+$('pauseB').addEventListener('click', () => { run = !run; $('pauseB').textContent = run ? '멈추기' : '계속'; });
+
+function wave(ctx, x0, y0, w, h, amps, phs, cols, names){   // 두 주기 동안의 사인 곡선
+  ctx.strokeStyle = '#d9dde4'; ctx.lineWidth = 1; ctx.strokeRect(x0, y0, w, h); line(ctx, [[x0, y0 + h / 2], [x0 + w, y0 + h / 2]], '#d9dde4', 1);
+  amps.forEach((A, j) => { const pts = []; for (let i = 0; i <= 200; i++){ const t = i / 200 * 4 * Math.PI; pts.push([x0 + i / 200 * w, y0 + h / 2 - A * h * 0.42 * Math.sin(t + phs[j] - ph)]); } line(ctx, pts, cols[j], 2.2); });
+  names.forEach((n, j) => T(ctx, n, x0 + 6 + j * 92, y0 + 12, { color: cols[j], size: 11, bold: true, align: 'left' }));
+  T(ctx, '시간 →', x0 + w - 4, y0 + h - 8, { color: '#9aa3b2', size: 10, align: 'right' });
+}
+function phasors(ctx, cx, cy, r, list, rot){   // list: [길이(0~1), 각, 색, 이름]
+  ctx.strokeStyle = '#eef0f4'; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(cx, cy, r, 0, 7); ctx.stroke(); line(ctx, [[cx - r, cy], [cx + r, cy]], '#eef0f4', 1); line(ctx, [[cx, cy - r], [cx, cy + r]], '#eef0f4', 1);
+  list.forEach(([m, a, c, n, from]) => { if (m < 0.01) return; const b = from || [cx, cy], ang = a + rot, ex = b[0] + m * r * Math.cos(ang), ey = b[1] - m * r * Math.sin(ang);
+    arrow(ctx, b[0], b[1], ex, ey, c, 2.6, 8); T(ctx, n, ex + 12 * Math.cos(ang), ey - 12 * Math.sin(ang), { color: c, size: 12, bold: true }); });
+}
+
+// ── 1. 저항·코일·축전기 하나씩 ──
+function drawOne(dt){
+  if (run) ph += dt * 2.0;
+  const { ctx, W, H } = s, el = $('elS').value, f = F(), X = el === 'R' ? Rv() : el === 'L' ? XL(f) : XC(f), I = V0 / X;
+  const lag = el === 'R' ? 0 : el === 'L' ? -Math.PI / 2 : Math.PI / 2;   // 전류의 위상 − 전압의 위상
+  const ia = Math.min(1, I / (V0 / Math.max(5, Math.min(X, 1e9))) * 0.8);
+  wave(ctx, 10, 8, W - 20, H * 0.42, [1, 0.75], [0, lag], [VC, IC], ['전압 v', '전류 i']);
+  // 위상자
+  const r = Math.min(W * 0.22, H * 0.2), cx = 14 + r + 10, cy = H * 0.72;
+  phasors(ctx, cx, cy, r, [[1, 0, VC, 'V'], [0.75, lag, IC, 'I']], ph);
+  T(ctx, '위상자 (함께 돎)', cx, cy + r + 14, { color: '#5b6475', size: 11 });
+  // 리액턴스–진동수 그래프
+  const gx = W * 0.5, gw = W * 0.5 - 12, gy = H * 0.5, gh = H * 0.42;
+  const A = { L: gx + 34, top: gy + 8, pw: gw - 40, h: gh - 34 };
+  ctx.strokeStyle = '#d9dde4'; ctx.strokeRect(A.L, A.top, A.pw, A.h);
+  const fx = lf => A.L + (lf - 1) / 2 * A.pw, maxX = 200, fy = x => A.top + A.h - Math.min(1, x / maxX) * A.h;
+  const curve = g => { const pts = []; for (let lf = 1; lf <= 3.0001; lf += 0.01){ const v = g(Math.pow(10, lf)); if (v <= maxX) pts.push([fx(lf), fy(v)]); } return pts; };
+  line(ctx, curve(() => Rv()), el === 'R' ? RC_ : 'rgba(46,158,106,0.25)', el === 'R' ? 2.2 : 1.2);
+  line(ctx, curve(XL), el === 'L' ? LC_ : 'rgba(142,68,173,0.25)', el === 'L' ? 2.2 : 1.2);
+  line(ctx, curve(XC), el === 'C' ? CC_ : 'rgba(224,120,47,0.25)', el === 'C' ? 2.2 : 1.2);
+  if (X <= maxX){ ctx.fillStyle = '#1d2330'; ctx.beginPath(); ctx.arc(fx(+$('fS').value), fy(X), 5, 0, 7); ctx.fill(); } else T(ctx, '▲ ' + fmt(X, 0) + ' Ω', fx(+$('fS').value), A.top + 10, { size: 10, bold: true });
+  T(ctx, '저항·리액턴스 (Ω)', A.L, A.top - 2, { size: 10, align: 'left', base: 'bottom' }); T(ctx, '진동수 f →', A.L + A.pw, A.top + A.h + 12, { size: 10, align: 'right' });
+  T(ctx, 'R', fx(2.95), fy(Rv()) - 8, { color: RC_, size: 11, bold: true }); T(ctx, 'X_L', fx(2.75), fy(XL(Math.pow(10, 2.75))) + 12, { color: LC_, size: 11, bold: true }); T(ctx, 'X_C', fx(1.15), Math.max(A.top + 10, fy(XC(Math.pow(10, 1.15)))) + 4, { color: CC_, size: 11, bold: true });
+  const nm = { R: ['저항 R', '같음 (위상차 0)'], L: ['유도 리액턴스 X_L = 2πfL', '전류가 1/4주기 늦음'], C: ['용량 리액턴스 X_C = 1/(2πfC)', '전류가 1/4주기 빠름'] }[el];
+  setStats([[nm[0], fmt(X, X < 10 ? 2 : 1) + ' Ω', BLUE], ['전류의 실횻값 I = V/X', fmt(I * 1000, I < 0.1 ? 1 : 0) + ' mA'], ['전압과 전류의 위상', nm[1], ORANGE], ['전원 전압 (실횻값)', V0 + ' V']]);
+}
+
+// ── 2. RLC 직렬 공진 ──
+function drawRLC(dt){
+  if (run) ph += dt * 2.0;
+  const { ctx, W, H } = s, f = F(), R = Rv(), xl = XL(f), xc = XC(f), Z = Math.hypot(R, xl - xc), I = V0 / Z, phi = Math.atan2(xl - xc, R), f0 = 1 / (2 * Math.PI * Math.sqrt(Lv() * Cv()));
+  const VR = I * R, VL = I * xl, VCc = I * xc, mx = Math.max(V0, VL, VCc, VR), r = Math.min(W * 0.19, H * 0.2), sc = 1 / mx;
+  const cx = W * 0.26 - r * 0.6, cy = H * 0.26;
+  // 위상자: 전류 방향을 기준(오른쪽)으로 고정
+  phasors(ctx, cx + r * 0.6, cy, r, [[VR * sc, 0, RC_, 'V_R'], [VL * sc, Math.PI / 2, LC_, 'V_L'], [VCc * sc, -Math.PI / 2, CC_, 'V_C']], 0);
+  const vx = cx + r * 0.6 + VR * sc * r, vy = cy - (VL - VCc) * sc * r; line(ctx, [[cx + r * 0.6, cy], [vx, vy]], VC, 2.4, true); arrow(ctx, (cx + r * 0.6 + vx) / 2, (cy + vy) / 2, vx, vy, VC, 2.4, 8); T(ctx, 'V (전원)', vx + 4, vy - 14, { color: VC, size: 11, bold: true, align: 'left' });
+  T(ctx, '위상자 (전류 기준)', cx + r * 0.6, cy + r + 30, { color: '#5b6475', size: 11 });
+  // 오른쪽 위: 전압과 전류 그래프
+  const wx = W * 0.52, ww = W - wx - 10, wh = H * 0.42, IA = Math.min(1, I / (V0 / R));
+  wave(ctx, wx, 8, ww, wh, [1, 0.85 * IA], [0, -phi], [VC, IC], ['v', 'i']);
+  // 아래: 공진 곡선
+  const gy = H * 0.56, A = { L: 46, top: gy + 6, pw: W - 60, h: H - gy - 34 }, Imax = V0 / R;
+  ctx.strokeStyle = '#d9dde4'; ctx.strokeRect(A.L, A.top, A.pw, A.h);
+  const fx = lf => A.L + (lf - 1) / 2 * A.pw, fy = i => A.top + A.h - i / Imax * A.h * 0.92;
+  const pts = []; for (let lf = 1; lf <= 3.0001; lf += 0.005){ const ff = Math.pow(10, lf); pts.push([fx(lf), fy(V0 / Math.hypot(R, XL(ff) - XC(ff)))]); } line(ctx, pts, IC, 2.2);
+  if (f0 >= 10 && f0 <= 1000){ const x0 = fx(Math.log10(f0)); line(ctx, [[x0, A.top], [x0, A.top + A.h]], '#9aa3b2', 1, true); T(ctx, 'f₀', x0 + 4, A.top + A.h - 10, { color: '#5b6475', size: 11, align: 'left', bold: true }); }
+  ctx.fillStyle = VC; ctx.beginPath(); ctx.arc(fx(Math.log10(f)), fy(I), 6, 0, 7); ctx.fill();
+  [[10, 'center'], [100, 'center'], [1000, 'right']].forEach(([v, al]) => T(ctx, v + ' Hz', fx(Math.log10(v)) + (al === 'right' ? 2 : 0), A.top + A.h + 11, { size: 10, align: al }));
+  ctx.save(); ctx.translate(12, A.top + A.h / 2); ctx.rotate(-Math.PI / 2); T(ctx, '전류 I', 0, 0, { size: 11 }); ctx.restore();
+  const state = Math.abs(xl - xc) < 0.03 * Z + 0.5 ? '공진 (X_L = X_C)' : xl > xc ? '코일 쪽 (전류가 늦음)' : '축전기 쪽 (전류가 빠름)';
+  setStats([['공진 진동수 f₀ = 1/(2π√LC)', hz(f0), GREEN], ['임피던스 Z = √(R² + (X_L − X_C)²)', fmt(Z, 1) + ' Ω', BLUE], ['전류의 실횻값 I', fmt(I * 1000, 0) + ' mA', RED],
+    ['위상차 φ (전류 기준)', fmt(phi * 180 / Math.PI, 0) + '° · ' + state, ORANGE], ['X_L / X_C', fmt(xl, 1) + ' Ω / ' + fmt(xc, 1) + ' Ω'], ['V_R / V_L / V_C', fmt(VR, 1) + ' / ' + fmt(VL, 1) + ' / ' + fmt(VCc, 1) + ' V']]);
+}
+
+// ── 3. 라디오 튜닝 ──
+const STA = [['방송 A', 600e3, '#d64541'], ['방송 B', 900e3, '#2e9e6a'], ['방송 C', 1300e3, '#2f6fdf']], LR = 200e-6, QF = 35;
+function drawRadio(dt){
+  ph += dt;
+  const { ctx, W, H } = s, C = +$('CrS').value * 1e-12, f0 = 1 / (2 * Math.PI * Math.sqrt(LR * C));
+  const resp = f => 1 / Math.sqrt(1 + QF * QF * Math.pow(f / f0 - f0 / f, 2));
+  // 위: 수신 곡선
+  const A = { L: 40, top: 30, pw: W - 54, h: H * 0.42 }, fx = f => A.L + (Math.log10(f) - Math.log10(450e3)) / (Math.log10(2.1e6) - Math.log10(450e3)) * A.pw, fy = v => A.top + A.h - v * A.h * 0.92;
+  ctx.strokeStyle = '#d9dde4'; ctx.strokeRect(A.L, A.top, A.pw, A.h);
+  const pts = []; for (let lf = Math.log10(450e3); lf <= Math.log10(2.1e6); lf += 0.002){ const f = Math.pow(10, lf); pts.push([fx(f), fy(resp(f))]); } line(ctx, pts, '#1d2330', 2);
+  STA.forEach(([n, f, c]) => { line(ctx, [[fx(f), A.top], [fx(f), A.top + A.h]], c, 2, true); T(ctx, n, fx(f), A.top - 9, { color: c, size: 11, bold: true }); T(ctx, fmt(f / 1e3, 0) + ' kHz', fx(f), A.top + A.h + 11, { color: c, size: 10 }); });
+  if (f0 > 450e3 && f0 < 2.1e6) T(ctx, '▼ 맞춘 진동수', fx(f0), A.top + 12, { color: '#1d2330', size: 10 });
+  // 아래: 방송별로 들리는 세기
+  const by = A.top + A.h + 36, bh = H - by - 16, bw = (W - 40) / 3;
+  let best = null;
+  STA.forEach(([n, f, c], i) => { const v = resp(f), x = 20 + i * bw + bw * 0.2, w = bw * 0.6; if (!best || v > best[1]) best = [n, v];
+    ctx.fillStyle = '#eef0f4'; ctx.fillRect(x, by, w, bh - 18); ctx.fillStyle = c; ctx.fillRect(x, by + (bh - 18) * (1 - v), w, (bh - 18) * v);
+    T(ctx, n + ' ' + Math.round(v * 100) + '%', x + w / 2, by + bh - 6, { color: c, size: 11, bold: true });
+    if (v > 0.5){ for (let k = 1; k <= 3; k++){ ctx.strokeStyle = c; ctx.globalAlpha = Math.max(0, 0.7 - ((ph * 0.8 + k * 0.3) % 1)); ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x + w / 2, by - 4, 8 + ((ph * 0.8 + k * 0.3) % 1) * 18, Math.PI * 1.15, Math.PI * 1.85); ctx.stroke(); ctx.globalAlpha = 1; } }
+  });
+  setStats([['회로의 공진 진동수 f₀ = 1/(2π√LC)', fmt(f0 / 1e3, 0) + ' kHz', GREEN], ['코일 L (고정)', '200 μH'], ['잘 들리는 방송', best[1] > 0.5 ? best[0] : '없음 (잡음)', best[1] > 0.5 ? RED : INK]]);
+}
+
+function draw(dt){ const { ctx, W, H } = s; ctx.clearRect(0, 0, W, H); if (mode === 'one') drawOne(dt); else if (mode === 'rlc') drawRLC(dt); else drawRadio(dt); }
+const TEXT = {
+  one: ['교류 전원에 저항, 코일, 축전기를 하나씩 연결했을 때 전압과 전류의 위상을 비교하세요. 진동수를 바꾸며 오른쪽 아래 그래프에서 저항과 리액턴스가 어떻게 변하는지도 보세요.',
+    '저항에서는 전압과 전류의 위상이 같습니다. 코일은 전류의 변화를 방해하는 유도 기전력 때문에 전류가 전압보다 1/4주기(90°) 늦고, 축전기는 충전과 방전 때문에 전류가 전압보다 1/4주기 빠릅니다. 교류가 흐르기 어려운 정도를 리액턴스라고 하며, 유도 리액턴스 X_L = 2πfL은 진동수가 클수록 커지고(코일은 높은 진동수를 잘 통과시키지 않음), 용량 리액턴스 X_C = 1/(2πfC)는 진동수가 클수록 작아집니다(축전기는 낮은 진동수를 잘 통과시키지 않음). 위상자는 진폭을 길이로, 위상을 각으로 나타낸 회전하는 화살표로, 실제 값은 세로축에 비친 그림자입니다.'],
+  rlc: ['저항, 코일, 축전기를 직렬로 연결했습니다. 진동수를 바꾸며 위상자와 아래의 공진 곡선을 함께 보고, 전류가 가장 커지는 조건을 찾으세요. R, L, C를 바꾸면 공진 곡선이 어떻게 달라지는지도 비교하세요.',
+    'RLC 직렬 회로에서 각 소자의 전압은 위상이 달라서 단순히 더해지지 않고 위상자로 더해집니다. 그 결과 임피던스는 Z = √(R² + (X_L − X_C)²)이고 전류의 실횻값은 I = V/Z입니다. X_L = X_C가 되는 진동수 f₀ = 1/(2π√LC)에서는 코일과 축전기의 전압이 서로 상쇄되어 임피던스가 R로 가장 작아지고 전류가 최대가 되는데, 이를 공진이라고 합니다. 공진 때 전압과 전류의 위상이 같아집니다. 저항이 작을수록 공진 곡선이 뾰족해져 원하는 진동수만 골라내기 좋아집니다. 공진 때에도 V_L과 V_C 각각은 전원 전압보다 클 수 있습니다.'],
+  radio: ['여러 방송국의 전파가 동시에 안테나에 들어옵니다. 가변 축전기의 전기 용량을 바꿔 원하는 방송을 골라 들어 보세요.',
+    '라디오의 동조 회로는 코일과 축전기로 된 회로입니다. 여러 진동수의 전파가 함께 들어와도 회로의 공진 진동수 f₀ = 1/(2π√LC)와 같은 진동수의 신호만 크게 받아들이므로, 가변 축전기로 C를 바꾸어 공진 진동수를 방송국의 진동수에 맞추면 그 방송만 골라 들을 수 있습니다. C를 크게 하면 공진 진동수가 낮아지고, 작게 하면 높아집니다. 이 그림의 방송 진동수는 AM 라디오 대역(약 0.5~1.7 MHz)에 맞춘 예시입니다.'] };
+setupTabs(m => { mode = m; $('hintTxt').textContent = TEXT[m][0]; $('noteTxt').textContent = TEXT[m][1]; rs(); });
+loop(draw);
