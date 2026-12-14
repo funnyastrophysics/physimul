@@ -221,7 +221,7 @@
       </div>
     </div>
     <div class="part" id="modern">
-      <h3 class="ph">현대물리 <span>10</span></h3>
+      <h3 class="ph">현대물리 <span>11</span></h3>
       <p class="desc">빛과 물질의 이중성, 원자와 반도체, 양자 기술, 상대성 이론</p>
       <div class="grid">
         <a class="item" href="sim/photoelectric/">
@@ -255,6 +255,10 @@
         <a class="item" href="sim/tunnel/">
           <h3>터널 효과</h3>
           <p>에너지보다 높은 장벽을 전자가 통과하는 확률과 주사 터널링 현미경의 원리를 봐요.</p>
+        </a>
+        <a class="item" href="sim/well/">
+          <h3>무한 퍼텐셜 우물</h3>
+          <p>상자에 갇힌 전자의 파동 함수와 양자화된 에너지, 위치 측정 확률, 양자점의 빛을 살펴봐요.</p>
         </a>
         <a class="item" href="sim/relativity/">
           <h3>빛 시계와 시간 팽창</h3>
@@ -340,12 +344,12 @@
     'emq': ['전자기와 양자', [
       ['전자기적 상호작용', ['efield', 'gauss', 'charging', 'bfield', 'lorentz', 'induction', 'generator', 'capacitor', 'rlc', 'diode']],
       ['빛과 정보 통신', ['slit', 'optics', 'polarization', 'photoelectric', 'laser', 'emwave']],
-      ['양자와 미시세계', ['qubit', 'tunnel', 'atom', 'rutherford', 'spectrum']]]],
+      ['양자와 미시세계', ['qubit', 'tunnel', 'well', 'atom', 'rutherford', 'spectrum']]]],
     'adv': ['고급 물리학', [
       ['역학', ['projectile', 'collision', 'energy', 'rotation', 'orbit', 'gas', 'engine']],
       ['전자기학', ['efield', 'gauss', 'capacitor', 'bfield', 'induction', 'emwave', 'circuit', 'generator', 'rlc']],
       ['광학', ['optics', 'slit', 'polarization']],
-      ['현대 물리', ['equivalence', 'relativity', 'photoelectric', 'atom', 'tunnel']]]]
+      ['현대 물리', ['equivalence', 'relativity', 'photoelectric', 'atom', 'well', 'tunnel']]]]
   };
   var secs = ['sim', 'tools', 'practice'], parts = ['mech', 'em', 'wave', 'modern'], view = '', KEY = 'home-view';
   var card = {}; document.querySelectorAll('.part .item').forEach(function (a) { var m = a.getAttribute('href').match(/sim\/([^/]+)\//); if (m) card[m[1]] = a; });

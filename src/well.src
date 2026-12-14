@@ -1,0 +1,117 @@
+무한 퍼텐셜 우물
+  <h1>무한 퍼텐셜 우물</h1>
+  <p class="hint" id="hintTxt"></p>
+  <div class="card">
+    <div class="tabs" id="tabs">
+      <button data-m="psi">파동 함수</button>
+      <button data-m="meas">위치 측정</button>
+      <button data-m="jump">전이와 빛</button>
+    </div>
+    <canvas id="sim" style="height:360px;border-radius:8px;background:#fafbfd;border:1px solid var(--line)"></canvas>
+    <div class="row m-psi m-meas" id="nRow"></div>
+    <div class="row m-psi"><label class="chk"><input type="checkbox" id="cP"> 확률 밀도 |ψ|²로 보기</label><label class="chk"><input type="checkbox" id="cAll" checked> 다른 준위도 보기</label></div>
+    <div class="row m-meas"><button class="b primary" id="m1B">위치 1번 측정</button><button class="b" id="m100B">100번 측정</button><button class="b" id="mClr">지우기</button></div>
+    <div class="row m-jump"><select id="niS"><option value="2">n = 2에서</option><option value="3">n = 3에서</option><option value="4">n = 4에서</option><option value="5">n = 5에서</option></select><select id="nfS"><option value="1">n = 1로</option><option value="2">n = 2로</option><option value="3">n = 3으로</option><option value="4">n = 4로</option></select><button class="b primary" id="emitB">빛 내보내기</button></div>
+    <div class="stats" id="stats"></div>
+  </div>
+  <div class="card">
+    <div class="sl"><div class="top"><span>상자의 폭 L (전자 한 개)</span><b id="LV"></b></div>
+      <input type="range" id="LS" min="0.3" max="2" step="0.01" value="1"><div class="range"><span>0.3 nm</span><span>2 nm</span></div></div>
+    <p class="note" id="noteTxt"></p>
+  </div>
+---SCRIPT---
+const S = $('sim'); let s; const rs = () => { s = fitCanvas(S); }; window.addEventListener('resize', rs);
+const E1nm = 0.376;   // 전자, L = 1 nm일 때 바닥상태 에너지 (eV): h²/(8mL²)
+let mode, n = 1, t = 0, dots = [], hist = new Array(40).fill(0), photon = null;
+const Lnm = () => +$('LS').value, En = k => E1nm * k * k / (Lnm() * Lnm());
+bindLabels({ LS: ['LV', v => fmt(v, 2) + ' nm'] });
+for (let k = 1; k <= 5; k++){ const b = document.createElement('button'); b.className = 'b' + (k === 1 ? ' primary' : ''); b.textContent = 'n = ' + k;
+  b.addEventListener('click', () => { n = k; [...$('nRow').children].forEach((x, i) => x.classList.toggle('primary', i + 1 === k)); dots = []; hist.fill(0); }); $('nRow').appendChild(b); }
+const psi = (k, x) => Math.SQRT2 * Math.sin(k * Math.PI * x);   // x: 0~1 (L로 나눈 위치), ∫ψ² dx = 1
+const NC = ['#2f6fdf', '#2e9e6a', '#e0782f', '#8e44ad', '#d64541'];
+function box(ctx, x0, x1, y0, y1){   // 무한히 높은 벽
+  ctx.fillStyle = '#5b6475'; ctx.fillRect(x0 - 8, y0, 8, y1 - y0); ctx.fillRect(x1, y0, 8, y1 - y0);
+  for (let y = y0; y < y1; y += 9){ line(ctx, [[x0 - 8, y + 9], [x0, y]], '#9aa3b2', 1); line(ctx, [[x1, y + 9], [x1 + 8, y]], '#9aa3b2', 1); }
+  line(ctx, [[x0, y1], [x1, y1]], '#5b6475', 2);
+  T(ctx, 'x = 0', x0, y1 + 12, { size: 10 }); T(ctx, 'x = L', x1, y1 + 12, { size: 10 });
+}
+
+// ── 1. 파동 함수와 에너지 준위 ──
+function drawPsi(dt){
+  t += dt;
+  const { ctx, W, H } = s, x0 = 66, x1 = W - 22, y0 = 22, y1 = H - 26, prob = $('cP').checked, all = $('cAll').checked;
+  const top = En(5) * 1.08, Y = e => y1 - e / top * (y1 - y0 - 6), amp = (y1 - y0) * 0.075;
+  box(ctx, x0, x1, y0, y1);
+  // 에너지 축
+  arrow(ctx, 14, y1, 14, y0 - 8, '#9aa3b2', 1, 6); T(ctx, '에너지', 20, y0 - 10, { size: 10, align: 'left' });
+  for (let k = 1; k <= 5; k++){
+    if (!all && k !== n) continue;
+    const yk = Y(En(k)), c = NC[k - 1], on = k === n;
+    line(ctx, [[x0, yk], [x1, yk]], on ? c : 'rgba(154,163,178,0.5)', on ? 1.5 : 1, true);
+    T(ctx, 'n=' + k, 20, yk, { color: on ? c : '#9aa3b2', size: 11, bold: on, align: 'left' });
+    const ph = Math.cos(En(k) * t * 1.6 / En(1));   // 시간에 따라 진동(실수부)
+    const pts = []; for (let i = 0; i <= 200; i++){ const u = i / 200, v = prob ? psi(k, u) * psi(k, u) / 2 : psi(k, u) / Math.SQRT2 * ph; pts.push([x0 + u * (x1 - x0), yk - v * amp * (on ? 1.6 : 1)]); }
+    if (prob && on){ ctx.fillStyle = 'rgba(47,111,223,0.15)'; ctx.beginPath(); ctx.moveTo(x0, yk); pts.forEach(p => ctx.lineTo(p[0], p[1])); ctx.lineTo(x1, yk); ctx.fill(); }
+    line(ctx, pts, on ? c : 'rgba(154,163,178,0.8)', on ? 2.4 : 1.2);
+    if (on) for (let j = 1; j < k; j++){ const xm = x0 + j / k * (x1 - x0); ctx.fillStyle = c; ctx.beginPath(); ctx.arc(xm, yk, 4, 0, 7); ctx.fill(); }
+  }
+  T(ctx, prob ? '확률 밀도 |ψ|² (색칠한 넓이 = 1)' : '파동 함수 ψ (시간에 따라 진동)', (x0 + x1) / 2, y0 - 10, { color: '#5b6475', size: 11 });
+  setStats([['에너지 Eₙ = n²h²/(8mL²)', fmt(En(n), 3) + ' eV', NC[n - 1]], ['바닥상태 E₁', fmt(En(1), 3) + ' eV'], ['마디 수 (벽 제외)', (n - 1) + '개', ORANGE], ['파장 λ = 2L/n', fmt(2 * Lnm() / n, 2) + ' nm', BLUE]]);
+}
+
+// ── 2. 위치 측정 ──
+function sample(){ for (;;){ const u = Math.random(), p = psi(n, u) * psi(n, u) / 2; if (Math.random() < p) { dots.push([u, Math.random()]); hist[Math.min(39, Math.floor(u * 40))]++; break; } } if (dots.length > 3000) dots.shift(); }
+function drawMeas(dt){
+  const { ctx, W, H } = s, x0 = 30, x1 = W - 30, y0 = 28, ym = H * 0.42, y1 = H - 26;
+  // 위: 상자 안 측정 점
+  box(ctx, x0, x1, y0, ym); dots.forEach((d, i) => { ctx.fillStyle = i === dots.length - 1 ? '#d64541' : 'rgba(47,111,223,0.55)'; const r = i === dots.length - 1 ? 5 : 2; ctx.beginPath(); ctx.arc(x0 + d[0] * (x1 - x0), y0 + 6 + d[1] * (ym - y0 - 12), r, 0, 7); ctx.fill(); });
+  T(ctx, '점 하나 = 입자의 위치를 한 번 측정한 결과', (x0 + x1) / 2, 12, { color: '#5b6475', size: 11 });
+  // 아래: 히스토그램과 |ψ|²
+  const N = dots.length, gy0 = ym + 34, bw = (x1 - x0) / 40, mx = 2.2;
+  ctx.strokeStyle = '#d9dde4'; ctx.strokeRect(x0, gy0, x1 - x0, y1 - gy0);
+  if (N) hist.forEach((c, i) => { const d = c / N * 40, h = Math.min(1, d / mx) * (y1 - gy0); ctx.fillStyle = 'rgba(47,111,223,0.45)'; ctx.fillRect(x0 + i * bw + 1, y1 - h, bw - 2, h); });
+  const pts = []; for (let i = 0; i <= 200; i++){ const u = i / 200; pts.push([x0 + u * (x1 - x0), y1 - psi(n, u) * psi(n, u) / mx * (y1 - gy0)]); } line(ctx, pts, '#1d2330', 2);
+  line(ctx, [[x0, y1 - 1 / mx * (y1 - gy0)], [x1, y1 - 1 / mx * (y1 - gy0)]], '#e0782f', 1.5, true);
+  T(ctx, '검은 선: |ψ|² · 주황 점선: 고전 입자(어디서나 같은 확률)', (x0 + x1) / 2, gy0 - 10, { color: '#5b6475', size: 10 });
+  const mid = hist.slice(19, 21).reduce((a, b) => a + b, 0);
+  setStats([['측정 횟수', N + '번'], ['가운데(x = L/2 근처)에서 발견', N ? Math.round(mid / N * 100) + '%' : '—', BLUE], ['마디에서 발견될 확률', '0', ORANGE]]);
+}
+$('m1B').addEventListener('click', sample);
+$('m100B').addEventListener('click', () => { for (let i = 0; i < 100; i++) sample(); });
+$('mClr').addEventListener('click', () => { dots = []; hist.fill(0); });
+
+// ── 3. 전이와 빛 (양자점) ──
+function drawJump(dt){
+  t += dt;
+  const { ctx, W, H } = s, ni = +$('niS').value, nf = +$('nfS').value, ok = nf < ni, dE = ok ? En(ni) - En(nf) : 0, lam = ok ? 1239.84 / dE : 0;
+  const x0 = 52, x1 = W * 0.55, y0 = 20, y1 = H - 30, top = En(5) * 1.08, Y = e => y1 - e / top * (y1 - y0 - 6);
+  box(ctx, x0, x1, y0, y1);
+  for (let k = 1; k <= 5; k++){ const yk = Y(En(k)); line(ctx, [[x0, yk], [x1, yk]], k === ni || (ok && k === nf) ? NC[k - 1] : '#c3c9d4', k === ni || k === nf ? 2 : 1); T(ctx, 'n=' + k, x0 - 12, yk, { size: 11, align: 'right', color: '#5b6475' }); }
+  const vis = lam >= 380 && lam <= 750, col = vis ? rgbCss(lamRGB(lam)) : '#9aa3b2';
+  if (ok){ const xm = (x0 + x1) / 2; arrow(ctx, xm, Y(En(ni)), xm, Y(En(nf)), '#1d2330', 2.5, 9); }
+  if (photon){ photon.p += dt * 0.7; const px = (x0 + x1) / 2 + photon.p * (W - x1 + 40), py = (Y(En(photon.ni)) + Y(En(photon.nf))) / 2;
+    const pts = []; for (let i = 0; i <= 60; i++){ const xx = px - 60 + i; pts.push([xx, py - 8 * Math.sin(i * 0.5) * Math.exp(-Math.pow((i - 30) / 18, 2))]); } line(ctx, pts, photon.col, 2.5);
+    if (photon.p > 1.2) photon = null; }
+  // 오른쪽: 양자점 색 (n=2 → 1)
+  const qx = x1 + 30, qw = W - qx - 14, l21 = 1239.84 / (En(2) - En(1)), qcol = l21 >= 380 && l21 <= 750 ? rgbCss(lamRGB(l21)) : null;
+  T(ctx, '양자점에서 나오는 빛', qx + qw / 2, y0 + 6, { color: '#5b6475', size: 11 });
+  T(ctx, '(n=2 → 1, 폭 L)', qx + qw / 2, y0 + 22, { color: '#9aa3b2', size: 10 });
+  const rr = Math.min(qw * 0.32, 14 + Lnm() * 18);
+  const g = ctx.createRadialGradient(qx + qw / 2, H * 0.45, 2, qx + qw / 2, H * 0.45, rr * 2.2); g.addColorStop(0, qcol || 'rgba(160,160,170,0.9)'); g.addColorStop(1, 'rgba(255,255,255,0)');
+  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(qx + qw / 2, H * 0.45, rr * 2.2, 0, 7); ctx.fill();
+  ctx.fillStyle = '#3a4252'; ctx.beginPath(); ctx.arc(qx + qw / 2, H * 0.45, rr * 0.55, 0, 7); ctx.fill();
+  T(ctx, qcol ? fmt(l21, 0) + ' nm' : (l21 < 380 ? '자외선 ' : '적외선 ') + fmt(l21, 0) + ' nm', qx + qw / 2, H * 0.45 + rr * 2.2 + 12, { size: 11, bold: true, color: qcol ? '#1d2330' : '#9aa3b2' });
+  setStats([['방출하는 광자의 에너지 ΔE', ok ? fmt(dE, 2) + ' eV' : '아래 준위를 고르세요', ORANGE], ['빛의 파장 λ = hc/ΔE', ok ? fmt(lam, 0) + ' nm' + (vis ? '' : lam < 380 ? ' (자외선)' : ' (적외선)') : '—', BLUE], ['상자 폭과 빛', '폭이 작을수록 파장이 짧은 빛']]);
+}
+$('emitB').addEventListener('click', () => { const ni = +$('niS').value, nf = +$('nfS').value; if (nf >= ni) return; const lam = 1239.84 / (En(ni) - En(nf)); photon = { p: 0, ni, nf, col: lam >= 380 && lam <= 750 ? rgbCss(lamRGB(lam)) : '#9aa3b2' }; });
+
+function draw(dt){ const { ctx, W, H } = s; ctx.clearRect(0, 0, W, H); if (mode === 'psi') drawPsi(dt); else if (mode === 'meas') drawMeas(dt); else drawJump(dt); }
+const TEXT = {
+  psi: ['폭이 L인 상자에 갇힌 전자의 파동 함수와 에너지 준위입니다. 양자수 n을 바꾸고 상자의 폭을 바꾸며 에너지가 어떻게 변하는지 보세요.',
+    '1차원 무한 퍼텐셜 우물은 벽의 퍼텐셜 에너지가 무한히 커서 입자가 상자 밖으로 나갈 수 없는 상자입니다. 슈뢰딩거 방정식을 풀면 벽에서 파동 함수가 0이어야 하므로, 상자 안에는 줄의 정상파처럼 반파장의 정수배인 파동만 존재할 수 있습니다: L = nλ/2. 파동 함수는 ψₙ(x) = √(2/L) sin(nπx/L)이고, 드브로이 관계 p = h/λ로부터 에너지는 Eₙ = n²h²/(8mL²)로 양자화됩니다. 바닥상태(n = 1)의 에너지도 0이 아니며(영점 에너지), 상자가 작을수록 에너지 준위 사이의 간격이 커집니다(L² 에 반비례). 그림의 세로 간격은 에너지에 비례합니다.'],
+  meas: ['고른 양자수의 상태에서 입자의 위치를 여러 번 측정합니다. 측정 결과가 쌓인 모양을 아래의 확률 밀도 |ψ|²와 비교하세요. n을 바꿔서도 해 보세요.',
+    '파동 함수는 입자의 위치를 직접 알려 주지 않고, |ψ(x)|²가 그 위치에서 입자가 발견될 확률 밀도를 나타냅니다(보른의 해석). 한 번 측정할 때 어디에서 발견될지는 미리 알 수 없지만, 많이 측정하면 측정 결과의 분포가 |ψ|²를 따릅니다. 마디(ψ = 0)에서는 입자가 결코 발견되지 않으며, n = 2이면 상자의 한가운데에서 입자를 찾을 수 없습니다. 상자 속을 이리저리 움직이는 고전적인 공이라면 어느 곳에서나 발견될 확률이 같습니다(주황 점선). 양자수가 매우 커지면 측정 분포가 고전적인 경우에 가까워집니다(대응 원리).'],
+  jump: ['위 준위에서 아래 준위로 전자가 전이할 때 나오는 빛의 에너지와 파장을 확인하세요. 상자의 폭을 바꾸면 오른쪽 양자점의 빛 색깔이 어떻게 변하는지도 보세요.',
+    '전자가 높은 에너지 준위에서 낮은 준위로 전이하면 두 준위의 에너지 차이만큼의 광자를 방출합니다: ΔE = hf = hc/λ. 에너지 준위가 상자의 폭의 제곱에 반비례하므로, 상자가 작을수록 준위 간격이 커져 파장이 짧은(푸른 쪽) 빛이 나옵니다. 크기가 수 나노미터인 반도체 알갱이인 양자점은 이 원리를 이용해 알갱이의 크기만으로 내는 빛의 색을 조절하며, QLED 디스플레이 등에 쓰입니다. 실제 양자점은 3차원이고 반도체 속 전자의 유효 질량이 달라서 이 1차원 상자의 값과는 차이가 있습니다.'] };
+setupTabs(m => { mode = m; $('hintTxt').textContent = TEXT[m][0]; $('noteTxt').textContent = TEXT[m][1]; rs(); });
+loop(draw);
