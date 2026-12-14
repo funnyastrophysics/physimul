@@ -17,6 +17,7 @@
   phys: (main: rgb("#38A3EC"), deep: rgb("#0E62AD"), soft: rgb("#E8F5FE"), line: rgb("#B9DDF7")),
   mech: (main: rgb("#1565C0"), deep: rgb("#0B3F80"), soft: rgb("#E6EFFA"), line: rgb("#A9C3E8")),
   emq:  (main: rgb("#0D2B5E"), deep: rgb("#0D2B5E"), soft: rgb("#E5EAF3"), line: rgb("#A8B4CC")),
+  adv:  (main: rgb("#33175F"), deep: rgb("#200C42"), soft: rgb("#EEE7F8"), line: rgb("#C9B8E6")),   // 고급 물리학: 짙은 보라
 )
 #let C = state("theme", THEME.phys)
 #let ANS = rgb("#E0533D")            // 교사용 정답 색
@@ -113,8 +114,8 @@
     ])
     v(84mm)
     // 중단원과 소단원: 중단원 제목 바로 아래에 소단원을 붙이고, 중단원끼리는 넉넉히 띄운다
-    for (i, p) in parts.enumerate() {
-      block(above: if i == 0 { 0mm } else { 8.5mm }, below: 0mm, {   // 다른 중단원끼리: 약 1줄
+    let part-block(i, p, first) = {
+      block(above: if first { 0mm } else { 8.5mm }, below: 0mm, {   // 다른 중단원끼리: 약 1줄
         // 절 표지(<sec-start>)의 값은 (num, title): 번호는 원고에 쓴 그대로(중단원마다 01부터든, 단원 전체로 이어 세든)
         let name-of(m) = if type(m.value) == dictionary { m.value.title } else { m.value }
         let pg(lbl, name) = {
@@ -138,6 +139,23 @@
               text(size: 10pt, fill: GRAY)[#pg(<sec-start>, s)]))
         }
       })
+        }
+    // 중단원이 많거나(4개 이상) 절이 많으면(10개 이상) 두 단으로 나눠 한 쪽에 들어가게 한다(고급 물리학)
+    let nsec = parts.map(p => p.at(1).len()).sum(default: 0)
+    if parts.len() > 3 or nsec > 9 {
+      // 절 수가 비슷해지도록 앞쪽 중단원들을 왼쪽 단에
+      let acc = 0; let cut = parts.len()
+      for (i, p) in parts.enumerate() {
+        if acc + p.at(1).len() / 2 >= nsec / 2 and cut == parts.len() { cut = i }
+        acc += p.at(1).len()
+      }
+      if cut == 0 { cut = 1 }
+      set text(size: 0.94em)
+      grid(columns: (1fr, 1fr), column-gutter: 9mm,
+        { for (i, p) in parts.slice(0, cut).enumerate() { part-block(i, p, i == 0) } },
+        { for (k, p) in parts.slice(cut).enumerate() { part-block(cut + k, p, k == 0) } })
+    } else {
+      for (i, p) in parts.enumerate() { part-block(i, p, i == 0) }
     }
     v(9mm)
     block(width: 100%, fill: t.soft, inset: 4mm, radius: 2pt, {

@@ -12,8 +12,9 @@ THEMES = {
     'advN': dict(main='#0B1A3C', deep='#050E26', soft='#E3E7F0', acc='#4F7BD9'),
     'advP': dict(main='#33175F', deep='#200C42', soft='#EEE7F8', acc='#9A6AE0'),
     'advI': dict(main='#1F1650', deep='#120C33', soft='#E8E6F5', acc='#6C63D9'),
+    'adv':  dict(main='#33175F', deep='#200C42', soft='#EEE7F8', acc='#9A6AE0'),   # 고급 물리학 확정(시안 ② 보라 + 전자기파)
 }
-ADV = ('advN', 'advP', 'advI')
+ADV = ('advN', 'advP', 'advI', 'adv')
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'art')
 def svg(body, defs=''):
     # 흰 바탕을 깔고, 실제 색 띠(BAND+SHIFT~아래 끝)를 칠한 뒤, 그림 전체를 SHIFT만큼 올려 얹는다
@@ -209,6 +210,7 @@ if __name__ == '__main__':
     os.makedirs(OUT, exist_ok=True)
     for name, f in (('D', projectile), ('E', dipole), ('F', slit)):
         for tk, t in THEMES.items():
+            if tk in ADV: continue
             CUR.update(t); open(os.path.join(OUT, f'{name}-{tk}.svg'), 'w').write(f(t))
     print('ok')
 
@@ -333,9 +335,11 @@ if __name__ == '__main__':
     os.makedirs(OUT, exist_ok=True)
     for name, f in (('D', projectile), ('E', dipole), ('F', slit)):
         for tk, t in THEMES.items():
+            if tk in ADV: continue
             CUR.update(t); open(os.path.join(OUT, f'{name}-{tk}.svg'), 'w').write(f(t))
     for name, f in (('G', lens), ('H', levels), ('I', cradle), ('J', cat)):
         for tk, t in THEMES.items():
+            if tk in ADV: continue
             CUR.update(t); open(os.path.join(OUT, f'{name}-{tk}.svg'), 'w').write(f(t)[0])
     for name, f in (('K', gyro), ('L', emwave), ('M', well)):
         for tk in ADV:

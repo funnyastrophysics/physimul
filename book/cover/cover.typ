@@ -10,6 +10,8 @@
   advN: (main: rgb("#0B1A3C"), deep: rgb("#050E26"), soft: rgb("#E3E7F0"), title: "고급 물리학", en: "ADVANCED PHYSICS", units: (("단원 이름", "성취기준을 받으면 넣습니다"), ("단원 이름", ""), ("단원 이름", ""))),
   advP: (main: rgb("#33175F"), deep: rgb("#200C42"), soft: rgb("#EEE7F8"), title: "고급 물리학", en: "ADVANCED PHYSICS", units: (("단원 이름", "성취기준을 받으면 넣습니다"), ("단원 이름", ""), ("단원 이름", ""))),
   advI: (main: rgb("#1F1650"), deep: rgb("#120C33"), soft: rgb("#E8E6F5"), title: "고급 물리학", en: "ADVANCED PHYSICS", units: (("단원 이름", "성취기준을 받으면 넣습니다"), ("단원 이름", ""), ("단원 이름", ""))),
+  // 고급 물리학 확정: 시안 ②(짙은 보라 + 전자기파). 단원 4개
+  adv: (main: rgb("#33175F"), deep: rgb("#200C42"), soft: rgb("#EEE7F8"), title: "고급 물리학", en: "ADVANCED PHYSICS", units: (("역학", "Mechanics"), ("전자기학", "Electromagnetism"), ("광학", "Optics"), ("현대 물리", "Modern Physics"))),
 )
 #let head = "NanumGothic"
 #let body = "Kakao Small Sans"
@@ -55,7 +57,7 @@
 #let eq(t, e) = place(top + right, dx: -14mm, dy: 90mm, text(size: 9.5pt, fill: t.main, e))
 
 // 과목마다 그림: 물리학 = 뉴턴의 요람(I), 역학과 에너지 = 포물선 운동(D), 전자기와 양자 = 슈뢰딩거의 고양이(J)
-#let DESIGN = (phys: "I", mech: "D", emq: "J")
+#let DESIGN = (phys: "I", mech: "D", emq: "J", adv: "L")
 
 #let cover-a4(design, key) = {
   let t = THEMES.at(key)
@@ -123,4 +125,4 @@
 #let cover(design, key) = place(top + left, scale(if B5 { 86.667% } else { 100% }, origin: top + left, reflow: false,
   box(width: 210mm, height: 297mm, clip: true, cover-a4(design, key))))
 
-#for k in ("phys", "mech", "emq") { cover(DESIGN.at(k), k); pagebreak(weak: true) }
+#for k in ("phys", "mech", "emq", "adv") { cover(DESIGN.at(k), k); pagebreak(weak: true) }
