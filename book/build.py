@@ -8,6 +8,17 @@ def run(*a, **k):
     try: typst.compile(*a, **k)
     except typst.TypstError as e:
         print(e.args[1] if len(e.args) > 1 else e); sys.exit(1)
+    shrink(k.get('output'))
+
+def shrink(path):
+    # PDF 용량 줄이기(모양은 그대로): 객체 묶음 + 다시 압축. pikepdf가 없으면 그냥 둔다(pip install pikepdf)
+    if not path or not path.endswith('.pdf'): return
+    try: import pikepdf
+    except Exception: return
+    tmp = path + '.tmp'
+    with pikepdf.open(path) as pdf:
+        pdf.save(tmp, compress_streams=True, object_stream_mode=pikepdf.ObjectStreamMode.generate, recompress_flate=True)
+    os.replace(tmp, path)
 
 # --print: 인쇄소용(재단 여유 3mm, 쪽수 4의 배수)을 book-src/out/인쇄용/에 만든다
 PRINT = '--print' in sys.argv
