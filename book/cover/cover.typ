@@ -6,6 +6,10 @@
          title: "역학과 에너지", en: "MECHANICS & ENERGY", units: (("시공간과 운동", "Space-Time & Motion"), ("열과 에너지", "Heat & Energy"), ("탄성파와 소리", "Elastic Waves & Sound"))),
   emq:  (main: rgb("#0D2B5E"), deep: rgb("#0D2B5E"), soft: rgb("#E5EAF3"),
          title: "전자기와 양자", en: "ELECTROMAGNETISM & QUANTUM", units: (("전자기적 상호작용", "Electromagnetic Interactions"), ("빛과 정보통신", "Light & Information"), ("양자와 미시세계", "Quantum & Microscopic World"))),
+  // 고급 물리학 시안 세 가지(색만 다름, 단원 이름은 성취기준을 받은 뒤 넣는다)
+  advN: (main: rgb("#0B1A3C"), deep: rgb("#050E26"), soft: rgb("#E3E7F0"), title: "고급 물리학", en: "ADVANCED PHYSICS", units: (("단원 이름", "성취기준을 받으면 넣습니다"), ("단원 이름", ""), ("단원 이름", ""))),
+  advP: (main: rgb("#33175F"), deep: rgb("#200C42"), soft: rgb("#EEE7F8"), title: "고급 물리학", en: "ADVANCED PHYSICS", units: (("단원 이름", "성취기준을 받으면 넣습니다"), ("단원 이름", ""), ("단원 이름", ""))),
+  advI: (main: rgb("#1F1650"), deep: rgb("#120C33"), soft: rgb("#E8E6F5"), title: "고급 물리학", en: "ADVANCED PHYSICS", units: (("단원 이름", "성취기준을 받으면 넣습니다"), ("단원 이름", ""), ("단원 이름", ""))),
 )
 #let head = "NanumGothic"
 #let body = "Kakao Small Sans"
@@ -85,6 +89,25 @@
     titleblock(t)
     at(154, 171, text(size: 10pt, fill: t.deep, $arrow(v)$))
     eq(t, $m_1 v_1 + m_2 v_2 = m_1 v'_1 + m_2 v'_2$)
+    footer(t)
+  } else if design == "K" {
+    titleblock(t)
+    let m(x) = text(size: 10pt, fill: t.deep, x)
+    at(157.6, 84, m($arrow(L)$)); at(121.8, 192, text(size: 10pt, fill: rgb("#E0533D"), $m g$)); at(145.4, 114, m($omega_p$))
+    place(top + left, dx: 20mm, dy: 90mm, text(size: 9.5pt, fill: t.main, $arrow(tau) = (d arrow(L)) / (d t)$))
+    footer(t)
+  } else if design == "L" {
+    titleblock(t)
+    let m(x) = text(size: 10.5pt, fill: t.deep, x)
+    at(42, 121, m($arrow(E)$)); at(77, 150, m($arrow(B)$)); at(189, 115, m($c$)); at(70, 105, text(size: 9pt, fill: t.deep, $lambda$))
+    place(top + left, dx: 20mm, dy: 88mm, text(size: 9.5pt, fill: t.main, $nabla times arrow(E) = - (partial arrow(B)) / (partial t)$))
+    footer(t)
+  } else if design == "M" {
+    titleblock(t)
+    let m(x) = text(size: 8.5pt, fill: t.deep, x)
+    for (n, y) in ((1, 196.5), (2, 162.0), (3, 104.5)) { at(162, y - 2.2, m($n = #n$)) }
+    at(33, 95, text(size: 9pt, fill: t.deep, $E$))
+    eq(t, $E_n = (n^2 pi^2 ħ^2) / (2 m L^2)$)
     footer(t)
   } else if design == "J" {
     titleblock(t)

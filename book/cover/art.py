@@ -8,7 +8,12 @@ THEMES = {
     'phys': dict(main='#38A3EC', deep='#0E62AD', soft='#E8F5FE'),
     'mech': dict(main='#1565C0', deep='#0B3F80', soft='#E6EFFA'),
     'emq':  dict(main='#0D2B5E', deep='#071C3F', soft='#E5EAF3'),
+    # 고급 물리학 시안(2026-12-14): 짙은 네이비 / 짙은 보라 / 한밤 남보라
+    'advN': dict(main='#0B1A3C', deep='#050E26', soft='#E3E7F0', acc='#4F7BD9'),
+    'advP': dict(main='#33175F', deep='#200C42', soft='#EEE7F8', acc='#9A6AE0'),
+    'advI': dict(main='#1F1650', deep='#120C33', soft='#E8E6F5', acc='#6C63D9'),
 }
+ADV = ('advN', 'advP', 'advI')
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'art')
 def svg(body, defs=''):
     # 흰 바탕을 깔고, 실제 색 띠(BAND+SHIFT~아래 끝)를 칠한 뒤, 그림 전체를 SHIFT만큼 올려 얹는다
@@ -111,6 +116,94 @@ def slit(t):
         I = math.cos(ph)**2
         b += f'<rect x="{sx0}" y="{yy:.2f}" width="5" height="0.95" fill="{t["main"]}" opacity="{0.1+0.9*I:.2f}"/>'
     return svg(b, defs)
+
+
+# K. 팽이(자이로스코프)의 세차 운동: 기울어진 팽이, 각운동량 L, 세차 원, 중력
+def gyro(t):
+    a = t.get('acc', t['main'])
+    px, py = 105, 214; th = math.radians(24); Ltop = 92
+    ux, uy = math.sin(th), -math.cos(th)          # 팽이 축 방향(위쪽)
+    def P(d): return (px + ux*d, py + uy*d)
+    b = f'<rect width="{W}" height="{H}" fill="white"/>'
+    b += f'<line x1="40" y1="{py}" x2="170" y2="{py}" stroke="{t["deep"]}" stroke-width="0.5" opacity="0.5"/>'
+    # 세차 원(축 끝이 그리는 원)
+    cx, cy = px, py + uy*Ltop*1.0
+    r = Ltop*math.sin(th)
+    b += f'<ellipse cx="{cx:.2f}" cy="{cy:.2f}" rx="{r:.2f}" ry="{r*0.22:.2f}" fill="none" stroke="{a}" stroke-width="0.6" stroke-dasharray="2 1.6"/>'
+    b += arrow(cx - 6, cy + r*0.22 - 0.1, cx - 14, cy + r*0.215 - 0.6, a, 0.6, 2.6)
+    # 팽이 몸통(축을 따라 돌려 그림)
+    g = f'<g transform="rotate({math.degrees(th):.2f} {px} {py})">'
+    g += f'<polygon points="{pl([(px, py), (px-30, py-48), (px+30, py-48)])}" fill="{t["main"]}"/>'
+    g += f'<ellipse cx="{px}" cy="{py-48}" rx="30" ry="8" fill="{a}"/>'
+    g += f'<ellipse cx="{px}" cy="{py-50.5}" rx="26" ry="6" fill="{t["soft"]}" opacity="0.35"/>'
+    g += f'<rect x="{px-1.6}" y="{py-Ltop+4}" width="3.2" height="{Ltop-52}" rx="1.2" fill="{t["deep"]}"/>'
+    # 도는 방향
+    g += f'<path d="M {px-20},{py-34} A 22 6 0 0 0 {px+20},{py-34}" fill="none" stroke="white" stroke-width="0.7" opacity="0.9"/>'
+    g += f'<polygon points="{pl([(px+20.5,py-34.6),(px+16.8,py-36.4),(px+17.6,py-32.6)])}" fill="white" opacity="0.9"/>'
+    g += '</g>'
+    b += g
+    # 각운동량 L
+    x1, y1 = P(Ltop + 2); x2, y2 = P(Ltop + 30)
+    b += arrow(x1, y1, x2, y2, t['deep'], 1.0, 3.6)
+    # 중력 mg
+    gx, gy = P(34)
+    b += arrow(gx, gy, gx, gy + 30, '#E0533D', 0.9, 3.2)
+    b += f'<circle cx="{gx:.2f}" cy="{gy:.2f}" r="1.2" fill="#E0533D"/>'
+    # 받침점
+    b += f'<circle cx="{px}" cy="{py}" r="1.3" fill="{t["deep"]}"/>'
+    return svg(b), dict(L=(x2 + 3, y2 - 2), mg=(gx + 3, gy + 26), w=(cx + r + 3, cy + 1))
+
+# L. 전자기파: 서로 수직인 전기장 E와 자기장 B가 함께 나아간다(비스듬한 투시)
+def emwave(t):
+    a = t.get('acc', t['main'])
+    ox, oy = 26, 182; L = 160
+    dx, dy = math.cos(math.radians(-14)), math.sin(math.radians(-14))
+    bx, by = -0.42, 0.40                 # 자기장 방향(앞쪽으로 비스듬히)
+    A = 34; lam = 64
+    b = f'<rect width="{W}" height="{H}" fill="white"/>'
+    def ax(s): return (ox + dx*s, oy + dy*s)
+    Es, Bs = [], []
+    for i in range(0, 321):
+        s_ = L*i/320; x, y = ax(s_); v = math.sin(2*math.pi*s_/lam)
+        Es.append((x, y - A*v)); Bs.append((x + bx*A*0.8*v, y + by*A*0.8*v))
+    for i in range(0, 321, 8):
+        s_ = L*i/320; x, y = ax(s_)
+        b += f'<line x1="{x:.2f}" y1="{y:.2f}" x2="{Es[i][0]:.2f}" y2="{Es[i][1]:.2f}" stroke="{a}" stroke-width="0.35" opacity="0.55"/>'
+        b += f'<line x1="{x:.2f}" y1="{y:.2f}" x2="{Bs[i][0]:.2f}" y2="{Bs[i][1]:.2f}" stroke="{t["main"]}" stroke-width="0.35" opacity="0.45"/>'
+    b += f'<polyline points="{pl(Bs)}" fill="none" stroke="{t["main"]}" stroke-width="0.9"/>'
+    b += f'<polyline points="{pl(Es)}" fill="none" stroke="{a}" stroke-width="1.1"/>'
+    x1, y1 = ax(-6); x2, y2 = ax(L + 12)
+    b += arrow(x1, y1, x2, y2, t['deep'], 0.7, 3.4)
+    # 파장 표시
+    s0 = lam*0.25; s1 = s0 + lam
+    p0 = ax(s0); p1 = ax(s1)
+    yb = -A - 6
+    b += f'<line x1="{p0[0]:.2f}" y1="{p0[1]+yb:.2f}" x2="{p1[0]:.2f}" y2="{p1[1]+yb:.2f}" stroke="{t["deep"]}" stroke-width="0.4"/>'
+    for q in (p0, p1):
+        b += f'<line x1="{q[0]:.2f}" y1="{q[1]+yb-1.6:.2f}" x2="{q[0]:.2f}" y2="{q[1]+yb+1.6:.2f}" stroke="{t["deep"]}" stroke-width="0.4"/>'
+    e = Es[40]; bb = Bs[120]
+    return svg(b), dict(E=(e[0] - 1, e[1] - 6), B=(bb[0] - 9, bb[1] + 2), c=(x2 - 2, y2 - 6), lam=((p0[0]+p1[0])/2 - 2, (p0[1]+p1[1])/2 + yb - 6))
+
+# M. 무한 퍼텐셜 우물: 갇힌 입자의 에너지 준위와 파동 함수
+def well(t):
+    a = t.get('acc', t['main'])
+    x0, x1, yb = 58, 152, 222
+    b = f'<rect width="{W}" height="{H}" fill="white"/>'
+    b += f'<rect x="{x0-7}" y="104" width="7" height="{yb-104+2}" fill="{t["main"]}"/>'
+    b += f'<rect x="{x1}" y="104" width="7" height="{yb-104+2}" fill="{t["main"]}"/>'
+    b += f'<rect x="{x0-7}" y="{yb}" width="{x1-x0+14}" height="2.2" fill="{t["main"]}"/>'
+    levels = {}
+    for n in (1, 2, 3):
+        En = yb - 11.5*n*n
+        levels[n] = En
+        b += f'<line x1="{x0}" y1="{En:.2f}" x2="{x1}" y2="{En:.2f}" stroke="{t["deep"]}" stroke-width="0.35" stroke-dasharray="1.4 1.2" opacity="0.7"/>'
+        amp = 9.5
+        pts = [(x0 + (x1-x0)*i/200, En - amp*math.sin(n*math.pi*i/200)) for i in range(201)]
+        prob = [(x0 + (x1-x0)*i/200, En - amp*0.9*math.sin(n*math.pi*i/200)**2) for i in range(201)]
+        b += f'<polygon points="{pl([(x0, En)] + prob + [(x1, En)])}" fill="{a}" opacity="0.16"/>'
+        b += f'<polyline points="{pl(pts)}" fill="none" stroke="{a if n != 2 else t["main"]}" stroke-width="1.0"/>'
+    b += arrow(x0 - 16, yb, x0 - 16, 108, t['deep'], 0.6, 3)
+    return svg(b), dict(levels=levels, x1=x1, E=(x0 - 21, 112))
 
 if __name__ == '__main__':
     os.makedirs(OUT, exist_ok=True)
@@ -244,4 +337,9 @@ if __name__ == '__main__':
     for name, f in (('G', lens), ('H', levels), ('I', cradle), ('J', cat)):
         for tk, t in THEMES.items():
             CUR.update(t); open(os.path.join(OUT, f'{name}-{tk}.svg'), 'w').write(f(t)[0])
+    for name, f in (('K', gyro), ('L', emwave), ('M', well)):
+        for tk in ADV:
+            t = THEMES[tk]; CUR.update(t); sv, marks = f(t)
+            open(os.path.join(OUT, f'{name}-{tk}.svg'), 'w').write(sv)
+            print(name, tk, {k: (v if not isinstance(v, tuple) else tuple(round(c + (SHIFT if j else 0), 1) for j, c in enumerate(v))) for k, v in marks.items()})
     print('ok')
