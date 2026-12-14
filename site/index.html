@@ -131,7 +131,7 @@
       </div>
     </div>
     <div class="part" id="em">
-      <h3 class="ph">전자기학 <span>15</span></h3>
+      <h3 class="ph">전자기학 <span>16</span></h3>
       <p class="desc">전기장과 회로, 자성체, 전류와 자기장, 전자기 유도</p>
       <div class="grid">
         <a class="item" href="sim/charging/">
@@ -169,6 +169,10 @@
         <a class="item" href="sim/bfield/">
           <h3>전류에 의한 자기장</h3>
           <p>직선 도선, 원형 도선, 솔레노이드 주위의 자기장을 나침반으로 확인해요.</p>
+        </a>
+        <a class="item" href="sim/bfield3d/">
+          <h3>전류가 만드는 자기장 (입체)</h3>
+          <p>직선 도선, 원형 고리, 솔레노이드 둘레의 자기력선을 입체로 돌려 보며 오른손 법칙을 확인해요.</p>
         </a>
         <a class="item" href="sim/lorentz/">
           <h3>로런츠 힘</h3>
@@ -361,19 +365,19 @@
   var SUBJ = {
     'phys': ['물리학', [
       ['힘과 에너지', ['torque', 'accel', 'pulley', 'forces', 'collision', 'energy', 'engine', 'collide2d']],
-      ['전기와 자기', ['efield', 'circuit', 'capacitor', 'magnet', 'bfield', 'motor', 'induction', 'generator']],
+      ['전기와 자기', ['efield', 'circuit', 'capacitor', 'magnet', 'bfield', 'motor', 'induction', 'generator', 'bfield3d']],
       ['빛과 물질', ['slit', 'optics', 'photoelectric', 'spectrum', 'rutherford', 'diode', 'relativity']]]],
     'mech': ['역학과 에너지', [
       ['시공간과 운동', ['forces', 'projectile', 'circular', 'orbit', 'equivalence']],
       ['열과 에너지', ['heating', 'gas', 'engine']],
       ['탄성파와 소리', ['shm', 'wave', 'superposition', 'doppler', 'soundinterf', 'standing']]]],
     'emq': ['전자기와 양자', [
-      ['전자기적 상호작용', ['efield', 'gauss', 'charging', 'bfield', 'lorentz', 'induction', 'generator', 'capacitor', 'rlc', 'diode', 'kirchhoff', 'maxwell']],
+      ['전자기적 상호작용', ['efield', 'gauss', 'charging', 'bfield', 'lorentz', 'induction', 'generator', 'capacitor', 'rlc', 'diode', 'kirchhoff', 'maxwell', 'bfield3d']],
       ['빛과 정보 통신', ['slit', 'optics', 'polarization', 'photoelectric', 'laser', 'emwave']],
       ['양자와 미시세계', ['qubit', 'tunnel', 'well', 'atom', 'rutherford', 'spectrum', 'blackbody']]]],
     'adv': ['고급 물리학', [
       ['역학', ['projectile', 'collision', 'energy', 'rotation', 'orbit', 'gas', 'engine', 'collide2d']],
-      ['전자기학', ['efield', 'gauss', 'capacitor', 'bfield', 'induction', 'emwave', 'circuit', 'generator', 'rlc', 'kirchhoff', 'maxwell']],
+      ['전자기학', ['efield', 'gauss', 'capacitor', 'bfield', 'induction', 'emwave', 'circuit', 'generator', 'rlc', 'kirchhoff', 'maxwell', 'bfield3d']],
       ['광학', ['optics', 'slit', 'polarization', 'michelson']],
       ['현대 물리', ['equivalence', 'relativity', 'photoelectric', 'atom', 'well', 'tunnel', 'blackbody', 'particles']]]]
   };

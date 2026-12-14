@@ -1,0 +1,85 @@
+전류가 만드는 자기장 (입체)
+  <h1>전류가 만드는 자기장 (입체)</h1>
+  <p class="hint" id="hintTxt"></p>
+  <div class="card">
+    <div class="tabs" id="tabs">
+      <button data-m="wire">직선 도선</button>
+      <button data-m="loop">원형 고리</button>
+      <button data-m="sol">솔레노이드</button>
+    </div>
+    <canvas id="sim" style="height:360px;border-radius:8px;background:#141a28"></canvas>
+    <div class="row"><button class="b" id="flipB">전류 방향 바꾸기</button><button class="b" id="viewB">처음 방향으로</button><button class="b" id="topB">위에서 보기</button></div>
+    <div class="stats" id="stats"></div>
+  </div>
+  <div class="card"><p class="note" id="noteTxt"></p></div>
+---SCRIPT---
+const S = $('sim'); let s; const rs = () => { s = fitCanvas(S); }; window.addEventListener('resize', rs);
+const BB = '#5aa9ff', IC = '#ffd166', DIM = '#8d97aa';
+let mode, t = 0, dir = 1, yaw = -0.55, pitch = 0.4, drag = null, lines = null;
+function P(x, y, z){ const cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
+  const X = x * cy + z * sy, Z1 = -x * sy + z * cy, Y = y * cp - Z1 * sp, Z = y * sp + Z1 * cp, { W, H } = s, k = Math.min(W, H) / 5.6, f = 9 / (9 - Z * 0.5);
+  return [W / 2 + X * k * f, H / 2 - Y * k * f, Z]; }
+const L3 = (pts, c, w) => line(s.ctx, pts.map(p => P(...p)), c, w);
+function A3(a, b, c, w, hs){ const p = P(...a), q = P(...b); arrow(s.ctx, p[0], p[1], q[0], q[1], c, w || 2, hs || 7); }
+pointer(S, (x, y) => { drag = [x, y, yaw, pitch]; }, (x, y) => { yaw = drag[2] + (x - drag[0]) * 0.008; pitch = Math.max(-1.45, Math.min(1.45, drag[3] + (y - drag[1]) * 0.008)); });
+$('viewB').addEventListener('click', () => { yaw = -0.55; pitch = 0.4; });
+$('topB').addEventListener('click', () => { yaw = 0; pitch = 1.45; });
+$('flipB').addEventListener('click', () => { dir = -dir; });
+
+// 축(y) 대칭인 원형 전류 고리들이 만드는 자기장 (자오면 x–y 위, z = 0)
+function loopsB(loops, x, y){ let bx = 0, by = 0; const N = 48;
+  for (const [R, y0] of loops) for (let i = 0; i < N; i++){ const a = i / N * 2 * Math.PI, a2 = (i + 1) / N * 2 * Math.PI, p = [R * Math.cos(a), y0, -R * Math.sin(a)], q = [R * Math.cos(a2), y0, -R * Math.sin(a2)];
+    const dl = [q[0] - p[0], 0, q[2] - p[2]], m = [(p[0] + q[0]) / 2, y0, (p[2] + q[2]) / 2], r = [x - m[0], y - m[1], -m[2]], r2 = r[0] * r[0] + r[1] * r[1] + r[2] * r[2] + 1e-4, r3 = r2 * Math.sqrt(r2);
+    bx += (dl[1] * r[2] - dl[2] * r[1]) / r3; by += (dl[2] * r[0] - dl[0] * r[2]) / r3; }
+  return [bx, by]; }
+function trace(loops, x0, y0){ const pts = [[x0, y0]]; let x = x0, y = y0;
+  let away = false;
+  for (let i = 0; i < 2600; i++){ const [bx, by] = loopsB(loops, x, y), m = Math.hypot(bx, by) || 1, h = 0.03; x += bx / m * h; y += by / m * h; pts.push([x, y]);
+    if (Math.hypot(x, y) > 3.4) break; const d = Math.hypot(x - x0, y - y0); if (d > 0.25) away = true; if (away && d < 0.09){ pts.push([x0, y0]); break; } }
+  return pts; }
+function build(){
+  if (mode === 'wire'){ lines = null; return; }
+  const loops = mode === 'loop' ? [[1, 0]] : Array.from({ length: 12 }, (_, i) => [0.8, -1.5 + i * 3 / 11]);
+  const seeds = mode === 'loop' ? [0.15, 0.4, 0.6, 0.75, 1.3] : [0.1, 0.3, 0.5, 0.65, 0.95];
+  lines = seeds.map(x => trace(loops, x, 0));
+}
+function current(path, I){   // 도선 위를 움직이는 점
+  const L = []; let tot = 0; for (let i = 1; i < path.length; i++){ const d = Math.hypot(path[i][0] - path[i - 1][0], path[i][1] - path[i - 1][1], path[i][2] - path[i - 1][2]); L.push(d); tot += d; }
+  for (let k = 0; k < 40; k++){ let d = ((k / 40 + t * 0.08 * I) % 1 + 1) % 1 * tot, i = 0; while (i < L.length - 1 && d > L[i]){ d -= L[i]; i++; } const a = path[i], b = path[i + 1], f = d / L[i];
+    const p = P(a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, a[2] + (b[2] - a[2]) * f); s.ctx.fillStyle = IC; s.ctx.beginPath(); s.ctx.arc(p[0], p[1], 2.6, 0, 7); s.ctx.fill(); }
+}
+function drawWire(){
+  const I = dir; L3([[0, -2.4, 0], [0, 2.4, 0]], IC, 3.5); current([[0, -2.4, 0], [0, 2.4, 0]], I); A3([0, 1.6 - 0.3 * I, 0], [0, 1.6 + 0.3 * I, 0], IC, 3, 10);
+  for (const y of [-1.4, 0, 1.4]) for (const r of [0.5, 1.0, 1.6]){ const pts = []; for (let i = 0; i <= 60; i++){ const a = i / 60 * 2 * Math.PI; pts.push([r * Math.cos(a), y, r * Math.sin(a)]); } L3(pts, 'rgba(90,169,255,' + (0.85 - r * 0.3) + ')', 1.6);
+    for (let k = 0; k < 4; k++){ const a = k * Math.PI / 2 + t * 0.3 * I + r, p = [r * Math.cos(a), y, r * Math.sin(a)], tg = [Math.sin(a) * I, 0, -Math.cos(a) * I], L = 0.25 / r ** 0.3; A3(p, [p[0] + tg[0] * L, y, p[2] + tg[2] * L], BB, 2, 6); } }
+  setStats([['자기장의 세기', 'B = μ₀I / 2πr (거리에 반비례)', BLUE], ['자기력선 모양', '도선을 중심으로 한 동심원'], ['방향 (오른손 법칙)', '엄지 = 전류, 감아쥔 손가락 = 자기장', ORANGE]]);
+}
+function drawLoops(sol){
+  const I = dir;
+  // 자기력선: 자오면에서 구한 선을 여러 각도로 돌려서
+  if (lines) for (let k = 0; k < 6; k++){ const ph = k * Math.PI / 3, c = Math.cos(ph), sn = Math.sin(ph);
+    lines.forEach((ln, j) => { const pts = ln.map(([x, y]) => [x * c, y * I, x * sn]); L3(pts, 'rgba(90,169,255,0.55)', 1.3);
+      const n = ln.length, m = Math.floor(((t * 0.05 + j * 0.13 + k * 0.05) % 1) * (n - 3)); if (n > 4){ const a = pts[m], b = pts[m + 2]; A3(a, [a[0] + (b[0] - a[0]) * 3, a[1] + (b[1] - a[1]) * 3, a[2] + (b[2] - a[2]) * 3], BB, 1.8, 6); } }); }
+  // 도선
+  let path = [];
+  if (!sol){ for (let i = 0; i <= 64; i++){ const a = i / 64 * 2 * Math.PI * I; path.push([Math.cos(a), 0, -Math.sin(a)]); } }
+  else { for (let i = 0; i <= 600; i++){ const u = i / 600, a = u * 11 * 2 * Math.PI * I; path.push([0.8 * Math.cos(a), -1.5 + 3 * u, -0.8 * Math.sin(a)]); } }
+  L3(path, IC, 3); current(path, 1);
+  // 가운데 자기장 화살표와 N·S
+  A3([0, -0.5 * I, 0], [0, 0.6 * I, 0], '#ff6b6b', 3, 10);
+  if (sol){ const pN = P(0, 1.9 * I, 0), pS = P(0, -1.9 * I, 0); T(s.ctx, 'N', pN[0] + 14, pN[1], { color: '#ff6b6b', size: 14, bold: true }); T(s.ctx, 'S', pS[0] + 14, pS[1], { color: BB, size: 14, bold: true }); }
+  setStats(sol ? [['솔레노이드 내부 자기장', 'B = μ₀nI (거의 균일)', BLUE], ['바깥 자기장', '막대자석과 비슷, 매우 약함'], ['방향 (오른손 법칙)', '네 손가락 = 전류, 엄지 = 자기장(N극 쪽)', ORANGE]]
+    : [['고리 중심의 자기장', 'B = μ₀I / 2R', BLUE], ['자기력선 모양', '고리를 꿰뚫는 닫힌 곡선'], ['방향 (오른손 법칙)', '네 손가락 = 전류, 엄지 = 중심의 자기장', ORANGE]]);
+}
+
+function draw(dt){ const { ctx, W, H } = s; ctx.clearRect(0, 0, W, H); t += dt; if (mode === 'wire') drawWire(); else drawLoops(mode === 'sol');
+  T(ctx, '노란 점: 전류 · 파란 선: 자기력선', 10, 14, { color: DIM, size: 11, align: 'left' }); T(ctx, '그림을 밀어 돌려 보세요', W - 8, H - 12, { color: DIM, size: 11, align: 'right' }); }
+const TEXT = {
+  wire: ['직선 도선 둘레의 자기장을 입체로 봅니다. 그림을 돌려 위에서도 보고, 전류 방향을 바꿔 자기장 방향이 어떻게 변하는지 보세요.',
+    '직선 도선에 흐르는 전류는 도선을 중심으로 한 동심원 모양의 자기장을 만듭니다. 오른손 엄지를 전류 방향으로 하고 도선을 감아쥐면 네 손가락이 감기는 방향이 자기장의 방향입니다. 자기장의 세기는 전류에 비례하고 도선에서의 거리에 반비례합니다(B = μ₀I/2πr). 비오-사바르 법칙으로 짧은 도선 조각들이 만드는 자기장을 모두 더해 구할 수 있으며, 대칭이 좋을 때는 앙페르 법칙으로 쉽게 구할 수 있습니다.'],
+  loop: ['원형 고리 전류 둘레의 자기장입니다. 그림을 돌려 고리를 꿰뚫는 자기력선의 모양을 여러 방향에서 보세요.',
+    '원형 고리에 전류가 흐르면 자기력선은 고리 안쪽을 한 방향으로 꿰뚫고 바깥으로 돌아 나오는 닫힌 곡선이 됩니다. 오른손 네 손가락을 전류 방향으로 감아쥐면 엄지가 고리 중심에서의 자기장 방향입니다. 고리 중심의 자기장 세기는 B = μ₀I/2R이며, 고리 하나는 작은 막대자석과 같은 역할을 합니다(자기 쌍극자). 이 그림의 자기력선은 비오-사바르 법칙으로 직접 계산하여 그린 것입니다.'],
+  sol: ['도선을 촘촘히 감은 솔레노이드의 자기장입니다. 안쪽과 바깥쪽 자기력선의 간격을 비교하고, 전류 방향을 바꿔 N극과 S극이 어떻게 바뀌는지 보세요.',
+    '솔레노이드는 원형 고리를 여러 개 겹친 것과 같아서, 내부에서는 각 고리의 자기장이 더해져 축에 나란하고 거의 균일한 강한 자기장이 생기고(B = μ₀nI, n은 단위 길이당 감은 수), 바깥에서는 자기장이 매우 약합니다. 바깥의 자기력선 모양은 막대자석과 비슷하여 자기장이 나오는 쪽이 N극이 됩니다. 전자석, MRI, 스피커, 전동기 등에 쓰입니다.'] };
+setupTabs(m => { mode = m; $('hintTxt').textContent = TEXT[m][0]; $('noteTxt').textContent = TEXT[m][1]; rs(); build(); });
+loop(draw);
