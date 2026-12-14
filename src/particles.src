@@ -1,0 +1,113 @@
+기본 입자와 핵반응
+  <h1>기본 입자와 핵반응</h1>
+  <p class="hint" id="hintTxt"></p>
+  <div class="card">
+    <div class="tabs" id="tabs">
+      <button data-m="qk">쿼크 조합</button>
+      <button data-m="sm">표준 모형</button>
+      <button data-m="be">결합 에너지와 핵반응</button>
+    </div>
+    <canvas id="sim" style="height:360px;border-radius:8px;background:#fafbfd;border:1px solid var(--line)"></canvas>
+    <div class="row m-qk" id="qBtns"></div>
+    <div class="row m-qk"><button class="b" id="qBack">하나 빼기</button><button class="b" id="qClr">비우기</button></div>
+    <div class="row m-be"><select id="rxS"><option value="fus">핵융합: ²H + ³H → ⁴He + n</option><option value="fis">핵분열: ²³⁵U + n → ¹⁴¹Ba + ⁹²Kr + 3n</option><option value="sun">태양: 4 ¹H → ⁴He (+ 양전자, 중성미자)</option></select></div>
+    <div class="stats" id="stats"></div>
+  </div>
+  <div class="card"><p class="note" id="noteTxt"></p></div>
+---SCRIPT---
+const S = $('sim'); let s; const rs = () => { s = fitCanvas(S); }; window.addEventListener('resize', rs);
+let mode, qs = [], sel = 0, t = 0;
+
+// ── 쿼크 조합 ──
+const QK = { u: ['u', 2 / 3, '#d64541', '위'], d: ['d', -1 / 3, '#2f6fdf', '아래'], s: ['s', -1 / 3, '#2e9e6a', '기묘'], U: ['ū', -2 / 3, '#d64541', '반위'], D: ['d̄', 1 / 3, '#2f6fdf', '반아래'], Sb: ['s̄', 1 / 3, '#2e9e6a', '반기묘'] };
+const HADL = [[['u', 'u', 'd'], '양성자 p', '원자핵을 이루는 입자, 안정함'], [['u', 'd', 'd'], '중성자 n', '원자핵을 이루는 입자, 원자핵 밖에서는 약 15분 만에 붕괴'],
+  [['u', 'u', 'u'], '델타 Δ⁺⁺', '수명이 매우 짧은 입자'], [['d', 'd', 'd'], '델타 Δ⁻', '수명이 매우 짧은 입자'], [['u', 'd', 's'], '람다 Λ⁰', '기묘 쿼크를 포함한 중입자'],
+  [['u', 'D'], '파이온 π⁺', '중간자: 쿼크 + 반쿼크'], [['d', 'U'], '파이온 π⁻', '중간자: 쿼크 + 반쿼크'], [['u', 'U'], '파이온 π⁰', '중간자'], [['d', 'D'], '파이온 π⁰', '중간자'],
+  [['u', 'Sb'], '케이온 K⁺', '기묘 반쿼크를 포함한 중간자'], [['s', 'U'], '케이온 K⁻', '기묘 쿼크를 포함한 중간자']];
+const HAD = {}; HADL.forEach(([q, n, d]) => { HAD[q.slice().sort().join('|')] = [n, d]; });
+const key = () => qs.slice().sort().join('|');
+Object.keys(QK).forEach(k => { const b = document.createElement('button'); b.className = 'b'; b.innerHTML = '<b style="color:' + QK[k][2] + '">' + QK[k][0] + '</b> <small>' + QK[k][3] + '</small>'; b.addEventListener('click', () => { if (qs.length < 3) qs.push(k); }); $('qBtns').appendChild(b); });
+$('qBack').addEventListener('click', () => qs.pop()); $('qClr').addEventListener('click', () => { qs = []; });
+const frac = v => { const n = Math.round(v * 3); return n === 0 ? '0' : n % 3 === 0 ? (n > 0 ? '+' : '−') + Math.abs(n / 3) : (n > 0 ? '+' : '−') + Math.abs(n) + '/3'; };
+function drawQK(dt){
+  t += dt; const { ctx, W, H } = s, cx = W / 2, cy = H * 0.45, R = Math.min(W, H) * 0.3;
+  const k = key(), h = HAD[k], anti = qs.filter(q => q === 'U' || q === 'D' || q === 'Sb').length, q = qs.reduce((a, x) => a + QK[x][1], 0);
+  ctx.strokeStyle = '#d9dde4'; ctx.lineWidth = 2; ctx.setLineDash([6, 5]); ctx.beginPath(); ctx.arc(cx, cy, R, 0, 7); ctx.stroke(); ctx.setLineDash([]);
+  const cols = ['#e74c3c', '#27ae60', '#2f6fdf'];
+  qs.forEach((x, i) => { const n = qs.length, a = -Math.PI / 2 + i / Math.max(1, n) * 2 * Math.PI + t * 0.6, r = n === 1 ? 0 : R * 0.45, px = cx + r * Math.cos(a), py = cy + r * Math.sin(a);
+    if (n === 3){ ctx.strokeStyle = cols[i]; ctx.lineWidth = 5; ctx.beginPath(); ctx.arc(px, py, 32, 0, 7); ctx.stroke(); } ctx.fillStyle = QK[x][2]; ctx.beginPath(); ctx.arc(px, py, 26, 0, 7); ctx.fill();
+    T(ctx, QK[x][0], px, py - 4, { color: '#fff', size: 18, bold: true }); T(ctx, frac(QK[x][1]), px, py + 13, { color: '#fff', size: 11 }); });
+  if (qs.length >= 2){ for (let i = 0; i < qs.length; i++) for (let j = i + 1; j < qs.length; j++){ } T(ctx, '글루온으로 묶임', cx, cy + R + 16, { color: '#9aa3b2', size: 11 }); }
+  if (!qs.length) T(ctx, '아래 버튼으로 쿼크를 2개 또는 3개 골라 보세요', cx, cy, { color: '#5b6475', size: 13 });
+  let name = '—', note = '';
+  if (h){ name = h[0]; note = h[1]; }
+  else if (qs.length === 3 && anti > 0 && anti < 3) note = '쿼크와 반쿼크를 섞은 세 개 조합은 없음';
+  else if (qs.length === 2 && (anti === 0 || anti === 2)) note = '중간자는 쿼크 하나와 반쿼크 하나로 이루어짐';
+  else if (qs.length === 1) note = '쿼크는 혼자 떨어져 나올 수 없음';
+  else if (qs.length >= 2) note = '이 시뮬레이션의 목록에 없는 조합';
+  T(ctx, name, cx, 26, { color: '#1d2330', size: 18, bold: true }); if (note) T(ctx, note, cx, 48, { color: '#5b6475', size: 12 });
+  setStats([['조합', qs.map(x => QK[x][0]).join(' ') || '—'], ['전하량의 합', qs.length ? frac(q) + ' e' : '—', q > 0.1 ? RED : q < -0.1 ? BLUE : INK], ['종류', qs.length === 3 && !anti ? '중입자 (쿼크 3개)' : qs.length === 2 && anti === 1 ? '중간자 (쿼크+반쿼크)' : '—', GREEN]]);
+}
+
+// ── 표준 모형 ──
+const SM = [
+  ['u', '위 쿼크', '+2/3', '2.2 MeV', 'q', 0, 0], ['c', '맵시 쿼크', '+2/3', '1.27 GeV', 'q', 1, 0], ['t', '꼭대기 쿼크', '+2/3', '173 GeV', 'q', 2, 0],
+  ['d', '아래 쿼크', '−1/3', '4.7 MeV', 'q', 0, 1], ['s', '기묘 쿼크', '−1/3', '93 MeV', 'q', 1, 1], ['b', '바닥 쿼크', '−1/3', '4.18 GeV', 'q', 2, 1],
+  ['e', '전자', '−1', '0.511 MeV', 'l', 0, 2], ['μ', '뮤온', '−1', '106 MeV', 'l', 1, 2], ['τ', '타우', '−1', '1.78 GeV', 'l', 2, 2],
+  ['νₑ', '전자 중성미자', '0', '아주 작음', 'l', 0, 3], ['νμ', '뮤온 중성미자', '0', '아주 작음', 'l', 1, 3], ['ντ', '타우 중성미자', '0', '아주 작음', 'l', 2, 3],
+  ['g', '글루온', '0', '0', 'b', 3, 0], ['γ', '광자', '0', '0', 'b', 3, 1], ['Z', 'Z 보손', '0', '91.2 GeV', 'b', 3, 2], ['W', 'W 보손', '±1', '80.4 GeV', 'b', 3, 3], ['H', '힉스 보손', '0', '125 GeV', 'h', 4, 0]];
+const INFO = { q: '쿼크: 강한 상호 작용, 전자기 상호 작용, 약한 상호 작용을 모두 함. 혼자 있지 못하고 강입자(양성자, 중성자, 중간자) 안에만 있음.', l: '렙톤: 강한 상호 작용은 하지 않음. 전하가 있으면 전자기 상호 작용, 모두 약한 상호 작용을 함.',
+  b: '매개 입자(게이지 보손): 상호 작용을 전달함. 글루온-강한, 광자-전자기, W·Z-약한 상호 작용.', h: '힉스 보손: 기본 입자들이 질량을 갖게 하는 힉스 장과 관련된 입자. 2012년 발견.' };
+const MED = { g: '강한 상호 작용 (쿼크를 묶음)', 'γ': '전자기 상호 작용', Z: '약한 상호 작용', W: '약한 상호 작용 (베타 붕괴)', H: '질량의 기원' };
+const TYPE_COL = { q: '#c0392b', l: '#27ae60', b: '#8e44ad', h: '#d68910' };
+function cell(i){ const { W, H } = s, c = SM[i], cw = (W - 20) / 5, ch = (H - 120) / 4; return [10 + c[5] * cw, 30 + c[6] * ch, cw - 6, ch - 6]; }
+S.addEventListener('click', e => { if (mode !== 'sm') return; const r = S.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top; SM.forEach((c, i) => { const [cx, cy, w, h] = cell(i); if (x > cx && x < cx + w && y > cy && y < cy + h) sel = i; }); });
+function drawSM(){
+  const { ctx, W, H } = s;
+  ['1세대', '2세대', '3세대', '매개 입자', ''].forEach((n, i) => T(ctx, n, 10 + (i + 0.5) * (W - 20) / 5, 16, { color: '#5b6475', size: 11 }));
+  SM.forEach((c, i) => { const [x, y, w, h] = cell(i), col = TYPE_COL[c[4]], on = i === sel;
+    ctx.fillStyle = on ? col : '#fff'; ctx.strokeStyle = col; ctx.lineWidth = on ? 3 : 1.5; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x, y, w, h, 8) : ctx.rect(x, y, w, h); ctx.fill(); ctx.stroke();
+    T(ctx, c[0], x + w / 2, y + h / 2 - 4, { color: on ? '#fff' : col, size: 18, bold: true }); T(ctx, (c[1].endsWith('중성미자') ? '중성미자' : c[1].replace(' 쿼크', '')), x + w / 2, y + h - 9, { color: on ? '#fff' : '#5b6475', size: 9 }); });
+  const c = SM[sel], y0 = H - 82;
+  T(ctx, c[1] + ' (' + c[0] + ')', 12, y0, { color: TYPE_COL[c[4]], size: 15, bold: true, align: 'left' });
+  const txt = INFO[c[4]], words = txt.split(' '), lines = []; let cur = ''; ctx.font = '12px ' + FONT; words.forEach(w => { if (ctx.measureText(cur + ' ' + w).width > W - 24){ lines.push(cur); cur = w; } else cur = cur ? cur + ' ' + w : w; }); lines.push(cur);
+  lines.slice(0, 4).forEach((l, i) => T(ctx, l, 12, y0 + 20 + i * 16, { size: 12, align: 'left' }));
+  setStats([['전하량', c[2] + (c[2] === '0' ? '' : ' e')], ['질량', c[3], ORANGE], ['종류', { q: '쿼크', l: '렙톤', b: '매개 입자', h: '힉스 보손' }[c[4]] + (MED[c[0]] ? ' · ' + MED[c[0]] : ''), BLUE]]);
+}
+
+// ── 결합 에너지와 핵반응 ──
+const PTS = [['²H', 2, 1.11], ['³H', 3, 2.83], ['⁴He', 4, 7.07], ['⁶Li', 6, 5.33], ['¹²C', 12, 7.68], ['¹⁶O', 16, 7.98], ['⁵⁶Fe', 56, 8.79], ['⁹²Kr', 92, 8.51], ['¹⁴¹Ba', 141, 8.33], ['²³⁵U', 235, 7.59]];
+function semf(A){ const Z = A / (2 + 0.0154 * Math.pow(A, 2 / 3)), B = 15.75 * A - 17.8 * Math.pow(A, 2 / 3) - 0.711 * Z * (Z - 1) / Math.cbrt(A) - 23.7 * (A - 2 * Z) ** 2 / A; return B / A; }
+const RX = { fus: { from: [['²H', 2, 1.11], ['³H', 3, 2.83]], to: [['⁴He', 4, 7.07]], n: '중성자 1개', name: '핵융합' },
+  fis: { from: [['²³⁵U', 235, 7.59]], to: [['¹⁴¹Ba', 141, 8.33], ['⁹²Kr', 92, 8.51]], n: '중성자 3개', name: '핵분열' },
+  sun: { from: [['¹H', 1, 0], ['¹H', 1, 0], ['¹H', 1, 0], ['¹H', 1, 0]], to: [['⁴He', 4, 7.07]], n: '양전자 2개, 중성미자 2개', name: '수소 핵융합' } };
+function drawBE(dt){
+  t += dt; const { ctx, W, H } = s, r = RX[$('rxS').value];
+  const A = axes(ctx, W, H * 0.62, { x0: 0, x1: 240, y0: 0, y1: 9.5, xt: [0, 60, 120, 180, 240], yt: [0, 2, 4, 6, 8], xl: '질량수 A', yl: '핵자당 결합 에너지 (MeV)', top: 14, L: 44 });
+  const pts = []; for (let a = 16; a <= 240; a += 2) pts.push([A.X(a), A.Y(semf(a))]); line(ctx, pts, '#1d2330', 2);
+  const light = [['²H', 2, 1.11], ['³H', 3, 2.83], ['⁴He', 4, 7.07], ['⁶Li', 6, 5.33], ['¹²C', 12, 7.68], ['¹⁶O', 16, 7.98]]; line(ctx, light.map(p => [A.X(p[1]), A.Y(p[2])]), '#1d2330', 1.2, true);
+  PTS.forEach(([n, a, b]) => { ctx.fillStyle = '#5b6475'; ctx.beginPath(); ctx.arc(A.X(a), A.Y(b), 3.5, 0, 7); ctx.fill(); T(ctx, n, A.X(a) + (a > 200 ? -2 : 4), A.Y(b) - 9, { size: 10, align: a > 200 ? 'right' : 'left' }); });
+  T(ctx, '가장 안정 (철 근처)', A.X(56) + 4, A.Y(8.79) + 16, { color: '#2e9e6a', size: 10, bold: true, align: 'left' });
+  // 반응: 반응 전 → 반응 후를 화살표로
+  const k = (t * 0.5) % 1.6;
+  r.from.forEach(f => r.to.forEach(g => { if (!f[2]) return; const p = [A.X(f[1]), A.Y(f[2])], q = [A.X(g[1]), A.Y(g[2])], u = Math.min(1, k); arrow(ctx, p[0], p[1], p[0] + (q[0] - p[0]) * u, p[1] + (q[1] - p[1]) * u, '#e0782f', 2.2, 8); }));
+  // 에너지 계산 (결합 에너지 차)
+  const Bf = r.from.reduce((a, x) => a + x[1] * x[2], 0), Bt = r.to.reduce((a, x) => a + x[1] * x[2], 0), Q = $('rxS').value === 'sun' ? 26.7 : Bt - Bf, Am = r.from.reduce((a, x) => a + x[1], 0) + ($('rxS').value === 'fis' ? 1 : 0);
+  // 아래: 반응 그림
+  const y = H * 0.82, bw = W / 2;
+  const balls = (list, x0, extra) => { let x = x0; list.forEach(([n, a]) => { const rr = 8 + Math.cbrt(a) * 3; ctx.fillStyle = '#c0392b'; ctx.beginPath(); ctx.arc(x + rr, y, rr, 0, 7); ctx.fill(); T(ctx, n, x + rr, y, { color: '#fff', size: 10, bold: true }); x += 2 * rr + 6; }); if (extra) T(ctx, '+ ' + extra, x, y, { size: 11, align: 'left' }); };
+  balls(r.from, 8, $('rxS').value === 'fis' ? '중성자' : ''); T(ctx, '→', bw, y, { size: 20, bold: true }); balls(r.to, bw + 16, '');
+  T(ctx, '+ ' + r.n + ' + 에너지 ' + fmt(Q, 1) + ' MeV', W / 2, y + 36, { color: '#e0782f', size: 12, bold: true });
+  setStats([['반응', r.name], ['방출 에너지 Q (결합 에너지 증가량)', '약 ' + fmt(Q, 1) + ' MeV', ORANGE], ['줄어든 질량 Δm = Q/c²', fmt(Q / 931.5 * 1000, 1) + ' × 10⁻³ u', BLUE], ['핵자 1개당 에너지', fmt(Q / Am, 2) + ' MeV', GREEN]]);
+}
+
+function draw(dt){ const { ctx, W, H } = s; ctx.clearRect(0, 0, W, H); if (mode === 'qk') drawQK(dt); else if (mode === 'sm') drawSM(); else drawBE(dt); }
+const TEXT = {
+  qk: ['쿼크와 반쿼크를 골라 조합해 보세요. 양성자(u u d)와 중성자(u d d)를 만들어 보고, 쿼크 하나와 반쿼크 하나로 중간자도 만들어 보세요.',
+    '양성자와 중성자는 더 작은 기본 입자인 쿼크 세 개로 이루어져 있습니다. 위(u) 쿼크의 전하는 +2/3 e, 아래(d) 쿼크의 전하는 −1/3 e이므로 양성자(uud)의 전하는 +1 e, 중성자(udd)의 전하는 0입니다. 쿼크 세 개로 된 입자를 중입자, 쿼크 하나와 반쿼크 하나로 된 입자를 중간자라고 하며, 둘을 합쳐 강입자라고 합니다. 쿼크는 글루온이 전달하는 강한 상호 작용으로 묶여 있으며, 쿼크 하나만 따로 떼어 낼 수는 없습니다. 쿼크는 색전하(빨강·초록·파랑)를 가지며, 강입자는 색전하의 합이 무색이 되도록 조합됩니다(그림 테두리의 세 색).'],
+  sm: ['표준 모형의 기본 입자 17종입니다. 칸을 눌러 각 입자의 전하량, 질량, 하는 일을 확인하세요.',
+    '표준 모형은 물질을 이루는 기본 입자(쿼크 6종, 렙톤 6종)와 그 사이의 상호 작용을 전달하는 매개 입자(글루온, 광자, W·Z 보손), 그리고 힉스 보손으로 자연을 설명합니다. 쿼크와 렙톤은 질량에 따라 3세대로 나뉘며, 우리 주변의 물질은 대부분 1세대 입자(u, d 쿼크와 전자)로 이루어져 있습니다. 자연의 네 가지 기본 상호 작용 가운데 강한 상호 작용은 글루온, 전자기 상호 작용은 광자, 약한 상호 작용은 W·Z 보손이 전달하며, 중력은 표준 모형에 포함되지 않습니다. 각 입자에는 질량이 같고 전하가 반대인 반입자가 있습니다.'],
+  be: ['핵자당 결합 에너지 곡선 위에서 핵반응 전후의 원자핵을 비교하세요. 반응을 바꾸며 어느 쪽으로 가야 에너지가 나오는지 찾아보세요.',
+    '원자핵의 질량은 핵자(양성자·중성자) 질량의 합보다 작은데, 이 차이(질량 결손)에 해당하는 에너지 Δmc²가 결합 에너지입니다. 핵자당 결합 에너지는 철(⁵⁶Fe) 근처에서 가장 커서 이 근처의 원자핵이 가장 안정합니다. 따라서 가벼운 원자핵 여러 개가 합쳐지거나(핵융합), 무거운 원자핵이 쪼개지면(핵분열) 핵자당 결합 에너지가 커지는 쪽으로 가면서 그 차이만큼의 에너지가 방출됩니다. 태양과 같은 별은 중심에서 수소 원자핵 4개가 헬륨 원자핵 1개로 바뀌는 핵융합으로 에너지를 냅니다. 이 그림의 계산은 결합 에너지 값으로 어림한 것으로, 핵분열에서는 실제로 붕괴 에너지 등을 합쳐 약 200 MeV가 나옵니다.'] };
+setupTabs(m => { mode = m; $('hintTxt').textContent = TEXT[m][0]; $('noteTxt').textContent = TEXT[m][1]; rs(); });
+loop(draw);

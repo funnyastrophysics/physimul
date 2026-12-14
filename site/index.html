@@ -235,7 +235,7 @@
       </div>
     </div>
     <div class="part" id="modern">
-      <h3 class="ph">현대물리 <span>12</span></h3>
+      <h3 class="ph">현대물리 <span>13</span></h3>
       <p class="desc">빛과 물질의 이중성, 원자와 반도체, 양자 기술, 상대성 이론</p>
       <div class="grid">
         <a class="item" href="sim/photoelectric/">
@@ -277,6 +277,10 @@
         <a class="item" href="sim/well/">
           <h3>무한 퍼텐셜 우물</h3>
           <p>상자에 갇힌 전자의 파동 함수와 양자화된 에너지, 위치 측정 확률, 양자점의 빛을 살펴봐요.</p>
+        </a>
+        <a class="item" href="sim/particles/">
+          <h3>기본 입자와 핵반응</h3>
+          <p>쿼크로 양성자·중성자·중간자를 만들고, 표준 모형의 기본 입자와 결합 에너지 곡선으로 핵융합·핵분열의 에너지를 확인해요.</p>
         </a>
         <a class="item" href="sim/relativity/">
           <h3>빛 시계와 시간 팽창</h3>
@@ -367,7 +371,7 @@
       ['역학', ['projectile', 'collision', 'energy', 'rotation', 'orbit', 'gas', 'engine', 'collide2d']],
       ['전자기학', ['efield', 'gauss', 'capacitor', 'bfield', 'induction', 'emwave', 'circuit', 'generator', 'rlc', 'kirchhoff']],
       ['광학', ['optics', 'slit', 'polarization', 'michelson']],
-      ['현대 물리', ['equivalence', 'relativity', 'photoelectric', 'atom', 'well', 'tunnel', 'blackbody']]]]
+      ['현대 물리', ['equivalence', 'relativity', 'photoelectric', 'atom', 'well', 'tunnel', 'blackbody', 'particles']]]]
   };
   var secs = ['sim', 'tools', 'practice'], parts = ['mech', 'em', 'wave', 'modern'], view = '', KEY = 'home-view', last = { subj: 's-phys', topic: 'mech' };
   var card = {}; document.querySelectorAll('.part .item').forEach(function (a) { var m = a.getAttribute('href').match(/sim\/([^/]+)\//); if (m) card[m[1]] = a; });
