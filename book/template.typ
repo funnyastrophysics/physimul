@@ -115,9 +115,15 @@
     // 중단원과 소단원: 중단원 제목 바로 아래에 소단원을 붙이고, 중단원끼리는 넉넉히 띄운다
     for (i, p) in parts.enumerate() {
       block(above: if i == 0 { 0mm } else { 8.5mm }, below: 0mm, {   // 다른 중단원끼리: 약 1줄
+        // 절 표지(<sec-start>)의 값은 (num, title): 번호는 원고에 쓴 그대로(중단원마다 01부터든, 단원 전체로 이어 세든)
+        let name-of(m) = if type(m.value) == dictionary { m.value.title } else { m.value }
         let pg(lbl, name) = {
-          let ms = query(lbl).filter(m => m.value == name)
+          let ms = query(lbl).filter(m => name-of(m) == name)
           if ms.len() == 0 { [] } else { str(counter(page).at(ms.first().location()).first()) }
+        }
+        let sec-num(name, j) = {
+          let ms = query(<sec-start>).filter(m => name-of(m) == name)
+          if ms.len() == 0 { "0" + str(j + 1) } else { ms.first().value.num }
         }
         let leader = box(width: 1fr, inset: (x: 2mm), repeat(gap: 1.2mm, text(fill: t.line)[·]))
         grid(columns: (auto, 1fr, auto), align: (left + bottom, bottom, right + bottom),
@@ -128,7 +134,7 @@
           // 중단원 제목과 첫 소단원 사이는 조금 더(약 0.8줄), 소단원끼리는 약 0.5줄
           block(above: if j == 0 { 4.5mm } else { 3mm }, below: 0mm, inset: (left: 7mm),
             grid(columns: (auto, 1fr, auto), align: (left + bottom, bottom, right + bottom),
-              text(size: 10pt)[#text(fill: t.main, weight: "bold")[0#(j + 1)] #h(2mm) #s], leader,
+              text(size: 10pt)[#text(fill: t.main, weight: "bold")[#sec-num(s, j)] #h(2mm) #s], leader,
               text(size: 10pt, fill: GRAY)[#pg(<sec-start>, s)]))
         }
       })
@@ -170,7 +176,7 @@
   // 절은 새 쪽에서 시작(중단원 제목 바로 뒤는 그대로)
   context if not fresh-part.get() { pagebreak(weak: true) }
   fresh-part.update(false)
-  [#metadata(title) <sec-start>]
+  [#metadata((num: num, title: title)) <sec-start>]
   blank-no.update(0)
   context {
     let t = C.get()
@@ -450,7 +456,7 @@
       si += 1
       // 중단원 바로 아래 첫 절은 조금 더 띄운다(대단원 도입 쪽 차례와 같은 간격)
       block(above: if si == 1 { 4.5mm } else { 3mm }, below: 0mm, inset: (left: 11mm), grid(columns: (auto, 1fr, auto), align: (left + bottom, bottom, right + bottom),
-        text(size: 10.2pt)[#text(fill: t.main, weight: "bold")[0#si] #h(2mm) #x.m.value], leader, text(size: 10pt, fill: GRAY)[#pg(x.m)]))
+        text(size: 10.2pt)[#text(fill: t.main, weight: "bold")[#x.m.value.num] #h(2mm) #x.m.value.title], leader, text(size: 10pt, fill: GRAY)[#pg(x.m)]))
     }
   }
 }
