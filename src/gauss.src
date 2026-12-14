@@ -1,0 +1,168 @@
+가우스 법칙과 도체
+  <h1>가우스 법칙과 도체</h1>
+  <p class="hint" id="hintTxt"></p>
+  <div class="card">
+    <div class="tabs" id="tabs">
+      <button data-m="flux">가우스 면과 선속</button>
+      <button data-m="cond">도체와 차폐</button>
+      <button data-m="sym">대칭과 전기장</button>
+    </div>
+    <canvas id="sim" style="height:340px;border-radius:8px;background:#fafbfd;border:1px solid var(--line)"></canvas>
+    <div class="row m-flux"><button class="b" id="addP">+ 전하 더하기</button><button class="b" id="addN">− 전하 더하기</button><button class="b" id="clrB">처음으로</button></div>
+    <div class="row m-flux"><select id="shapeS"><option value="c">가우스 면: 구 (단면은 원)</option><option value="r">가우스 면: 직육면체 (단면은 직사각형)</option></select></div>
+    <div class="row m-cond"><label class="chk"><input type="checkbox" id="cHollow"> 속이 빈 도체 (공동)</label><label class="chk"><input type="checkbox" id="cSig" checked> 표면 전하</label></div>
+    <div class="row m-sym"><select id="objS"><option value="cs">도체 구 (전하가 표면에)</option><option value="is">균일하게 대전된 부도체 구</option><option value="ln">무한히 긴 직선 전하</option><option value="pl">무한히 넓은 평면 전하</option></select></div>
+    <div class="stats" id="stats"></div>
+  </div>
+  <div class="card">
+    <div class="sl m-flux"><div class="top"><span>가우스 면의 크기</span><b id="gV"></b></div>
+      <input type="range" id="gS" min="20" max="140" step="1" value="70"><div class="range"><span>작게</span><span>크게</span></div></div>
+    <div class="sl m-cond"><div class="top"><span>도체의 반지름 a</span><b id="aV"></b></div>
+      <input type="range" id="aS" min="0.12" max="0.32" step="0.01" value="0.22"><div class="range"><span>작게</span><span>크게</span></div></div>
+    <div class="sl m-sym"><div class="top"><span>가우스 면까지의 거리 r (R의 배수)</span><b id="rV"></b></div>
+      <input type="range" id="rS" min="0.1" max="3" step="0.05" value="1.6"><div class="range"><span>0.1 R</span><span>3 R</span></div></div>
+    <p class="note" id="noteTxt"></p>
+  </div>
+---SCRIPT---
+const S = $('sim'); let s; const rs = () => { s = fitCanvas(S); }; window.addEventListener('resize', rs);
+const PC = '#d64541', NC = '#2f6fdf', GC = '#2e9e6a';
+let mode;
+bindLabels({ gS: ['gV', v => v + ''], aS: ['aV', v => fmt(v / 0.22, 2) + ' 배'], rS: ['rV', v => fmt(v, 2) + ' R'] });
+
+// ── 1. 가우스 면과 전기 선속 ──
+const START = () => [{ x: 0.36, y: 0.5, q: 2 }, { x: 0.72, y: 0.42, q: -1 }];
+let Q = START(), gs = { x: 0.36, y: 0.5 }, drag = null, lines = null, dirty = true;
+const NPER = 8;   // 전하 1(q)마다 그리는 전기력선 수
+function Ef(x, y){ let ex = 0, ey = 0; for (const c of Q){ const dx = x - c.x * s.W, dy = y - c.y * s.H, r2 = dx * dx + dy * dy + 1e-6, r3 = r2 * Math.sqrt(r2); ex += c.q * dx / r3; ey += c.q * dy / r3; } return [ex, ey]; }
+function inside(x, y){ const R = +$('gS').value, cx = gs.x * s.W, cy = gs.y * s.H; return $('shapeS').value === 'c' ? Math.hypot(x - cx, y - cy) < R : Math.abs(x - cx) < R * 1.1 && Math.abs(y - cy) < R * 0.8; }
+function trace(c, ang, sgn){
+  const pts = [[c.x * s.W + 7 * Math.cos(ang), c.y * s.H + 7 * Math.sin(ang)]]; let end = null;
+  for (let i = 0; i < 1400; i++){
+    const [x, y] = pts[pts.length - 1], [ex, ey] = Ef(x, y), m = Math.hypot(ex, ey) || 1, h = 2.5;
+    const nx = x + sgn * ex / m * h, ny = y + sgn * ey / m * h; pts.push([nx, ny]);
+    if (nx < -20 || ny < -20 || nx > s.W + 20 || ny > s.H + 20){ end = 'out'; break; }
+    const hit = Q.find(o => o !== c && Math.hypot(nx - o.x * s.W, ny - o.y * s.H) < 6); if (hit){ end = hit; break; }
+  }
+  return { pts, end };
+}
+function buildLines(){
+  lines = [];
+  Q.filter(c => c.q > 0).forEach(c => { const n = NPER * c.q; for (let k = 0; k < n; k++){ const t = trace(c, (k + 0.5) / n * 2 * Math.PI, 1); lines.push({ pts: t.pts, fwd: true }); } });
+  Q.filter(c => c.q < 0).forEach(c => { const n = NPER * -c.q; for (let k = 0; k < n; k++){ const t = trace(c, (k + 0.5) / n * 2 * Math.PI, -1); if (t.end && t.end !== 'out' && t.end.q > 0) continue; lines.push({ pts: t.pts, fwd: false }); } });
+  dirty = false;
+}
+function drawFlux(){
+  const { ctx, W, H } = s; if (dirty || !lines) buildLines();
+  const R = +$('gS').value, cx = gs.x * W, cy = gs.y * H, circ = $('shapeS').value === 'c';
+  ctx.fillStyle = 'rgba(46,158,106,0.08)'; ctx.strokeStyle = GC; ctx.lineWidth = 2; ctx.setLineDash([6, 4]); ctx.beginPath();
+  if (circ) ctx.arc(cx, cy, R, 0, 7); else ctx.rect(cx - R * 1.1, cy - R * 0.8, R * 2.2, R * 1.6); ctx.fill(); ctx.stroke(); ctx.setLineDash([]);
+  let out = 0, inn = 0;
+  lines.forEach(L => {
+    line(ctx, L.pts, 'rgba(91,100,117,0.55)', 1.2);
+    // 화살표 하나
+    const k = Math.min(L.pts.length - 2, 40), a = L.pts[k], b = L.pts[k + 1]; if (a && b){ const d = L.fwd ? [b, a] : [a, b]; arrow(ctx, d[1][0], d[1][1], d[0][0] + (d[0][0] - d[1][0]) * 2, d[0][1] + (d[0][1] - d[1][1]) * 2, 'rgba(91,100,117,0.8)', 1.2, 6); }
+    for (let i = 1; i < L.pts.length; i++){
+      const p = L.pts[i - 1], q = L.pts[i], ip = inside(p[0], p[1]), iq = inside(q[0], q[1]);
+      if (ip !== iq){ const goingOut = L.fwd ? (ip && !iq) : (!ip && iq); if (goingOut) out++; else inn++;
+        ctx.fillStyle = goingOut ? GC : '#e0782f'; ctx.beginPath(); ctx.arc(q[0], q[1], 3.2, 0, 7); ctx.fill(); }
+    }
+  });
+  Q.forEach(c => { const x = c.x * W, y = c.y * H, r = 9 + 2 * Math.abs(c.q); ctx.fillStyle = c.q > 0 ? PC : NC; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill();
+    T(ctx, (c.q > 0 ? '+' : '−') + (Math.abs(c.q) > 1 ? Math.abs(c.q) : ''), x, y + 1, { color: '#fff', size: 12, bold: true }); });
+  [[GC, '면을 뚫고 나가는 곳'], ['#e0782f', '면을 뚫고 들어오는 곳']].forEach(([c, t], i) => { ctx.fillStyle = c; ctx.beginPath(); ctx.arc(W - 132, 14 + i * 17, 4, 0, 7); ctx.fill(); T(ctx, t, W - 124, 14 + i * 17, { color: '#5b6475', size: 11, align: 'left' }); });
+  const qin = Q.filter(c => inside(c.x * W, c.y * H)).reduce((a, c) => a + c.q, 0);
+  setStats([['가우스 면이 감싼 전하', (qin > 0 ? '+' : qin < 0 ? '−' : '') + (Math.abs(qin) || '0') + (qin ? 'q' : ''), qin > 0 ? RED : qin < 0 ? BLUE : INK],
+    ['전기 선속 Φ = Q안/ε₀', qin ? fmt(qin, 0) + ' q/ε₀' : '0', GREEN], ['나가는 선 − 들어오는 선', out + ' − ' + inn + ' = ' + (out - inn), ORANGE], ['전하 1q마다 그린 선', NPER + '개 (선 개수는 근사)']]);
+}
+pointer(S, (x, y) => {
+  if (mode === 'flux'){
+    const c = Q.find(o => Math.hypot(x - o.x * s.W, y - o.y * s.H) < 22); if (c){ drag = { c }; return; }
+    if (inside(x, y)){ drag = { g: true, dx: x - gs.x * s.W, dy: y - gs.y * s.H }; return; } return false;
+  }
+  if (mode === 'cond'){ if (Math.hypot(x - probe.x * s.W, y - probe.y * s.H) < 30){ drag = { p: true }; return; } return false; }
+  return false;
+}, (x, y) => {
+  x = Math.max(8, Math.min(s.W - 8, x)); y = Math.max(8, Math.min(s.H - 8, y));
+  if (drag && drag.c){ drag.c.x = x / s.W; drag.c.y = y / s.H; dirty = true; }
+  else if (drag && drag.g){ gs.x = (x - drag.dx) / s.W; gs.y = (y - drag.dy) / s.H; }
+  else if (drag && drag.p){ probe.x = x / s.W; probe.y = y / s.H; }
+}, () => { drag = null; });
+$('addP').addEventListener('click', () => { if (Q.length < 5){ Q.push({ x: 0.15 + Math.random() * 0.7, y: 0.15 + Math.random() * 0.7, q: 1 }); dirty = true; } });
+$('addN').addEventListener('click', () => { if (Q.length < 5){ Q.push({ x: 0.15 + Math.random() * 0.7, y: 0.15 + Math.random() * 0.7, q: -1 }); dirty = true; } });
+$('clrB').addEventListener('click', () => { Q = START(); gs = { x: 0.36, y: 0.5 }; dirty = true; });
+window.addEventListener('resize', () => { dirty = true; });
+
+// ── 2. 도체와 정전기 차폐: 균일한 전기장 E₀ 속의 도체 구 ──
+let probe = { x: 0.2, y: 0.3 };
+function Ec(x, y, a){   // 도체 중심 기준, 단위 E₀. 구 밖: V = −E₀x(1 − a³/r³)
+  const r2 = x * x + y * y, r = Math.sqrt(r2); if (r < a) return [0, 0];
+  const a3 = a * a * a, r5 = r2 * r2 * r;
+  return [1 - a3 * (1 / (r2 * r) - 3 * x * x / r5), 3 * a3 * x * y / r5];
+}
+function drawCond(){
+  const { ctx, W, H } = s, sc = Math.min(W, H), cx = W / 2, cy = H / 2, a = +$('aS').value * sc, hollow = $('cHollow').checked;
+  const toL = (X, Y) => [X - cx, Y - cy];
+  const tr = (sx, sy, sg) => { const pts = [[sx, sy]]; for (let i = 0; i < 1600; i++){ const [x, y] = pts[pts.length - 1], [ex, ey] = Ec(...toL(x, y), a), m = Math.hypot(ex, ey); if (!m) break;
+      const nx = x + sg * ex / m * 2.5, ny = y + sg * ey / m * 2.5; if (Math.hypot(nx - cx, ny - cy) < a){ pts.push([cx + (nx - cx) * a / Math.hypot(nx - cx, ny - cy), cy + (ny - cy) * a / Math.hypot(nx - cx, ny - cy)]); break; }
+      pts.push([nx, ny]); if (nx < -5 || nx > W + 5 || ny < -5 || ny > H + 5) break; } return pts; };
+  const N = 15;
+  for (let k = 0; k < N; k++){ const y = H * (k + 0.5) / N;
+    const p1 = tr(0, y, 1); line(ctx, p1, 'rgba(91,100,117,0.6)', 1.2); const m1 = p1[Math.min(p1.length - 1, 20)]; if (m1) arrow(ctx, m1[0] - 6, m1[1], m1[0] + 2, m1[1], 'rgba(91,100,117,0.8)', 1.2, 6);
+    const p2 = tr(W, y, -1); line(ctx, p2, 'rgba(91,100,117,0.6)', 1.2); const m2 = p2[Math.min(p2.length - 1, 20)]; if (m2) arrow(ctx, m2[0] - 2, m2[1], m2[0] + 6, m2[1], 'rgba(91,100,117,0.8)', 1.2, 6); }
+  // 도체
+  ctx.fillStyle = '#c3c9d4'; ctx.beginPath(); ctx.arc(cx, cy, a, 0, 7); ctx.fill(); ctx.strokeStyle = '#7d8696'; ctx.lineWidth = 2; ctx.stroke();
+  if (hollow){ ctx.fillStyle = '#fafbfd'; ctx.beginPath(); ctx.arc(cx, cy, a * 0.62, 0, 7); ctx.fill(); ctx.strokeStyle = '#7d8696'; ctx.lineWidth = 1.5; ctx.stroke(); T(ctx, '공동: E = 0', cx, cy, { color: '#1d2330', size: 12, bold: true }); }
+  else T(ctx, '도체 안: E = 0', cx, cy, { color: '#1d2330', size: 12, bold: true });
+  if ($('cSig').checked) for (let k = 0; k < 36; k++){ const th = (k + 0.5) / 36 * 2 * Math.PI, c = Math.cos(th); if (Math.abs(c) < 0.15) continue;
+    const px = cx + Math.cos(th) * (a - 7), py = cy + Math.sin(th) * (a - 7); T(ctx, c > 0 ? '+' : '−', px, py, { color: c > 0 ? PC : NC, size: 9 + 6 * Math.abs(c), bold: true }); }
+  T(ctx, '균일한 전기장 E₀ →', 10, 14, { color: '#5b6475', size: 11, align: 'left' });
+  // 측정기
+  const px = probe.x * W, py = probe.y * H, inC = Math.hypot(px - cx, py - cy) < a, [ex, ey] = Ec(...toL(px, py), a), m = Math.hypot(ex, ey);
+  ctx.fillStyle = '#e0782f'; ctx.beginPath(); ctx.arc(px, py, 7, 0, 7); ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke();
+  if (m > 0.01) arrow(ctx, px, py, px + ex / m * Math.min(60, 22 * m), py + ey / m * Math.min(60, 22 * m), '#e0782f', 2.5, 8);
+  T(ctx, '측정기를 끌어 보세요', px, py - 16, { color: '#e0782f', size: 11 });
+  setStats([['측정기 위치의 전기장', inC ? '0 (도체 안)' : fmt(m, 2) + ' E₀', ORANGE], ['도체 안의 전기장', '0 (어디서나)', GREEN], ['표면 근처 전기장의 방향', '표면에 수직', BLUE], ['도체 표면', '등전위면, 전하는 표면에만']]);
+}
+
+// ── 3. 대칭을 이용한 전기장 ──
+const EOF_ = { cs: r => r < 1 ? 0 : 1 / (r * r), is: r => r < 1 ? r : 1 / (r * r), ln: r => 0.5 / r, pl: r => 0.5 };
+function drawSym(){
+  const { ctx, W, H } = s, o = $('objS').value, r = +$('rS').value, top = H * 0.48;
+  // 위: 대전체와 가우스 면
+  const cx = W * 0.5, cy = top * 0.52, R = Math.min(W * 0.11, top * 0.2), k = R;
+  if (o === 'cs' || o === 'is'){
+    if (o === 'is'){ const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, R); g.addColorStop(0, 'rgba(214,69,65,0.55)'); g.addColorStop(1, 'rgba(214,69,65,0.55)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, R, 0, 7); ctx.fill(); for (let i = 0; i < 14; i++){ const t = i * 2.4, rr = R * Math.sqrt((i + 0.5) / 14); T(ctx, '+', cx + rr * Math.cos(t), cy + rr * Math.sin(t), { color: '#fff', size: 10, bold: true }); } }
+    else { ctx.fillStyle = '#c3c9d4'; ctx.beginPath(); ctx.arc(cx, cy, R, 0, 7); ctx.fill(); for (let i = 0; i < 16; i++){ const t = i / 16 * 2 * Math.PI; T(ctx, '+', cx + (R - 5) * Math.cos(t), cy + (R - 5) * Math.sin(t), { color: PC, size: 10, bold: true }); } }
+    ctx.strokeStyle = GC; ctx.lineWidth = 2; ctx.setLineDash([6, 4]); ctx.beginPath(); ctx.arc(cx, cy, Math.min(r * k, top * 0.48), 0, 7); ctx.stroke(); ctx.setLineDash([]);
+    if (r * k > top * 0.48) T(ctx, '(가우스 면이 그림보다 큼)', cx, top - 8, { color: GC, size: 11 });
+  } else if (o === 'ln'){
+    line(ctx, [[cx - W * 0.42, cy], [cx + W * 0.42, cy]], PC, 4); for (let x = cx - W * 0.4; x < cx + W * 0.4; x += 18) T(ctx, '+', x, cy - 9, { color: PC, size: 10, bold: true });
+    const rr = Math.min(r * k, top * 0.45), L = W * 0.3; ctx.strokeStyle = GC; ctx.lineWidth = 2; ctx.setLineDash([6, 4]); ctx.strokeRect(cx - L / 2, cy - rr, L, 2 * rr); ctx.beginPath(); ctx.ellipse(cx - L / 2, cy, rr * 0.3, rr, 0, 0, 7); ctx.ellipse(cx + L / 2, cy, rr * 0.3, rr, 0, 0, 7); ctx.stroke(); ctx.setLineDash([]);
+    T(ctx, '원통 모양 가우스 면 (반지름 r)', cx, cy + rr + 12, { color: GC, size: 11 });
+  } else {
+    ctx.fillStyle = 'rgba(214,69,65,0.25)'; ctx.fillRect(cx - 4, 8, 8, top - 16); for (let y = 16; y < top - 10; y += 16) T(ctx, '+', cx, y, { color: PC, size: 10, bold: true });
+    const rr = Math.min(r * k, W * 0.4); ctx.strokeStyle = GC; ctx.lineWidth = 2; ctx.setLineDash([6, 4]); ctx.strokeRect(cx - rr, cy - 22, 2 * rr, 44); ctx.setLineDash([]);
+    arrow(ctx, cx + rr, cy, cx + rr + 26, cy, GC, 2, 7); arrow(ctx, cx - rr, cy, cx - rr - 26, cy, GC, 2, 7); T(ctx, '양쪽 면으로만 선속이 지남', cx, cy + 36, { color: GC, size: 11 });
+  }
+  // 아래: E–r 그래프
+  ctx.save(); ctx.translate(0, top - 8);
+  const A = axes(ctx, W, H - top + 8, { x0: 0, x1: 3, y0: 0, y1: 1.2, xt: [0, 1, 2, 3], yt: [], xl: o === 'ln' || o === 'pl' ? '거리 r (기준 길이의 배수)' : '중심에서의 거리 r (R의 배수)', yl: '전기장 E', top: 10 });
+  const pts = []; for (let x = 0.01; x <= 3; x += 0.01){ const e = EOF_[o](x); if (e <= 1.25) pts.push([A.X(x), A.Y(Math.min(1.2, e))]); } line(ctx, pts, '#1d2330', 2);
+  if (o === 'cs' || o === 'is') line(ctx, [[A.X(1), A.top], [A.X(1), A.top + A.h]], '#9aa3b2', 1, true);
+  const e = EOF_[o](r); ctx.fillStyle = GC; ctx.beginPath(); ctx.arc(A.X(r), A.Y(Math.min(1.2, e)), 6, 0, 7); ctx.fill();
+  ctx.restore();
+  const qin = { cs: r < 1 ? '0' : 'Q (전부)', is: r < 1 ? 'Q × (r/R)³' : 'Q (전부)', ln: 'λ × (원통 길이)', pl: 'σ × (밑면 넓이)' }[o];
+  const law = { cs: r < 1 ? 'E = 0' : 'E = kQ/r²', is: r < 1 ? 'E = kQr/R³ (r에 비례)' : 'E = kQ/r²', ln: 'E = 2kλ/r (r에 반비례)', pl: 'E = σ/2ε₀ (거리와 무관)' }[o];
+  setStats([['가우스 면이 감싼 전하', qin, RED], ['가우스 법칙으로 구한 전기장', law, GREEN], ['그래프의 E (기준값의 배수)', fmt(e, 2), BLUE]]);
+}
+
+function draw(){ const { ctx, W, H } = s; ctx.clearRect(0, 0, W, H); if (mode === 'flux') drawFlux(); else if (mode === 'cond') drawCond(); else drawSym(); }
+const TEXT = {
+  flux: ['전하(원)나 초록 점선의 가우스 면을 손가락으로 끌어 옮겨 보세요. 가우스 면을 지나는 전기력선 가운데 나가는 선과 들어오는 선의 차이가 무엇으로 정해지는지 찾아보세요.',
+    '닫힌 곡면을 지나는 전기 선속(전기력선이 면을 뚫고 나가는 정도)은 그 곡면이 감싼 전하량에만 비례합니다: Φ = ∮E·dA = Q안/ε₀ (가우스 법칙). 가우스 면 밖에 있는 전하에서 나온 전기력선은 면으로 들어왔다가 그대로 나가므로 선속에 보태지 않습니다. 그래서 가우스 면의 모양이나 크기를 바꾸어도, 감싼 전하가 같으면 나가는 선과 들어오는 선의 차이는 같습니다(그림의 선 개수는 그리는 방법 때문에 조금 어긋날 수 있습니다). 양전하와 음전하를 함께 감싸면 그 합만큼의 선속이 생깁니다. 이 그림은 입체 공간의 전하를 한 평면으로 자른 단면입니다.'],
+  cond: ['균일한 전기장 속에 도체 구를 놓았습니다. 주황색 측정기를 끌어 도체 바깥과 안의 전기장을 재 보고, 속이 빈 도체로도 바꿔 보세요.',
+    '도체 안의 자유 전자는 전기장이 있으면 움직이므로, 정전기적 평형에 이르면 도체 안의 전기장은 0이 됩니다. 이때 전하는 도체 표면에만 분포하고(전기장이 들어오는 쪽에 음전하, 나가는 쪽에 양전하가 유도됨), 도체 전체가 같은 전위인 등전위가 되므로 표면 바로 밖의 전기장은 표면에 수직입니다. 속이 빈 도체의 공동 안에도 전기장이 0이어서 바깥 전기장의 영향을 받지 않는데, 이를 정전기 차폐라고 합니다. 벼락이 칠 때 자동차 안이 안전하고, 전자 기기를 금속으로 감싸 외부 전파의 간섭을 막는 것도 같은 원리입니다.'],
+  sym: ['대전체의 모양을 고르고 가우스 면까지의 거리 r을 바꾸며, 가우스 면이 감싼 전하와 전기장의 변화를 그래프로 확인하세요.',
+    '전하 분포가 대칭이면 가우스 면을 같은 대칭으로 골라 전기장을 쉽게 구할 수 있습니다. 구 대칭이면 구 모양 가우스 면 위에서 E가 일정하므로 E·4πr² = Q안/ε₀입니다. 도체 구 안에는 전하가 없어 E = 0이고, 균일하게 대전된 부도체 구 안에서는 감싼 전하가 r³에 비례하므로 E가 r에 비례합니다. 구 밖에서는 둘 다 모든 전하가 중심에 모인 점전하와 같습니다(E = kQ/r²). 무한히 긴 직선 전하는 원통 모양 가우스 면을 써서 E = 2kλ/r(= λ/2πε₀r), 무한히 넓은 평면 전하는 납작한 원통(상자) 모양 가우스 면을 써서 거리와 관계없는 E = σ/2ε₀를 얻습니다.'] };
+setupTabs(m => { mode = m; $('hintTxt').textContent = TEXT[m][0]; $('noteTxt').textContent = TEXT[m][1]; rs(); dirty = true; });
+loop(draw);

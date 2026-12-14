@@ -31,7 +31,7 @@
 ```
 site/                 공개되는 웹사이트
   index.html          첫 화면 (탭: 시뮬레이션 / 측정 도구 / 연습문제). 시뮬레이션은 과목 버튼(물리학 / 역학과 에너지 / 전자기와 양자 / 고급 물리학 / 주제별 전체)으로 골라 봄. 과목별 목록은 index.html 아래 스크립트의 SUBJ 표(과목 → 영역 → 시뮬레이션 이름)로 '주제별 전체'의 카드를 복사해 만듦. 새 시뮬레이션은 주제별 전체에 카드를 넣고 SUBJ에도 이름을 넣는다. 고른 과목은 기기에 기억(home-view)
-  sim/<이름>/         시뮬레이션 43개
+  sim/<이름>/         시뮬레이션 44개
   tools/accel/        측정 도구: 가속도 기록
   practice/           단원별 기출문제 (index.html, panel.js, data/)
 src/                  시뮬레이션 원본과 만드는 도구
@@ -43,18 +43,18 @@ practice-src/         기출문제 원본 그림 (GitHub에 올리지 않음, �
 .github/workflows/pages.yml   site 폴더를 GitHub Pages로 내보내는 설정
 ```
 
-### 시뮬레이션 43개
+### 시뮬레이션 44개
 
 | 첫 화면 분류 | 이름 |
 |---|---|
 | 역학과 열역학 14 | accel, pulley, forces, torque, rotation, projectile, circular, orbit, collision, energy, shm, heating, gas, engine |
-| 전자기학 11 | charging, efield, circuit, capacitor, magnet, bfield, lorentz, motor, generator, induction, emwave |
+| 전자기학 12 | charging, efield, gauss, circuit, capacitor, magnet, bfield, lorentz, motor, generator, induction, emwave |
 | 빛과 파동 8 | wave, superposition, standing, doppler, soundinterf, optics, slit, polarization |
 | 현대물리 10 | photoelectric, laser, spectrum, rutherford, atom, diode, qubit, tunnel, relativity, equivalence |
 
 **원본이 두 종류입니다.**
 
-- `src/<이름>.src`가 있는 32개: `.src`나 `common.*`를 고치고 `python3 build.py`로 다시 만듭니다. `common.*`를 고쳤으면 32개를 모두 다시 만듭니다.
+- `src/<이름>.src`가 있는 33개: `.src`나 `common.*`를 고치고 `python3 build.py`로 다시 만듭니다. `common.*`를 고쳤으면 33개를 모두 다시 만듭니다.
   `cd src && python3 build.py $(ls *.src | sed 's/\.src$//')`
 - 처음 받은 11개(shm, energy, collision, projectile, capacitor, circuit, efield, induction, optics, slit, gas): `site/sim/<이름>/index.html` 자체가 원본이라 직접 고칩니다.
 
@@ -77,7 +77,8 @@ practice-src/         기출문제 원본 그림 (GitHub에 올리지 않음, �
 
 ## 3. 지금까지 한 일
 
-- 시뮬레이션 43개 (처음 30개 + 3차 7개 + pulley, superposition, generator, rutherford, emwave, rotation)
+- 시뮬레이션 44개 (처음 30개 + 3차 7개 + pulley, superposition, generator, rutherford, emwave, rotation, gauss)
+  - gauss(가우스 법칙과 도체, 2026-12-14, 12고물02-01): 가우스 면과 선속(전하·면 끌기, 나가고 들어오는 선 세기) / 도체와 차폐(균일한 전기장 속 도체 구, 측정기, 공동) / 대칭과 전기장(도체 구·부도체 구·직선·평면의 E–r 그래프)
   - rotation(회전 운동과 각운동량, 2026-12-14, 고급 물리학 12고물01-03): 굴러 내려가기(고리·원판·속찬 구·속 빈 구·상자 레인 경주, a = g sinθ/(1+I/MR²), 시간 막대) / 각운동량 보존(회전 의자, 팔 벌림·아령 질량)
   - emwave(전자기파 시각화, 2026-12-14): 고급 물리학 준비의 첫 번째. 입체(손가락으로 돌림) 진행하는 전자기파 / 편광(선·원·자연광, 마주 본 그림) / 스펙트럼(파장→진동수·광자 에너지·쓰임). 고급 물리학 계획은 5절 ⑥
   - rutherford(알파 입자 산란 실험, 2026-11-27, 연결된 기출 12문항): 한 개씩 쏘기(쿨롱 척력으로 RK4 계산, 충돌 변수·산란각·가장 가까운 거리) / 금박에 쏘기(러더퍼드·톰슨 모형 비교, 산란각 개수 그래프). 금박 탭은 1 px = 126 fm로 보고 계산(금·5 MeV에서 약 1%가 90° 넘게 튕김)
@@ -96,7 +97,7 @@ practice-src/         기출문제 원본 그림 (GitHub에 올리지 않음, �
   - 문항 id는 `p1_2024_11_05`(과목_학년도_월_번호). 2026년 11월에 이 형식으로 바꾸면서 학생 학습 기록이 한 번 초기화됨
   - 시뮬레이션 화면 아래 '연결된 기출문제', 첫 화면 연습문제 탭의 '단원별 기출문제'
   - 수업 코드로 암호화, 정답 확인 뒤 해설(EBS) 표시, 그림 확대, 학습 기록(기기에 저장)
-  - `panel.js`를 고치면 `panel.js?v=날짜`의 날짜를 바꿉니다(practice/index.html, 시뮬레이션 43개, build.py). 안 바꾸면 휴대폰이 옛 파일을 계속 씁니다
+  - `panel.js`를 고치면 `panel.js?v=날짜`의 날짜를 바꿉니다(practice/index.html, 시뮬레이션 44개, build.py). 안 바꾸면 휴대폰이 옛 파일을 계속 씁니다
   - 그림을 누르면 화면 전체를 덮는 창으로 크게 보기(−/+ 100~400%, 맞춤, 닫기·휴대폰 뒤로 버튼)
   - 난이도별 보기: 화면에서 정답률로 계산(최상 <30%, 상 30~49, 중상 50~59, 중 60~79, 중하 80~89, 하 ≥90, 정답률 없음). 문항 위에 '(난이도 상)' 표시
   - 순서 고르기(2026-12-08): 최신 출제부터 / 주제(유형)별 쉬운 문제부터 / 주제(유형)별 어려운 문제부터. 주제별로 묶어 '한꺼번에 보기'에 주제 제목, 묶음 안에서는 정답률 순 → 같으면 배점 순 → 정답률 없는 문항은 끝(교육청 기출은 정답률이 없어 배점 순). 고른 순서는 기기에 기억(`pq-sort`)
@@ -243,7 +244,7 @@ PRACTICE_CODE=수업코드 node src/practice/encrypt.js practice-src/cut_hak  # 
 ### ⑥ 고급 물리학 시뮬레이션·시각화 (2026-12-14 시작)
 
 선생님이 「고급 물리학」 교육과정(성취기준 22개: 역학 6, 전자기학 6, 광학 4, 현대 물리 6), 성취수준(A~E) 표, 교과서(대전 인정, 조영원 외, 330쪽)를 주심. 교과서는 단원 순서·용어 참고용(공개 사이트에 글·그림 옮기지 않음). 조작하는 시뮬레이션과 함께 '시각화'(입체로 돌려 보는 그림)도 원하심.
-- 새로 만들 후보: 회전 운동(완료: rotation), 평면 충돌·질량 중심, 가우스 법칙, 전자기파(완료: emwave), 키르히호프 회로, RLC 공진, 마이컬슨 간섭계, 흑체복사·콤프턴, 무한 퍼텐셜 우물, 기본 입자·핵반응
+- 새로 만들 후보: 회전 운동(완료: rotation), 평면 충돌·질량 중심, 가우스 법칙(완료: gauss), 전자기파(완료: emwave), 키르히호프 회로, RLC 공진, 마이컬슨 간섭계, 흑체복사·콤프턴, 무한 퍼텐셜 우물, 기본 입자·핵반응
 - 시각화 후보: 맥스웰 방정식, 전류가 만드는 자기장(입체), 각운동량·세차 운동, 교류 위상자, 민코프스키 시공간 도표, 파동 함수
 - 기존 것 늘리기: 포물선(성분 벡터·공기 저항), 위성 궤도(면적 속도), 열기관(카르노·엔트로피), 축전기(유전체), 렌즈(현미경·망원경), 회절(회절격자·분해능), 편광(말뤼스 법칙)
 - 첫 화면: 과목별 보기로 바꿈(2026-12-14, 선생님 의견). 순서: 회전 운동 → 가우스 법칙 → RLC 공진 → 무한 퍼텐셜 우물 → 시각화
