@@ -191,6 +191,9 @@
 // (weak: 쪽 맨 위로 넘어간 빈칸은 사라진다)
 #let keep(body) = {
   block(width: 100%, breakable: false, above: 10mm, { body; [#metadata("end") <blk-end>] })
+  // 늘어나는 빈칸(weak)은 다음 덩어리의 위 간격(10mm)을 삼켜서, 쪽이 꽉 차면 덩어리끼리 붙는다.
+  // 그래서 덩어리 아래에 줄지 않는 5mm를 먼저 둔다(쪽 끝에 걸리면 버려져 다음 쪽 맨 위는 비지 않는다).
+  v(5mm)
   v(1fr, weak: true)
 }
 
