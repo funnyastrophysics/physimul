@@ -68,6 +68,8 @@ label.chk input{width:18px;height:18px}
     <div class="stats" id="stats"></div>
   </div>
   <div class="card"><canvas id="flow" style="height:190px"></canvas></div>
+  <div class="card"><canvas id="ts" style="height:250px"></canvas><div class="stats" id="tsStats"></div>
+    <p class="note">온도–엔트로피(T–S) 그래프입니다. 기체가 받은 열은 Q = ∫T dS이므로 곡선 아래 넓이가 열, 닫힌 경로로 둘러싸인 넓이가 한 일입니다. 등온 과정은 수평선, 단열 과정(열 출입이 없음)은 엔트로피가 변하지 않는 수직선이라서 카르노 기관은 직사각형이 됩니다. 한 바퀴 돌면 기체의 엔트로피는 처음으로 돌아오지만, 열원들의 엔트로피 변화(−Q₁/T₁ + Q₂/T₂)를 더한 전체 엔트로피는 카르노 기관에서만 0이고 다른 기관에서는 늘어납니다(열역학 제2법칙). 기체는 단원자 이상 기체 0.002 mol로 계산했고, 엔트로피는 가장 작은 값을 0으로 잡았습니다.</p></div>
   <div class="card">
     <div class="controls">
       <div class="sl"><div class="top"><span id="hiL">높은 압력</span><b id="hiV"></b></div>
@@ -253,7 +255,7 @@ setTimeout(function(){
 })();
 /*TOUCH-SCROLL-END*/
 
-const R = 8.31, S = $('sim'), F = $('flow'); let s, f; const rs = () => { s = fitCanvas(S); f = fitCanvas(F); }; window.addEventListener('resize', rs);
+const R = 8.31, S = $('sim'), F = $('flow'), TS = $('ts'); let s, f, ts; const rs = () => { s = fitCanvas(S); f = fitCanvas(F); ts = fitCanvas(TS); }; window.addEventListener('resize', rs);
 let ph = 0, run = true;
 function labels(){
   const st = $('cycS').value !== 'rect';
@@ -312,7 +314,7 @@ loop(dt => {
     const mx = x.pts.length > 2 ? A.X(mid[0]) : (A.X(a0[0]) + A.X(a1[0])) / 2, my = x.pts.length > 2 ? A.Y(mid[1]) : (A.Y(a0[1]) + A.Y(a1[1])) / 2;
     let dx = A.X(nx[0]) - A.X(mid[0]), dy = A.Y(nx[1]) - A.Y(mid[1]); if (x.pts.length === 2){ dx = A.X(a1[0]) - A.X(a0[0]); dy = A.Y(a1[1]) - A.Y(a0[1]); }
     const L = Math.hypot(dx, dy) || 1; arrow(ctx, mx - dx / L * 8, my - dy / L * 8, mx + dx / L * 8, my + dy / L * 8, x.Q > 1e-9 ? RED : x.Q < -1e-9 ? BLUE : GRAY, 3, 12); });
-  const [pv, pp, si] = pointAt(c, ph);
+  const [pv, pp, si] = pointAt(c, ph); drawTS(c, pv, pp, si, Qin, Qout);
   ctx.fillStyle = INK; ctx.beginPath(); ctx.arc(A.X(pv), A.Y(pp), 7, 0, 7); ctx.fill();
   T(ctx, '빨강: 열을 받음, 파랑: 열을 버림' + ($('cycS').value === 'carnot' ? ', 회색: 단열' : ''), A.L + 6, A.top + 10, { align: 'left', size: 11 });
   T(ctx, '지금: ' + c[si].name, A.L + 6, A.top + 26, { align: 'left', size: 12, bold: true, color: c[si].Q > 1e-9 ? RED : c[si].Q < -1e-9 ? BLUE : GRAY });
@@ -336,6 +338,22 @@ loop(dt => {
   T(c2, 'Q₂ ' + Math.round((1 - eff) * 100) + '%', cxm + 10, (ey + FH) / 2 + 4, { align: 'left', bold: true, color: BLUE });
   T(c2, '일 W ' + Math.round(eff * 100) + '%', FW - 24, ey - wW / 2 - 12, { align: 'right', bold: true, color: PURPLE });
 });
+// 온도–엔트로피 그래프 (단원자 이상 기체 n = 0.002 mol, S = n·(3/2)R ln T + nR ln V, 상댓값)
+const NG = 0.002, tOf = (V, P) => P * 1e3 * V * 1e-6 / (NG * R), sOf = (V, P) => NG * 1.5 * R * Math.log(tOf(V, P)) + NG * R * Math.log(V);
+function drawTS(c, pv, pp, si, Qin, Qout){
+  const segs = c.map(x => { const o = []; if (x.pts.length > 2){ const s1 = sOf(x.pts[0][0], x.pts[0][1]); x.pts.forEach(q => o.push([Math.abs(x.Q) < 1e-9 ? s1 : sOf(q[0], q[1]), tOf(q[0], q[1])])); return { o, Q: x.Q }; } for (let i = 0; i < x.pts.length - 1; i++){ const a = x.pts[i], b = x.pts[i + 1]; for (let k = 0; k < 24; k++){ const u = k / 24, V = a[0] + (b[0] - a[0]) * u, P = a[1] + (b[1] - a[1]) * u; o.push([sOf(V, P), tOf(V, P)]); } } const e = x.pts[x.pts.length - 1]; o.push([sOf(e[0], e[1]), tOf(e[0], e[1])]); return { o, Q: x.Q }; });
+  const all = segs.flatMap(g => g.o), s0 = Math.min(...all.map(p => p[0])), sm = Math.max(...all.map(p => p[0])) - s0, tm = Math.max(...all.map(p => p[1]));
+  const { ctx, W, H } = ts; ctx.clearRect(0, 0, W, H);
+  const smx = Math.max(0.002, sm) * 1.15, ty = niceMax(tm * 1.1);
+  const A = axes(ctx, W, H, { x0: 0, x1: smx, y0: 0, y1: ty, xt: [0, smx / 2, smx].map(v => +v.toFixed(3)), yt: [0, 0.25, 0.5, 0.75, 1].map(v => Math.round(v * ty)), xl: '엔트로피 S (J/K)', yl: '온도 T (K)' });
+  ctx.fillStyle = 'rgba(122,79,192,0.15)'; ctx.beginPath(); all.forEach(p => ctx.lineTo(A.X(p[0] - s0), A.Y(p[1]))); ctx.closePath(); ctx.fill();
+  segs.forEach(g => line(ctx, g.o.map(p => [A.X(p[0] - s0), A.Y(p[1])]), g.Q > 1e-9 ? RED : g.Q < -1e-9 ? BLUE : GRAY, 3));
+  ctx.fillStyle = INK; ctx.beginPath(); ctx.arc(A.X(sOf(pv, pp) - s0), A.Y(tOf(pv, pp)), 6, 0, 7); ctx.fill();
+  T(ctx, '보라색 넓이 = 한 일 W', A.L + 6, A.top + 10, { align: 'left', size: 11, color: PURPLE, bold: true });
+  const Th = Math.max(...all.map(p => p[1])), Tc = Math.min(...all.map(p => p[1])), dU = -Qin / Th + Qout / Tc;
+  const box = $('tsStats'); box.innerHTML = [['고열원 T₁ (가장 높은 온도)', Th.toFixed(0) + ' K', RED], ['저열원 T₂ (가장 낮은 온도)', Tc.toFixed(0) + ' K', BLUE], ['한 바퀴 동안 기체의 엔트로피 변화', '0', INK], ['열원들의 엔트로피 변화 −Q₁/T₁ + Q₂/T₂', (Math.abs(dU) < 5e-6 ? '0' : '+' + (dU * 1000).toFixed(2) + ' mJ/K') + (Math.abs(dU) < 5e-6 ? ' (가역)' : ' (늘어남)'), PURPLE]]
+    .map(([k, v, col]) => `<div class="stat"><div class="k">${k}</div><div class="val" style="color:${col}">${v}</div></div>`).join('');
+}
 labels(); rs();
 })();
 </script>
