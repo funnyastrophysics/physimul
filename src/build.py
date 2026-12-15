@@ -37,7 +37,7 @@ def build(name):
 {script.strip()}
 }})();
 </script>
-<script src="../../practice/panel.js?v=20261215" defer></script>
+<script src="../../practice/panel.js?v=202612152" defer></script>
 {theme}
 {dark_body}
 </body>
