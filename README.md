@@ -118,7 +118,8 @@ practice-src/         기출문제 원본 그림 (GitHub에 올리지 않음, �
 
 - **개인 도메인 `jetphysics.kr` 연결함(2026-12-15).** 예스닉(yesnic.com)에서 산 도메인을 사용자 사이트 저장소 `funnyastrophysics.github.io`에 연결해서, physimul은 `jetphysics.kr/physimul/`, explorer는 `jetphysics.kr/explorer/`로 열림. 첫 화면 `jetphysics.kr/`는 그 저장소의 `index.html`(물리 수업 실험실·기출문제·탐구 주제 탐색기·교재로 가는 입구)
   - 예스닉 네임서버 고급설정: A 레코드 4개(호스트 비움, 185.199.108.153 / .109.153 / .110.153 / .111.153), CNAME `www` → `funnyastrophysics.github.io`, TXT `_github-pages-challenge-funnyastrophysics`(GitHub 도메인 인증용)
-  - 확인할 것: Pages 설정의 'Enforce HTTPS' 체크, github.com/settings/pages의 도메인 인증(Verify), `jetphysics.kr/explorer/`가 열리는지
+  - 'Enforce HTTPS' 체크함(2026-12-15). 확인할 것: Pages 설정의 DNS check가 초록색으로 끝났는지, github.com/settings/pages의 도메인 인증(Verify)
+  - 기출문제·탐구 주제 탐색기는 암호 풀기(WebCrypto) 때문에 https에서만 열림. http로 열리면 https 주소로 안내하는 문구가 나옴
   - 주소가 바뀌면서 학생 학습 기록·모의고사 진행이 한 번 초기화됨(선생님이 알고 정함)
   - 교재 PDF를 사이트에서 나눠 주려면 기출문제처럼 수업 코드로 암호화해서 첫 화면의 '교재(준비 중)' 카드에 연결
 - 측정 도구: 실제 휴대폰으로 아직 확인하지 않음(가짜 신호로만 시험). phyphox 안내로 바꿀지, 동영상 분석을 어떻게 할지 결정
