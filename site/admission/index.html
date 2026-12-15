@@ -85,9 +85,19 @@
   .rgrp th,.rgrp td{padding:6px 5px}
   .rgrp td.rn{background:#f6f8fb;text-align:left;font-weight:700;font-size:12.5px;white-space:normal;color:var(--ink)}
   .rgrp tr.ry{cursor:pointer}
-  .rgrp td.rf{white-space:normal;min-width:84px;font-size:11.5px;text-align:left;color:var(--sub)}
+  .rgrp td.rf{white-space:normal;font-size:11.5px;color:var(--sub)}
   .rgrp tr.rd td{white-space:normal;text-align:left;font-size:12px;color:var(--sub);background:#fbfcfd}
   .rgrp .g70{font-weight:700;color:var(--accent)}
+  .rgrp .rt{margin:10px 12px 4px;font-size:14px;font-weight:700;color:var(--ink);padding-left:8px;border-left:3px solid var(--accent)}
+  .rgrp td.k{text-align:left;font-weight:700;color:var(--sub);background:#f6f8fb}
+  .rgrp .rt+.tw table{width:100%;table-layout:fixed}
+  .rgrp .rt+.tw th,.rgrp .rt+.tw td{padding:6px 3px;white-space:normal;word-break:keep-all;overflow-wrap:anywhere}
+  .rgrp .rt+.tw th:first-child{width:50px}
+  .rgrp .rt+.tw td.k{padding-left:8px}
+  .rgrp th:first-child{background:#f6f8fb}
+  .rgrp .rdet{margin:2px 12px 6px;font-size:12px;color:var(--sub)}
+  .rgrp .rdet summary{cursor:pointer}
+  .rgrp .rdet p{margin:4px 0;line-height:1.6}
 </style>
 <!--JET-DARK-HEAD 화면 밝기를 페이지가 그려지기 전에 정함(깜빡임 방지). 고칠 때는 src/dark.html을 고치고 python3 src/theme.py + build.py--><script>(function(){var p;try{p=localStorage.getItem('jet-theme')||localStorage.getItem('tse-theme')}catch(e){}var d=p==='dark'||(p!=='light'&&!!window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.setAttribute('data-theme',d?'dark':'light')})();</script>
 <link rel="icon" href="/favicon.ico" sizes="32x32"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -318,7 +328,7 @@
   <section id="result">
     <h2>지난 입결 (2023~2026 수시)</h2>
     <div class="note"><b>9등급제 시절 결과예요.</b> 2028(5등급제)과 숫자를 바로 비교할 수 없어요. 흐름을 보는 참고용으로만 쓰세요.<br>
-      등급 기준(최종등록자/합격자, 평균·50%·70% 등)이 학교마다 달라요. 줄을 누르면 그 학교의 성적 기준과 출처가 나와요.</div>
+      등급 기준(최종등록자/합격자, 평균·50%·70% 등)이 학교마다 달라요. 표 아래 '자세히'를 누르면 그 학교의 성적 기준과 출처가 나와요.</div>
     <div id="rbox"><p class="desc">불러오는 중…</p></div>
     <p class="desc" style="margin-top:14px">자료: 각 대학 입학처·경남교육청 경남대입정보센터가 공개한 수시 입시결과를 선생님이 모아 정리했어요. 수업용 자료라 수업 코드가 있어야 열려요. 다른 곳에 옮기거나 퍼뜨리지 마세요. 지원 전에는 꼭 대학 공식 자료를 확인하세요.</p>
   </section>
@@ -799,27 +809,37 @@ var R = (function(){
     });
     var g = {}, order = [];
     rows.forEach(function(r){ var k = r[I.m]+'|'+T.c[r[I.c]]; if (!g[k]) { g[k] = []; order.push(k); } g[k].push(r); });
-    var lim = 25*st.more, h = '<p class="count">'+esc(u.n)+' · 모집단위 '+order.length+'개 · '+rows.length+'줄'+(st.sp?'':' (특별전형 빼고)')+' · 줄을 누르면 자세히</p>';
+    var lim = 25*st.more, h = '<p class="count">'+esc(u.n)+' · 학과(모집단위) '+order.length+'개'+(st.sp?'':' (특별전형 빼고)')+'</p>';
+    var YEARS = [2023, 2024, 2025, 2026];
+    var ROWS = [['경쟁률', I.k], ['모집', I.a], ['충원', I.f], ['평균', I.p], ['50%컷', I.h], ['70%컷', I.s]];
+    var nk = function(r){ return T.n[r[I.n]].replace(/\s|전형|[·・]/g,''); };   // 해마다 조금 다른 전형 이름(띄어쓰기, '전형')은 한 묶음으로
     order.slice(0, lim).forEach(function(k){
       var rs = g[k], r0 = rs[0], camp = T.c[r0[I.c]], dept = T.d[r0[I.d]];
-      var nk = function(r){ return T.n[r[I.n]].replace(/\s|전형|[·・]/g,''); };   // 해마다 조금 다른 전형 이름(띄어쓰기, '전형')은 한 묶음으로
-      rs.sort(function(a,b){ var na = nk(a), nb = nk(b); return a[I.t]-b[I.t] || (na<nb?-1:na>nb?1:0) || b[I.y]-a[I.y]; });
-      h += '<div class="rgrp"><h4>'+esc(r0[I.m])+' <span>'+esc([camp, dept].filter(Boolean).join(' · '))+'</span></h4><div class="tw"><table>'+
-        '<tr><th>연도</th><th>모집</th><th>경쟁</th><th>평균</th><th>50%</th><th>70%</th><th>충원</th></tr>';
-      var last = '', label = '';
-      rs.forEach(function(r){
-        var n = r[I.t]+'|'+nk(r);
-        if (n !== last) { h += '<tr><td class="rn" colspan="7">'+esc(TYPE[r[I.t]]+' · '+T.n[r[I.n]])+'</td></tr>'; last = n; label = T.n[r[I.n]]; }
-        var more = [T.n[r[I.n]]!==label && '그해 전형 이름: '+T.n[r[I.n]], r[I.x], T.q[r[I.q]] && '성적 기준: '+T.q[r[I.q]], r[I.b]!=null && '지원 '+r[I.b]+'명', r[I.e]!=null && '등록 '+r[I.e]+'명', '출처: '+T.o[r[I.o]]].filter(Boolean).map(esc).join('<br>');
-        h += '<tr class="ry"><td>\''+String(r[I.y]).slice(2)+'</td><td>'+fmt(r[I.a])+'</td><td>'+fmt(r[I.k])+'</td><td>'+fmt(r[I.p])+'</td><td>'+fmt(r[I.h])+'</td><td class="g70">'+fmt(r[I.s])+'</td><td class="rf">'+fmt(r[I.f])+'</td></tr>'+
-             '<tr class="rd" style="display:none"><td colspan="7">'+more+'</td></tr>';
+      h += '<div class="rgrp"><h4>'+esc(r0[I.m])+' <span>'+esc([camp, dept].filter(Boolean).join(' · '))+'</span></h4>';
+      var sub = {}, so = [];   // 전형별로 묶기
+      rs.forEach(function(r){ var n = r[I.t]+'|'+nk(r); if (!sub[n]) { sub[n] = []; so.push(n); } sub[n].push(r); });
+      so.sort(function(a,b){ var x = sub[a][0], y = sub[b][0]; return x[I.t]-y[I.t] || (nk(x)<nk(y)?-1:nk(x)>nk(y)?1:0); });
+      so.forEach(function(n){
+        var list = sub[n].slice().sort(function(a,b){ return b[I.y]-a[I.y]; }), top = list[0];
+        var by = {}; list.forEach(function(r){ (by[r[I.y]] = by[r[I.y]] || []).push(r); });
+        h += '<div class="rt">'+esc(TYPE[top[I.t]]+' · '+T.n[top[I.n]])+'</div><div class="tw"><table><tr><th></th>'+YEARS.map(function(y){ return '<th>'+y+'</th>'; }).join('')+'</tr>';
+        ROWS.forEach(function(m){
+          var cells = YEARS.map(function(y){ var rr = by[y]; if (!rr) return ''; var v = rr.map(function(r){ return r[m[1]]; }).filter(function(v){ return v!=null && v!==''; }); return v.map(fmt).join(' / '); });
+          if (!cells.some(Boolean)) return;
+          var cls = m[0]==='70%컷' ? ' class="g70"' : (m[0]==='충원' ? ' class="rf"' : '');
+          h += '<tr><td class="k">'+m[0]+'</td>'+cells.map(function(c){ return '<td'+cls+'>'+(c||'-')+'</td>'; }).join('')+'</tr>';
+        });
+        h += '</table></div>';
+        var more = list.map(function(r){
+          return '<b>'+r[I.y]+'</b> '+[T.n[r[I.n]]!==T.n[top[I.n]] && '전형 이름: '+T.n[r[I.n]], r[I.x], T.q[r[I.q]] && '성적 기준: '+T.q[r[I.q]], r[I.b]!=null && '지원 '+r[I.b]+'명', r[I.e]!=null && '등록 '+r[I.e]+'명', '출처: '+T.o[r[I.o]]].filter(Boolean).map(esc).join(' · ');
+        }).join('<br>');
+        h += '<details class="rdet"><summary>자세히 (성적 기준·출처)</summary><p>'+more+'</p></details>';
       });
-      h += '</table></div></div>';
+      h += '</div>';
     });
     if (order.length > lim) h += '<button class="rmore" id="rmore">더 보기 ('+(order.length-lim)+'개 남음)</button>';
     if (!order.length) h += '<p class="desc">조건에 맞는 자료가 없어요. 전형 거르기나 특별전형 체크를 바꿔 보세요.</p>';
     out.innerHTML = h;
-    out.querySelectorAll('tr.ry').forEach(function(tr){ tr.addEventListener('click', function(){ var n = tr.nextElementSibling; n.style.display = n.style.display==='none' ? '' : 'none'; }); });
     if ($('rmore')) $('rmore').addEventListener('click', function(){ st.more++; draw(); });
   }
   return { start:start, full:full, go:function(w){ want = w; } };
