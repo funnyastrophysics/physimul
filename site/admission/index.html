@@ -366,7 +366,7 @@
   </section>
 
   <footer>
-    한태명(경기도안성교육지원청), 「2028 대입전형의 주요 특징과 이에 따른 학교 현장의 변화」 연수 자료(일부 남양주다산고 조만기 선생님 자료 인용)를 참고해 정리했어요. <span class="src">p.○○</span>은 그 자료의 쪽수예요.<br>
+    <span id="fsrc"><b>한눈에·대학별·전형별 탭</b>은 한태명(경기도안성교육지원청), 「2028 대입전형의 주요 특징과 이에 따른 학교 현장의 변화」 연수 자료(일부 남양주다산고 조만기 선생님 자료 인용)를 참고해 정리했어요. <span class="src">p.○○</span>은 그 자료의 쪽수예요.<br></span>
     <b>자료마다 숫자가 조금씩 다른 곳이 있어요. 지원 전에는 꼭 대학 모집요강을 확인하세요.</b><br>
     수업용 비영리 자료입니다. · <a href="../">물리 수업 실험실</a>
   </footer>
@@ -813,12 +813,8 @@ var R = (function(){
     var lim = 25*st.more, h = '<p class="count">'+esc(u.n)+' · 학과(모집단위) '+order.length+'개'+(st.sp?'':' (특별전형 빼고)')+'</p>';
     var YEARS = [2023, 2024, 2025, 2026];
     var ROWS = [['경쟁률', I.k], ['모집', I.a], ['충원', I.f], ['평균', I.p], ['50%컷', I.h], ['70%컷', I.s]];
-    // 해마다 조금 다른 전형 이름은 한 묶음으로: 띄어쓰기·'전형' 글자 무시, '학생부교과(KU지역균형)'처럼 유형 이름으로 감싼 것은 안쪽 이름만
-    var nk = function(r){
-      var x = T.n[r[I.n]].replace(/\s|[·・]/g,''), m = x.match(/^(?:학생부)?(?:교과|종합|논술|실기|실적|실기실적|실기\/실적)?(?:위주)?(?:전형)?[(\[](.+)[)\]]$/);
-      if (m) x = m[1];
-      return x.replace(/전형/g,'');
-    };
+    // 해마다 표기만 다른 같은 전형은 한 묶음(j): src/admission/results.py에서 규칙·전수 검사로 정함
+    var nk = function(r){ return T.j ? T.j[r[I.j]] : T.n[r[I.n]]; };
     order.slice(0, lim).forEach(function(k){
       var rs = g[k], r0 = rs[0], camp = T.c[r0[I.c]], dept = T.d[r0[I.d]];
       h += '<div class="rgrp"><h4>'+esc(r0[I.m])+' <span>'+esc([camp, dept].filter(Boolean).join(' · '))+'</span></h4>';
@@ -912,6 +908,7 @@ document.querySelectorAll('#tf button').forEach(function(b){
     document.querySelectorAll('nav.tabs a').forEach(function(a){ a.classList.toggle('on', a.getAttribute('href')==='#'+sec); });
     if (!keep) { try { history.replaceState(null,'','#'+sec); } catch(e){} }
     if (sec==='result') R.start();
+    $('fsrc').style.display = sec==='result' ? 'none' : '';
   }
   document.querySelectorAll('nav.tabs a').forEach(function(a){
     a.addEventListener('click', function(e){ e.preventDefault(); show(a.getAttribute('href').slice(1)); window.scrollTo(0,0); }); });

@@ -79,9 +79,72 @@ for r in it:
     if notes: rec['x'] = '; '.join([rec['x']] * bool(rec['x']) + sorted(notes))
     univ.setdefault(s(r[ix['대학']]), []).append(rec)
 
+# ── 전형 이름 묶기: 해마다 표기만 다른 같은 전형을 한 이름(j)으로 ──
+# 1) 규칙: 띄어쓰기·기호, '전형'·'선발'·'수시'·'특별'·'유형' 글자, 유형 이름으로 감싼 것('학생부교과(KU지역균형)'),
+#    뒤에 붙은 유형 꼬리표('(학생부교과)', '(실기)' 등)와 앞 이름을 되풀이한 꼬리표('면접(면접)')를 무시
+# 2) 선생님 확인 전 Claude가 전수 검사(2026-12-15)로 찾은, 이름이 바뀐 같은 전형(ALIAS)
+# 3) 안전장치: 묶은 이름들이 같은 해·같은 모집단위에 함께 나오면(서로 다른 전형이라는 뜻) 그 이름들은 묶지 않음
+TAGS = {'학생부교과', '학생부종합', '교과', '종합', '논술', '실기', '실기/실적', '실기실적', '실적'}
+def core(name):
+    x = re.sub(r'[\s·・\-_,]', '', name).replace('전형', '')
+    m = re.match(r'^(?:학생부)?(?:교과|종합|논술|실기|실적|실기실적|실기/실적)?(?:위주)?[(\[](.+)[)\]]$', x)
+    if m: x = m.group(1)
+    m = re.match(r'^(.+?)\(([^()]+)\)$', x)
+    if m and (m.group(2) in TAGS or m.group(2) in m.group(1) or m.group(1).endswith(m.group(2))): x = m.group(1)
+    x = re.sub(r'^수시', '', x)
+    x = re.sub(r'^학생부(교과|종합)(?=.)', '', x)
+    x = re.sub(r'(선발|특별)$', '', x).replace('유형', '')
+    x = x.replace('II', 'Ⅱ').replace('I', 'Ⅰ') if re.search(r'[가-힣](II|I)(\(|$)', x) else x
+    return x.replace('우수자', '우수')
+ALIAS = {   # 대학: {바뀐 이름의 core: 묶을 core}
+    '강원대학교': {'일반교과': '일반', '지역교과': '지역인재'},
+    '서강대학교': {'고교장추천': '지역균형'},
+    '한양대학교': {'지역균형발전': '추천형'},
+    '세종대학교': {'창의인재(면접형)': '세종창의인재(면접형)', '창의인재(서류형)': '세종창의인재(서류형)'},
+    '숙명여자대학교': {'숙명인재Ⅱ(면접형)': '숙명인재(면접형)', '숙명인재Ⅰ(서류형)': '숙명인재(서류형)'},
+    '서울시립대학교': {'학생부종합Ⅰ(면접형)': '학생부종합Ⅰ', 'Ⅰ(면접형)': 'Ⅰ', 'Ⅱ(서류형)': 'Ⅱ', '학생부종합Ⅱ(서류형)': '학생부종합Ⅱ'},
+    '홍익대학교': {'학교생활우수종합인문자연': '학교생활우수'},
+    '숭실대학교': {'학생부우수': '교과우수', '학생부우수(학교장추천)': '교과우수'},
+    '대진대학교': {'우수': '학생부우수'},          # '학생부교과우수자'는 규칙에서 '우수'가 됨
+    '한세대학교': {'학생부우수': '우수'},
+    '가톨릭대학교': {'잠재능력우수(서류형)': '잠재능력우수서류'},
+    '덕성여자대학교': {'덕성인재Ⅱ(면접형)': '덕성인재Ⅱ(서류및면접형)'},
+    '동국대학교': {'DoDream/DoDream(소프트웨어)': 'DoDream'},
+    '수원대학교': {'고운사회통합': '고운사회'},
+    '을지대학교': {'지역균형(학교장추천)': '지역균형'},
+    '경북대학교': {'학생부교과사회통합': '사회통합', '논술(AAT)': 'AAT'},
+    '전북대학교': {'지역인재1(호남권)': '지역인재1', '지역인재2(전북권)': '지역인재2'},
+    '충남대학교': {'학생부종합Ⅰ일반': '종합Ⅰ일반', '학생부종합Ⅰ서류': '종합Ⅰ서류', '학생부종합Ⅱ국가안보': '종합Ⅱ국가안보', 'Ⅰ일반': '종합Ⅰ일반', 'Ⅰ서류': '종합Ⅰ서류', 'Ⅱ국가안보': '종합Ⅱ국가안보',
+                 'Ⅱ영농창업': '종합Ⅱ영농창업', '학생부종합Ⅱ영농창업': '종합Ⅱ영농창업', 'ⅡSW': '종합Ⅱ소프트웨어', '학생부종합ⅡSW': '종합Ⅱ소프트웨어', 'Ⅱ소프트웨어': '종합Ⅱ소프트웨어'},
+}
+def canon(u, name):
+    c = core(name); a = ALIAS.get(u, {})
+    return a.get(c, a.get(core(c), c))
+merged_log = []
+for u, rows in univ.items():
+    for x in rows: x['j'] = canon(u, x['n'])
+    # 안전장치
+    seen = collections.defaultdict(set)
+    for x in rows: seen[(x['t'], x['j'], x['m'], x['c'], x['y'])].add(x['n'])
+    bad = {(t, j) for (t, j, m, c, y), ns in seen.items() if len(ns) > 1}
+    for x in rows:
+        if (x['t'], x['j']) in bad: x['j'] = '#' + x['n']   # 묶지 않음
+    # 이름은 다른데 유형이 '기타'로만 따로 들어간 해(예: 홍익대 2026 학교장추천자)는 같은 이름이 있는 다른 유형으로
+    home = {}
+    for x in rows:
+        if x['t'] != 4: home.setdefault(x['j'], x['t'])
+    for x in rows:
+        if x['t'] == 4 and x['j'] in home: x['t'] = home[x['j']]
+    names = collections.defaultdict(set)
+    for x in rows: names[(x['t'], x['j'])].add(x['n'])
+    for (t, j), ns in sorted(names.items()):
+        if len(ns) > 1: merged_log.append(f'{u} [{"교과 종합 논술 실기 기타".split()[t]}] ' + ' = '.join(sorted(ns)))
+    if bad: merged_log.extend(f'{u} 묶지 않음(같은 해에 함께 나옴): {t}/{j}' for t, j in sorted(bad))
+open(os.path.join(out, 'merged.txt'), 'w').write('\n'.join(merged_log) + '\n')
+
 # 대학별 파일: 자주 반복되는 글(전형명·성적기준·출처·단과대학·캠퍼스)은 표로 빼서 크기를 줄임
-F = ['y', 'c', 't', 'n', 'd', 'm', 'a', 'b', 'k', 'e', 'f', 'p', 'h', 's', 'x', 'q', 'o']
-TAB = ['c', 'n', 'd', 'q', 'o']
+F = ['y', 'c', 't', 'n', 'd', 'm', 'a', 'b', 'k', 'e', 'f', 'p', 'h', 's', 'x', 'q', 'o', 'j']
+TAB = ['c', 'n', 'd', 'q', 'o', 'j']
 index = {'v': 1, 'fields': F, 'univ': []}
 for i, (name, rows) in enumerate(univ.items(), 1):
     tabs = {k: [] for k in TAB}; pos = {k: {} for k in TAB}
