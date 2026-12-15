@@ -111,6 +111,37 @@
     at(33, 95, text(size: 9pt, fill: t.deep, $E$))
     eq(t, $E_n = (n^2 pi^2 ħ^2) / (2 m L^2)$)
     footer(t)
+  } else if design == "N" {
+    titleblock(t)
+    at(34, 85, text(size: 8.5pt, fill: t.deep)[빛])
+    eq(t, $G_(mu nu) = (8 pi G) / c^4 T_(mu nu)$)
+    footer(t)
+  } else if design == "O" {
+    titleblock(t)
+    let m(x) = text(size: 10pt, fill: t.deep, x)
+    at(186, 113, m($arrow(B)$)); at(167, 136, m($q$)); at(183, 137, text(size: 10pt, fill: rgb("#E0533D"), $arrow(v)$))
+    place(top + left, dx: 20mm, dy: 90mm, text(size: 9.5pt, fill: t.main, $arrow(F) = q arrow(v) times arrow(B)$))
+    footer(t)
+  } else if design == "P" {
+    titleblock(t)
+    at(108, 72, text(size: 9pt, fill: t.deep, $z$))
+    eq(t, $hat(H) psi = E psi$)
+    footer(t)
+  } else if design == "Q" {
+    titleblock(t)
+    // 맥스웰 방정식 네 줄을 크게
+    place(top + left, dx: 0mm, dy: 96mm, box(width: 210mm, align(center, {
+      set text(size: 21pt, fill: t.deep)
+      grid(columns: (auto,), row-gutter: 9mm, align: center + horizon,
+        $integral.cont arrow(E) dot d arrow(A) = q / epsilon_0$,
+        $integral.cont arrow(B) dot d arrow(A) = 0$,
+        $integral.cont arrow(E) dot d arrow(s) = - (d Phi_B) / (d t)$,
+        $integral.cont arrow(B) dot d arrow(s) = mu_0 epsilon_0 (d Phi_E) / (d t) + mu_0 I$,
+      )
+      v(9mm)
+      text(size: 9pt, fill: t.main, tracking: 2pt)[MAXWELL'S EQUATIONS]
+    })))
+    footer(t)
   } else if design == "J" {
     titleblock(t)
     eq(t, $|psi chevron.r = 1 / sqrt(2) (|"살아 있음" chevron.r + |"죽음" chevron.r)$)

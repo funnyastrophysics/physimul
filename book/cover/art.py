@@ -206,6 +206,114 @@ def well(t):
     b += arrow(x0 - 16, yb, x0 - 16, 108, t['deep'], 0.6, 3)
     return svg(b), dict(levels=levels, x1=x1, E=(x0 - 21, 112))
 
+
+# ── 고급 물리학 후보 2차(2026-12-15) ──
+# N. 휘어진 시공간: 질량 주위로 움푹 꺼진 격자와 그 둘레를 도는 행성(일반 상대성 이론)
+def spacetime(t):
+    a = t.get('acc', t['main'])
+    cx, cy = 105, 168
+    def P(x, y):
+        r = math.hypot(x, y)
+        dip = 62 / math.sqrt(1 + (r / 0.2) ** 2)
+        k = 1 + 0.25 * y                       # 앞(아래쪽)일수록 넓게
+        return (cx + 70 * x * k, cy + 30 * y + dip - 16)
+    b = f'<rect width="{W}" height="{H}" fill="white"/>'
+    n = 16
+    for i in range(n + 1):
+        u = -1 + 2 * i / n
+        pts1 = [P(u, -1 + 2 * j / 80) for j in range(81)]
+        pts2 = [P(-1 + 2 * j / 80, u) for j in range(81)]
+        op = 0.35 + 0.4 * (i % 4 == 0)
+        b += f'<polyline points="{pl(pts1)}" fill="none" stroke="{a}" stroke-width="0.35" opacity="{op:.2f}"/>'
+        b += f'<polyline points="{pl(pts2)}" fill="none" stroke="{a}" stroke-width="0.35" opacity="{op:.2f}"/>'
+    # 가운데 별(질량)
+    sx, sy = P(0, 0)
+    b += f'<circle cx="{sx:.2f}" cy="{sy - 9:.2f}" r="9" fill="{t["main"]}"/>'
+    b += f'<circle cx="{sx - 3:.2f}" cy="{sy - 12:.2f}" r="2.6" fill="white" opacity="0.35"/>'
+    # 궤도(점선 타원)와 행성
+    orb = [(sx + 40 * math.cos(q), sy - 9 + 11 * math.sin(q)) for q in [2 * math.pi * k / 120 for k in range(121)]]
+    b += f'<polyline points="{pl(orb)}" fill="none" stroke="{t["deep"]}" stroke-width="0.5" stroke-dasharray="1.6 1.4"/>'
+    q = math.radians(35); px, py = sx + 40 * math.cos(q), sy - 9 + 11 * math.sin(q)
+    b += f'<circle cx="{px:.2f}" cy="{py:.2f}" r="3.4" fill="{a}"/>'
+    b += arrow(px + 3, py + 1.6, px + 14, py - 3.5, t['deep'], 0.7, 2.8)
+    # 휘어 지나가는 빛
+    ray = [(30 + 150 * k / 100, 112 + 0.0 * k) for k in range(101)]
+    ray = [(x, 112 + 10 * math.exp(-((x - sx) / 26) ** 2)) for x, _ in ray]
+    b += f'<polyline points="{pl(ray)}" fill="none" stroke="{t["deep"]}" stroke-width="0.6"/>'
+    b += arrow(ray[-2][0], ray[-2][1], 186, 112.2, t['deep'], 0.6, 3)
+    return svg(b), dict(M=(sx - 3, sy - 26 + SHIFT), ray=(34, 104 + SHIFT))
+
+# O. 자기장 속 나선 운동: 균일한 자기장을 따라 나선을 그리며 나아가는 대전 입자(로런츠 힘)
+def helix(t):
+    a = t.get('acc', t['main'])
+    b = f'<rect width="{W}" height="{H}" fill="white"/>'
+    ang = math.radians(-18); dx, dy = math.cos(ang), math.sin(ang)
+    nx, ny = -dy, dx                           # 화면에서 축에 수직
+    ox, oy = 28, 190
+    for off in (-34, -17, 0, 17, 34):          # 자기장선
+        x1, y1 = ox + nx * off - dx * 6, oy + ny * off - dy * 6
+        x2, y2 = x1 + dx * 168, y1 + dy * 168
+        b += f'<line x1="{x1:.2f}" y1="{y1:.2f}" x2="{x2 - dx*4:.2f}" y2="{y2 - dy*4:.2f}" stroke="{t["main"]}" stroke-width="0.35" opacity="0.45"/>'
+        b += arrow(x2 - dx * 10, y2 - dy * 10, x2, y2, t['main'], 0.35, 2.2, 0.6)
+    R, pitch, turns = 18, 30, 5.0
+    pts = []
+    for k in range(0, 701):
+        th = 2 * math.pi * turns * k / 700
+        s_ = pitch * th / (2 * math.pi)
+        c, sn = math.cos(th), math.sin(th)
+        pts.append((ox + dx * s_ + nx * R * c + 0.0, oy + dy * s_ + ny * R * c - 0.55 * R * sn, sn))
+    # 뒤쪽(sn>0)은 옅게, 앞쪽은 진하게
+    seg = []; cur = None
+    for x, y, sn in pts:
+        front = sn <= 0
+        if cur is None or front != cur:
+            if seg: b += f'<polyline points="{pl(seg)}" fill="none" stroke="{a}" stroke-width="{1.1 if cur else 0.6}" opacity="{1 if cur else 0.35}"/>'
+            seg = seg[-1:] if seg else []
+            cur = front
+        seg.append((x, y))
+    if seg: b += f'<polyline points="{pl(seg)}" fill="none" stroke="{a}" stroke-width="{1.1 if cur else 0.6}" opacity="{1 if cur else 0.35}"/>'
+    ex, ey, _ = pts[-1]
+    b += f'<circle cx="{ex:.2f}" cy="{ey:.2f}" r="2.6" fill="{t["deep"]}"/>'
+    px_, py_, _ = pts[-8]
+    b += arrow(ex, ey, ex + (ex - px_) * 2.2, ey + (ey - py_) * 2.2, '#E0533D', 0.8, 3)
+    return svg(b), dict(B=(ox + dx * 168 + 2, oy + dy * 168 - 4 + SHIFT), q=(ex - 7, ey - 7 + SHIFT), v=(ex + (ex - px_) * 2.2 + 2, ey + (ey - py_) * 2.2 - 3 + SHIFT))
+
+# P. 수소 원자의 전자 구름: 2p 상태의 확률 분포를 점으로(현대 원자 모형)
+def cloud(t):
+    import random
+    a = t.get('acc', t['main'])
+    rnd = random.Random(7)
+    b = f'<rect width="{W}" height="{H}" fill="white"/>'
+    cx, cy = 105, 160
+    dots = []
+    while len(dots) < 4200:
+        x, y = rnd.uniform(-1, 1), rnd.uniform(-1, 1)
+        r = math.hypot(x, y) * 9.0
+        if r == 0: continue
+        cosv = y * 9.0 / r
+        w = (r ** 2) * math.exp(-r) * cosv ** 2          # |ψ_210|²에 비례(단면)
+        if rnd.random() < w / 0.54: dots.append((cx + x * 62, cy + y * 62))
+    for x, y in dots:
+        b += f'<circle cx="{x:.2f}" cy="{y:.2f}" r="0.36" fill="{a}" opacity="0.75"/>'
+    # 1s 구름 옅게(가운데)
+    k = 0
+    while k < 500:
+        x, y = rnd.gauss(0, 0.07), rnd.gauss(0, 0.07)
+        b += f'<circle cx="{cx + x*62:.2f}" cy="{cy + y*62:.2f}" r="0.35" fill="{t["main"]}" opacity="0.35"/>'; k += 1
+    b += f'<circle cx="{cx}" cy="{cy}" r="1.6" fill="#E0533D"/>'
+    # z축
+    b += f'<line x1="{cx}" y1="{cy - 70}" x2="{cx}" y2="{cy + 66}" stroke="{t["deep"]}" stroke-width="0.35" stroke-dasharray="1.4 1.2" opacity="0.6"/>'
+    return svg(b), dict(z=(cx + 2, cy - 72 + SHIFT))
+
+# Q. 맥스웰 방정식 네 줄(글자 표지): 그림 없이 식만 크게. 무늬는 옅은 가는 선 몇 줄
+def maxwell(t):
+    b = f'<rect width="{W}" height="{H}" fill="white"/>'
+    for k in range(9):
+        y = 118 + k * 11
+        pts = [(18 + 174 * i / 200, y + 2.2 * math.sin(2 * math.pi * i / 200 * 3 + k * 0.6)) for i in range(201)]
+        b += f'<polyline points="{pl(pts)}" fill="none" stroke="{t.get("acc", t["main"])}" stroke-width="0.3" opacity="{0.12 + 0.03*k:.2f}"/>'
+    return svg(b), {}
+
 if __name__ == '__main__':
     os.makedirs(OUT, exist_ok=True)
     for name, f in (('D', projectile), ('E', dipole), ('F', slit)):
@@ -341,7 +449,7 @@ if __name__ == '__main__':
         for tk, t in THEMES.items():
             if tk in ADV: continue
             CUR.update(t); open(os.path.join(OUT, f'{name}-{tk}.svg'), 'w').write(f(t)[0])
-    for name, f in (('K', gyro), ('L', emwave), ('M', well)):
+    for name, f in (('K', gyro), ('L', emwave), ('M', well), ('N', spacetime), ('O', helix), ('P', cloud), ('Q', maxwell)):
         for tk in ADV:
             t = THEMES[tk]; CUR.update(t); sv, marks = f(t)
             open(os.path.join(OUT, f'{name}-{tk}.svg'), 'w').write(sv)
