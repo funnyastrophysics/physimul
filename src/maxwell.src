@@ -1,0 +1,94 @@
+맥스웰 방정식
+  <h1>맥스웰 방정식</h1>
+  <p class="hint" id="hintTxt"></p>
+  <div class="card">
+    <div class="tabs" id="tabs">
+      <button data-m="ge">① 전기장 가우스</button>
+      <button data-m="gb">② 자기장 가우스</button>
+      <button data-m="fa">③ 패러데이</button>
+      <button data-m="am">④ 앙페르-맥스웰</button>
+    </div>
+    <canvas id="sim" style="height:340px;border-radius:8px;background:#141a28"></canvas>
+    <div class="row"><button class="b" id="viewB">처음 방향으로</button><button class="b" id="runB">멈추기</button>
+      <label class="chk m-ge"><input type="checkbox" id="cNeg"> 음전하</label>
+      <label class="chk m-am"><input type="checkbox" id="cCap"> 축전기 충전 (변위 전류)</label></div>
+    <div class="stats" id="stats"></div>
+  </div>
+  <div class="card"><p class="note" id="eqTxt" style="font-size:15px;color:var(--ink)"></p><p class="note" id="noteTxt"></p></div>
+---SCRIPT---
+const S = $('sim'); let s; const rs = () => { s = fitCanvas(S); }; window.addEventListener('resize', rs);
+const ER = '#ff6b6b', BB = '#5aa9ff', PALE = '#c9d2e3', DIM = '#8d97aa', IC = '#ffd166';
+let mode, t = 0, run = true, yaw = -0.5, pitch = 0.35, drag = null;
+function P(x, y, z){ const cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
+  const X = x * cy + z * sy, Z1 = -x * sy + z * cy, Y = y * cp - Z1 * sp, Z = y * sp + Z1 * cp, { W, H } = s, k = Math.min(W, H) / 5.2, f = 9 / (9 - Z * 0.5);
+  return [W / 2 + X * k * f, H / 2 - Y * k * f, Z]; }
+const L3 = (pts, c, w, d) => line(s.ctx, pts.map(p => P(...p)), c, w, d);
+function A3(a, b, c, w, hs){ const p = P(...a), q = P(...b); arrow(s.ctx, p[0], p[1], q[0], q[1], c, w || 2, hs || 7); }
+function ring(cx, cy, cz, r, axis, n){ const pts = []; for (let i = 0; i <= (n || 48); i++){ const a = i / (n || 48) * 2 * Math.PI, c = Math.cos(a) * r, d = Math.sin(a) * r; pts.push(axis === 'y' ? [cx + c, cy, cz + d] : axis === 'x' ? [cx, cy + c, cz + d] : [cx + c, cy + d, cz]); } return pts; }
+function sphere(r, col){ for (let k = -2; k <= 2; k++){ const y = r * k / 3, rr = Math.sqrt(r * r - y * y); L3(ring(0, y, 0, rr, 'y'), col, 1); } for (let k = 0; k < 6; k++){ const a = k * Math.PI / 6, pts = []; for (let i = 0; i <= 48; i++){ const b = i / 48 * 2 * Math.PI; pts.push([r * Math.cos(b) * Math.cos(a), r * Math.sin(b), r * Math.cos(b) * Math.sin(a)]); } L3(pts, col, 1); } }
+pointer(S, (x, y) => { drag = [x, y, yaw, pitch]; }, (x, y) => { yaw = drag[2] + (x - drag[0]) * 0.008; pitch = Math.max(-1.3, Math.min(1.3, drag[3] + (y - drag[1]) * 0.008)); });
+$('viewB').addEventListener('click', () => { yaw = -0.5; pitch = 0.35; });
+$('runB').addEventListener('click', () => { run = !run; $('runB').textContent = run ? '멈추기' : '움직이기'; });
+function legend(items){ items.forEach(([c, tx], i) => { line(s.ctx, [[12, 16 + i * 18], [28, 16 + i * 18]], c, 3); T(s.ctx, tx, 34, 16 + i * 18, { color: c, size: 12, align: 'left' }); }); T(s.ctx, '그림을 밀어 돌려 보세요', s.W - 8, s.H - 12, { color: DIM, size: 11, align: 'right' }); }
+
+// ① 전기장 가우스 법칙
+function drawGE(){
+  const neg = $('cNeg').checked, R = 1.3; sphere(R, 'rgba(46,158,106,0.35)');
+  const N = 26, g = Math.PI * (3 - Math.sqrt(5));
+  for (let i = 0; i < N; i++){ const y = 1 - (i + 0.5) / N * 2, r = Math.sqrt(1 - y * y), a = g * i, d = [Math.cos(a) * r, y, Math.sin(a) * r], ph = (t * 0.6 + i * 0.37) % 1;
+    const a0 = neg ? 2.1 - ph * 1.6 : 0.35 + ph * 1.6; L3([[d[0] * 0.3, d[1] * 0.3, d[2] * 0.3], [d[0] * 2.2, d[1] * 2.2, d[2] * 2.2]], 'rgba(255,107,107,0.35)', 1);
+    const p = [d[0] * a0, d[1] * a0, d[2] * a0], q = neg ? [d[0] * (a0 - 0.25), d[1] * (a0 - 0.25), d[2] * (a0 - 0.25)] : [d[0] * (a0 + 0.25), d[1] * (a0 + 0.25), d[2] * (a0 + 0.25)]; A3(p, q, ER, 2, 6); }
+  const c = P(0, 0, 0); s.ctx.fillStyle = neg ? '#2f6fdf' : '#d64541'; s.ctx.beginPath(); s.ctx.arc(c[0], c[1], 11, 0, 7); s.ctx.fill(); T(s.ctx, neg ? '−' : '+', c[0], c[1] + 1, { color: '#fff', size: 14, bold: true });
+  legend([[ER, '전기장 E'], ['#2e9e6a', '닫힌 곡면 (가우스 면)']]);
+  setStats([['감싼 전하', neg ? '−Q' : '+Q'], ['전기 선속 Φ_E', neg ? '−Q/ε₀ (들어옴)' : '+Q/ε₀ (나감)', ORANGE], ['뜻', '전하가 전기장의 근원']]);
+}
+// ② 자기장 가우스 법칙
+function drawGB(){
+  // 막대자석 (y축 방향, 위가 N극)
+  const h = 0.55, w = 0.16; [[ER, 0, h], [BB, -h, 0]].forEach(([c, a, b]) => { for (const z of [-w, w]) L3([[-w, a, z], [w, a, z], [w, b, z], [-w, b, z], [-w, a, z]], c, 2); for (const x of [-w, w]) for (const z of [-w, w]) L3([[x, a, z], [x, b, z]], c, 2); });
+  T(s.ctx, 'N', ...P(0, h + 0.15, 0).slice(0, 2), { color: ER, size: 13, bold: true }); T(s.ctx, 'S', ...P(0, -h - 0.15, 0).slice(0, 2), { color: BB, size: 13, bold: true });
+  // 자기력선: 쌍극자 r = C sin²θ, 여러 평면
+  for (let k = 0; k < 6; k++){ const phi = k * Math.PI / 3; for (const C of [0.9, 1.6, 2.4]){ const pts = []; for (let i = 1; i < 99; i++){ const th = i / 100 * Math.PI, r = C * Math.sin(th) ** 2, rho = r * Math.sin(th), y = r * Math.cos(th); pts.push([rho * Math.cos(phi), y, rho * Math.sin(phi)]); }
+    L3(pts, 'rgba(201,210,227,0.55)', 1.3); const m = pts[Math.floor(((t * 0.15 + C * 0.1 + k * 0.07) % 1) * (pts.length - 2))], m2 = pts[pts.indexOf(m) + 1]; if (m && m2){ const dir = [m[0] - m2[0], m[1] - m2[1], m[2] - m2[2]]; A3(m, [m[0] + dir[0] * 4, m[1] + dir[1] * 4, m[2] + dir[2] * 4], PALE, 1.5, 6); } }
+    L3([[0, -h * 0.9, 0], [0, h * 0.9, 0]], 'rgba(201,210,227,0.55)', 1.3); }
+  sphere(1.2, 'rgba(46,158,106,0.35)');
+  legend([[PALE, '자기력선 (닫힌 고리)'], ['#2e9e6a', '닫힌 곡면']]);
+  setStats([['닫힌 곡면을 지나는 자기 선속 Φ_B', '항상 0', ORANGE], ['들어가는 선과 나오는 선', '개수가 같음'], ['뜻', '자기 홀극(N극만 따로)이 없다']]);
+}
+// ③ 패러데이 법칙
+function drawFA(){
+  const B = Math.sin(t * 1.2), dB = Math.cos(t * 1.2), R = 1.2;
+  L3(ring(0, 0, 0, R, 'y', 64), '#c9a86a', 4);
+  for (let i = -2; i <= 2; i++) for (let j = -2; j <= 2; j++){ const x = i * 0.42, z = j * 0.42; if (x * x + z * z > R * R * 0.9) continue; if (Math.abs(B) > 0.04) A3([x, -B * 0.9, z], [x, B * 0.9, z], BB, 2, 6); }
+  // 유도 전기장: E ∝ −dB/dt, 위에서 볼 때 방향
+  const sg = -dB; for (let k = 0; k < 12; k++){ const a = k / 12 * 2 * Math.PI, p = [R * Math.cos(a), 0, R * Math.sin(a)], tg = [Math.sin(a), 0, -Math.cos(a)], L = 0.5 * sg; if (Math.abs(sg) > 0.05) A3([p[0] - tg[0] * L, 0, p[2] - tg[2] * L], [p[0] + tg[0] * L, 0, p[2] + tg[2] * L], ER, 2.5, 7); }
+  legend([[BB, '자기장 B (위아래로 세기가 변함)'], [ER, '유도된 전기장 E'], ['#c9a86a', '도선 고리']]);
+  const dirTxt = Math.abs(sg) < 0.05 ? '거의 0' : (sg > 0 ? '위에서 볼 때 시계 반대 방향' : '위에서 볼 때 시계 방향');
+  setStats([['자기장 B (위 방향 +)', fmt(B, 2), BLUE], ['B의 변화율 dB/dt', fmt(dB, 2)], ['유도 전기장의 방향', dirTxt, ORANGE], ['뜻', '변하는 자기장이 전기장을 만든다']]);
+}
+// ④ 앙페르-맥스웰 법칙
+function drawAM(){
+  const cap = $('cCap').checked, I = cap ? Math.cos(t * 1.2) : 1, sgn = I >= 0 ? 1 : -1, gap = 0.35;
+  // 도선 (y축)
+  if (cap){ L3([[0, -2, 0], [0, -gap, 0]], IC, 3); L3([[0, gap, 0], [0, 2, 0]], IC, 3);
+    [[-gap, '#5b6475'], [gap, '#5b6475']].forEach(([y, c]) => L3(ring(0, y, 0, 0.75, 'y', 40), c, 3));
+    const Q = Math.sin(t * 1.2); for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++){ const x = i * 0.35, z = j * 0.35; if (Math.abs(Q) > 0.05) A3([x, -Q * gap * 0.9, z], [x, Q * gap * 0.9, z], ER, 1.8, 5); }
+  } else L3([[0, -2, 0], [0, 2, 0]], IC, 3);
+  // 전류 화살표
+  if (Math.abs(I) > 0.05) [-1.5, 1.2].forEach(y => A3([0, y - 0.25 * sgn, 0], [0, y + 0.25 * sgn, 0], IC, 3, 9));
+  // 자기장 고리 (오른손 법칙)
+  for (const y of cap ? [-1.2, 0, 1.2] : [-1.2, 0, 1.2]) for (const r of [0.6, 1.1]){ L3(ring(0, y, 0, r, 'y', 48), 'rgba(90,169,255,0.4)', 1.2);
+    if (Math.abs(I) > 0.05) for (let k = 0; k < 4; k++){ const a = k * Math.PI / 2 + t * 0.4, p = [r * Math.cos(a), y, r * Math.sin(a)], tg = [-Math.sin(a) * sgn, 0, Math.cos(a) * sgn], L = 0.22 * Math.abs(I); A3(p, [p[0] - tg[0] * L, y, p[2] - tg[2] * L], BB, 2, 6); } }
+  legend(cap ? [[IC, '전류 I'], [ER, '변하는 전기장 E (축전기 사이)'], [BB, '자기장 B']] : [[IC, '전류 I'], [BB, '자기장 B']]);
+  setStats([['전류 (위 방향 +)', fmt(I, 2), RED], ['축전기 사이', cap ? '전류는 없지만 E가 변함 → B가 생김' : '—', ORANGE], ['뜻', '전류와 변하는 전기장이 자기장을 만든다']]);
+}
+
+function draw(dt){ const { ctx, W, H } = s; ctx.clearRect(0, 0, W, H); if (run) t += dt; ({ ge: drawGE, gb: drawGB, fa: drawFA, am: drawAM })[mode](); }
+const EQ = {
+  ge: ['∮ E · dA = Q안 / ε₀', '닫힌 곡면을 지나는 전기 선속은 그 안의 전하량에 비례합니다. 양전하에서는 전기장이 나오고 음전하로는 들어갑니다. 쿨롱 법칙과 같은 내용이며, 전하가 전기장의 근원(샘)임을 말합니다.'],
+  gb: ['∮ B · dA = 0', '자기력선은 N극에서 나와 S극으로 들어가고 자석 안에서 다시 N극으로 이어지는 닫힌 고리입니다. 그래서 어떤 닫힌 곡면을 잡아도 들어가는 자기력선과 나오는 자기력선의 수가 같아 자기 선속의 합이 0입니다. 자석을 아무리 잘라도 N극이나 S극 하나만 따로 얻을 수 없다(자기 홀극이 없다)는 뜻입니다.'],
+  fa: ['∮ E · dl = − dΦ_B / dt', '고리를 지나는 자기 선속이 변하면 고리를 따라 도는 전기장이 생깁니다(전자기 유도). 도선이 있으면 이 전기장이 전류(유도 전류)를 흐르게 하며, 그 방향은 자기 선속의 변화를 방해하는 쪽입니다(렌츠 법칙, 식의 − 부호). 발전기와 변압기, 무선 충전의 원리입니다.'],
+  am: ['∮ B · dl = μ₀ ( I + ε₀ dΦ_E / dt )', '전류가 흐르면 그 둘레에 도는 자기장이 생깁니다(앙페르 법칙). 맥스웰은 여기에 변하는 전기장도 전류처럼 자기장을 만든다는 항(변위 전류)을 더했습니다. 충전 중인 축전기의 두 판 사이에는 전하가 흐르지 않지만, 전기장이 변하므로 그 둘레에도 자기장이 생깁니다. 이 항 덕분에 변하는 전기장과 자기장이 서로를 만들며 퍼져 나가는 전자기파가 가능해집니다.'] };
+const HINT = '맥스웰 방정식 네 개는 전기와 자기에 관한 모든 법칙을 담고 있습니다. 탭마다 식 하나가 무엇을 뜻하는지 입체 그림으로 보세요. 그림을 손가락으로 밀면 돌아갑니다.';
+setupTabs(m => { mode = m; $('hintTxt').textContent = HINT; $('eqTxt').textContent = EQ[m][0]; $('noteTxt').textContent = EQ[m][1]; rs(); });
+loop(draw);

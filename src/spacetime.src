@@ -1,0 +1,91 @@
+시공간 도표 (민코프스키)
+  <h1>시공간 도표 (민코프스키)</h1>
+  <p class="hint" id="hintTxt"></p>
+  <div class="card">
+    <div class="tabs" id="tabs">
+      <button data-m="mk">시공간 도표</button>
+      <button data-m="sim">동시성</button>
+      <button data-m="twin">쌍둥이 역설</button>
+    </div>
+    <canvas id="sim" style="height:360px;border-radius:8px;background:#fafbfd;border:1px solid var(--line)"></canvas>
+    <div class="row m-mk m-sim"><label class="chk"><input type="checkbox" id="cGrid" checked> 움직이는 관찰자의 눈금</label></div>
+    <div class="stats" id="stats"></div>
+  </div>
+  <div class="card">
+    <div class="sl"><div class="top"><span>움직이는 관찰자(우주선·기차)의 속력 v</span><b id="bV"></b></div>
+      <input type="range" id="bS" min="-0.9" max="0.9" step="0.05" value="0.5"><div class="range"><span>−0.9c</span><span>0.9c</span></div></div>
+    <p class="note" id="noteTxt"></p>
+  </div>
+---SCRIPT---
+const S = $('sim'); let s; const rs = () => { s = fitCanvas(S); }; window.addEventListener('resize', rs);
+const G0 = '#1d2330', MV = '#d64541', LT = '#e0a400';
+let mode, ev = { ct: 2.5, x: 1.2 }, drag = false;
+bindLabels({ bS: ['bV', v => fmt(v, 2) + 'c'] });
+const beta = () => mode === 'twin' ? Math.max(0.1, Math.abs(+$('bS').value)) : +$('bS').value, gam = b => 1 / Math.sqrt(1 - b * b);
+function view(){ const { W, H } = s, k = Math.min(W / 11, H / (mode === 'twin' ? 11.5 : 11)), cx = W / 2, cy = mode === 'twin' ? H - 18 : H / 2; return { k, cx, cy, X: x => cx + x * k, Y: ct => cy - ct * k, x: px => (px - cx) / k, ct: py => (cy - py) / k }; }
+function stAxes(v, lab){
+  const { ctx, W, H } = s, R = 5.4;
+  line(ctx, [[v.X(-R), v.Y(0)], [v.X(R), v.Y(0)]], G0, 1.6); line(ctx, [[v.X(0), v.Y(mode === 'twin' ? 0 : -R)], [v.X(0), v.Y(mode === 'twin' ? 11 : R)]], G0, 1.6);
+  arrow(ctx, v.X(R - 0.3), v.Y(0), v.X(R), v.Y(0), G0, 1.6, 7); arrow(ctx, v.X(0), v.Y((mode === 'twin' ? 11 : R) - 0.3), v.X(0), v.Y(mode === 'twin' ? 11 : R), G0, 1.6, 7);
+  T(ctx, 'x (광년)', v.X(R) - 2, v.Y(0) + 14, { size: 11, align: 'right' }); T(ctx, 'ct (년)', v.X(0) + 6, v.Y(mode === 'twin' ? 11 : R) + 4, { size: 11, align: 'left' });
+  // 빛의 경로 (45°)
+  if (mode === 'twin'){ const m = 5.4; line(ctx, [[v.X(0), v.Y(0)], [v.X(m), v.Y(m)]], LT, 1.5, true); line(ctx, [[v.X(0), v.Y(0)], [v.X(-m), v.Y(m)]], LT, 1.5, true); }
+  else { line(ctx, [[v.X(-R), v.Y(-R)], [v.X(R), v.Y(R)]], LT, 1.5, true); line(ctx, [[v.X(R), v.Y(-R)], [v.X(-R), v.Y(R)]], LT, 1.5, true); }
+  if (lab) T(ctx, '빛', v.X(4.2), v.Y(4.6), { color: LT, size: 11, bold: true });
+}
+function moving(v, b, grid){
+  const { ctx } = s, g = gam(b), R = 5.4;
+  if (grid) for (let k = -5; k <= 5; k++){ if (!k) continue;
+    // x' = k : x = b ct + k/γ ,  ct' = k : ct = b x + k/γ
+    line(ctx, [[v.X(b * -R + k / g), v.Y(-R)], [v.X(b * R + k / g), v.Y(R)]], 'rgba(214,69,65,0.15)', 1);
+    line(ctx, [[v.X(-R), v.Y(b * -R + k / g)], [v.X(R), v.Y(b * R + k / g)]], 'rgba(214,69,65,0.15)', 1); }
+  line(ctx, [[v.X(-b * R), v.Y(-R)], [v.X(b * R), v.Y(R)]], MV, 2); line(ctx, [[v.X(-R), v.Y(-b * R)], [v.X(R), v.Y(b * R)]], MV, 2);
+  T(ctx, "ct'", v.X(b * R) + 10, v.Y(R) + 8, { color: MV, size: 12, bold: true }); T(ctx, "x'", v.X(R) - 4, v.Y(b * R) - 10, { color: MV, size: 12, bold: true, align: 'right' });
+}
+const lor = (b, ct, x) => { const g = gam(b); return [g * (ct - b * x), g * (x - b * ct)]; };
+
+function drawMK(){
+  const v = view(), { ctx } = s, b = beta(), g = gam(b);
+  stAxes(v, true); moving(v, b, $('cGrid').checked);
+  // 사건과 두 관찰자의 동시선
+  const [ctp, xp] = lor(b, ev.ct, ev.x);
+  line(ctx, [[v.X(-5.4), v.Y(ev.ct)], [v.X(5.4), v.Y(ev.ct)]], 'rgba(29,35,48,0.35)', 1, true);
+  line(ctx, [[v.X(-5.4), v.Y(ev.ct + b * (-5.4 - ev.x))], [v.X(5.4), v.Y(ev.ct + b * (5.4 - ev.x))]], 'rgba(214,69,65,0.55)', 1.2, true);
+  ctx.fillStyle = '#2f6fdf'; ctx.beginPath(); ctx.arc(v.X(ev.x), v.Y(ev.ct), 7, 0, 7); ctx.fill(); T(ctx, '사건 A (끌어 보세요)', v.X(ev.x) + 10, v.Y(ev.ct) - 12, { color: '#2f6fdf', size: 11, bold: true, align: 'left' });
+  setStats([['로렌츠 인자 γ', fmt(g, 3)], ['정지한 관찰자가 본 A (ct, x)', '(' + fmt(ev.ct, 2) + ', ' + fmt(ev.x, 2) + ')', INK], ["움직이는 관찰자가 본 A (ct', x')", '(' + fmt(ctp, 2) + ', ' + fmt(xp, 2) + ')', RED], ["불변량 (ct)² − x²", fmt(ev.ct ** 2 - ev.x ** 2, 2) + ' = ' + fmt(ctp ** 2 - xp ** 2, 2), GREEN]]);
+}
+function drawSIM(){
+  const v = view(), { ctx } = s, b = beta(), L = 3;
+  stAxes(v, false); moving(v, b, $('cGrid').checked);
+  const E = [[0, -L, '뒤쪽 번개'], [0, L, '앞쪽 번개']];
+  // 땅의 동시선 (ct = 0) 과 기차의 동시선들
+  E.forEach(([ct, x, n], i) => { const [ctp] = lor(b, ct, x); line(ctx, [[v.X(-5.4), v.Y(ct + b * (-5.4 - x))], [v.X(5.4), v.Y(ct + b * (5.4 - x))]], 'rgba(214,69,65,0.5)', 1.2, true);
+    ctx.fillStyle = '#e0a400'; ctx.beginPath(); ctx.moveTo(v.X(x), v.Y(ct) - 11); ctx.lineTo(v.X(x) - 6, v.Y(ct) + 1); ctx.lineTo(v.X(x) + 2, v.Y(ct) + 1); ctx.lineTo(v.X(x) - 2, v.Y(ct) + 11); ctx.lineTo(v.X(x) + 6, v.Y(ct) - 1); ctx.lineTo(v.X(x) - 2, v.Y(ct) - 1); ctx.closePath(); ctx.fill();
+    T(ctx, n + " (t' = " + fmt(ctp, 2) + ')', v.X(x), v.Y(ct) + (i ? -22 : 24), { color: '#1d2330', size: 11, bold: true }); });
+  const t1 = lor(b, 0, -L)[0], t2 = lor(b, 0, L)[0], first = Math.abs(t1 - t2) < 1e-6 ? '동시' : t2 < t1 ? '앞쪽 번개가 먼저' : '뒤쪽 번개가 먼저';
+  setStats([['땅에 있는 관찰자', '두 번개가 동시 (ct = 0)'], ['기차(속력 v)에 탄 관찰자', first, RED], ["두 번개의 시간 차 Δt'", fmt(Math.abs(t2 - t1), 2) + ' 년 (ct 단위)', ORANGE]]);
+}
+function drawTWIN(){
+  const v = view(), { ctx } = s, b = beta(), Tt = 10, half = Tt / 2, xt = b * half, tau = Tt * Math.sqrt(1 - b * b);
+  stAxes(v, false);
+  // 집에 있는 쌍둥이: x = 0, 1년마다 눈금
+  line(ctx, [[v.X(0), v.Y(0)], [v.X(0), v.Y(Tt)]], '#2f6fdf', 3.5); for (let y = 1; y <= Tt; y++){ ctx.fillStyle = '#2f6fdf'; ctx.beginPath(); ctx.arc(v.X(0), v.Y(y), 3.5, 0, 7); ctx.fill(); }
+  // 여행하는 쌍둥이: 갔다가 돌아옴, 고유 시간 1년마다 눈금
+  line(ctx, [[v.X(0), v.Y(0)], [v.X(xt), v.Y(half)], [v.X(0), v.Y(Tt)]], MV, 3.5);
+  const step = 1 / Math.sqrt(1 - b * b);   // 고유 시간 1년 동안 지나는 지구 시간
+  for (let tt = step; tt < Tt - 1e-6; tt += step){ const x = tt <= half ? b * tt : b * (Tt - tt); ctx.fillStyle = MV; ctx.beginPath(); ctx.arc(v.X(x), v.Y(tt), 3.5, 0, 7); ctx.fill(); }
+  T(ctx, '집에 있는 쌍둥이', v.X(0) - 8, v.Y(Tt * 0.55), { color: '#2f6fdf', size: 11, bold: true, align: 'right' }); T(ctx, '여행하는 쌍둥이', v.X(xt) + 8, v.Y(half), { color: MV, size: 11, bold: true, align: 'left' });
+  T(ctx, '점 하나 = 그 사람의 시계로 1년', 8, s.H - 40, { color: '#5b6475', size: 11, align: 'left' });
+  setStats([['집에 있는 쌍둥이가 나이 든 정도', Tt + '년', BLUE], ['여행한 쌍둥이가 나이 든 정도', fmt(tau, 2) + '년', RED], ['반환점까지 거리', fmt(xt, 2) + ' 광년']]);
+}
+pointer(S, (x, y) => { if (mode !== 'mk') return false; const v = view(); if (Math.hypot(x - v.X(ev.x), y - v.Y(ev.ct)) > 30) return false; }, (x, y) => { const v = view(); ev = { ct: Math.max(-5, Math.min(5, v.ct(y))), x: Math.max(-5, Math.min(5, v.x(x))) }; });
+function draw(){ const { ctx, W, H } = s; ctx.clearRect(0, 0, W, H); if (mode === 'mk') drawMK(); else if (mode === 'sim') drawSIM(); else drawTWIN(); }
+const TEXT = {
+  mk: ['가로축은 위치, 세로축은 시간(빛이 1년에 가는 거리로 나타냄)입니다. 움직이는 관찰자의 속력을 바꿔 그의 시간축(ct′)과 공간축(x′)이 어떻게 기울어지는지 보고, 파란 사건 A를 끌어 두 관찰자가 매기는 좌표를 비교하세요.',
+    '민코프스키 시공간 도표에서 물체의 운동은 세계선으로, 빛은 45° 선으로 나타납니다. 정지한 관찰자에 대해 속력 v로 움직이는 관찰자의 시간축과 공간축은 빛의 선 쪽으로 같은 각만큼 오므라들며, 두 관찰자의 좌표는 로렌츠 변환 ct′ = γ(ct − βx), x′ = γ(x − βct)으로 이어집니다(β = v/c). 빨간 점선(움직이는 관찰자의 동시선)과 검은 점선(정지한 관찰자의 동시선)이 다르다는 것은 두 관찰자에게 ‘동시’의 뜻이 다르다는 뜻입니다. 두 관찰자가 매기는 값은 달라도 (ct)² − x²는 같습니다(시공간 간격의 불변).'],
+  sim: ['땅에 있는 관찰자에게는 기차의 앞과 뒤에 동시에 번개가 칩니다. 기차의 속력을 바꾸며 기차에 탄 관찰자에게도 동시인지 보세요.',
+    '땅에서 동시인 두 사건(ct = 0인 가로선 위)은, 움직이는 기차의 관찰자에게는 그의 동시선(빨간 점선)이 기울어져 있기 때문에 서로 다른 시각에 일어납니다. 기차가 앞으로 움직이면 앞쪽 번개가 먼저 친 것으로 측정됩니다. 이처럼 한 관성 좌표계에서 동시인 두 사건이 다른 관성 좌표계에서는 동시가 아닐 수 있으며, 이를 동시성의 상대성이라고 합니다. 이것은 빛의 속력이 모든 관성 좌표계에서 같다는 특수 상대성 이론의 가정에서 나오는 결과입니다.'],
+  twin: ['한 쌍둥이는 지구에 남고, 다른 쌍둥이는 속력 v로 멀리 갔다가 돌아옵니다. 속력을 바꾸며 두 사람의 세계선 위에 찍힌 1년 눈금의 개수를 비교하세요.',
+    '시공간 도표에서 세계선을 따라 잰 고유 시간은 그 사람의 시계가 실제로 가리키는 시간입니다. 갔다가 돌아오는 쌍둥이의 세계선은 꺾여 있으며, 같은 두 사건(출발과 도착) 사이의 고유 시간이 곧게 머문 쌍둥이보다 짧습니다: τ = T√(1 − v²/c²). 두 사람의 처지가 대칭으로 보이지만, 여행하는 쌍둥이는 방향을 바꿀 때 관성 좌표계를 갈아타므로(가속) 두 사람은 대칭이 아닙니다. 그래서 돌아왔을 때 여행한 쌍둥이가 더 젊습니다.'] };
+setupTabs(m => { mode = m; $('hintTxt').textContent = TEXT[m][0]; $('noteTxt').textContent = TEXT[m][1]; rs(); });
+loop(draw);

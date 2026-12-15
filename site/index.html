@@ -10,6 +10,7 @@
   *{box-sizing:border-box}
   body{margin:0;font-family:"Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;background:var(--bg);color:var(--ink);-webkit-text-size-adjust:100%}
   .wrap{max-width:900px;margin:0 auto;padding:20px 16px 40px}
+  .home{display:inline-block;color:var(--accent);text-decoration:none;font-size:15px;font-weight:700;padding:6px 0}
   header h1{font-size:26px;margin:8px 0 4px}
   header p{color:var(--sub);margin:0 0 20px;font-size:15px}
   nav.tabs{display:flex;gap:8px;margin-bottom:16px;position:sticky;top:0;background:var(--bg);padding:8px 0;z-index:2}
@@ -36,15 +37,58 @@
   .ph{font-size:17px;margin:0 0 2px;padding-left:10px;border-left:4px solid var(--accent)}
   .ph span{font-size:13px;color:var(--sub);font-weight:400}
   .part .desc{margin:0 0 10px 14px}
+  .seg{display:flex;gap:0;margin:0 0 12px;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--panel)}
+  .seg button{flex:1;font:inherit;font-size:14px;font-weight:700;padding:10px 6px;border:0;background:none;color:var(--sub);cursor:pointer}
+  .seg button.on{background:#1d2330;color:#fff}
+  .js #byTopic,.js #subj{display:none}.js #byTopic.show,.js #subj.show{display:flex}
+  .grid .item h3 small{font-size:12px;color:var(--sub);font-weight:400}
   footer{color:var(--sub);font-size:12px;text-align:center;margin-top:20px;line-height:1.7}
+
+  /* ---------- JET Physics 테마 (jetphysics.kr 첫 화면과 같은 색·밤하늘) ---------- */
+  body{font-family:"Pretendard","Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;word-break:keep-all}
+  .hero{position:relative;overflow:hidden;background:radial-gradient(120% 100% at 80% 20%,#1d3270 0%,#11204a 45%,#0b1020 100%);color:#fff}
+  .hero canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+  .hero .hin{position:relative;max-width:900px;margin:0 auto;padding:16px 16px 54px;pointer-events:none}
+  .hero .hin a{pointer-events:auto}
+  .hero .home{display:inline-flex;align-items:center;gap:6px;color:#cfe0ff;text-decoration:none;font-size:14px;font-weight:700;padding:7px 12px;border-radius:999px;background:rgba(120,160,255,.14);border:1px solid rgba(140,175,255,.28)}
+  .hero .home:hover{background:rgba(120,160,255,.24)}
+  .hero h1{font-size:clamp(30px,7vw,44px);margin:22px 0 8px;letter-spacing:-1px;font-weight:800;background:linear-gradient(90deg,#fff 0%,#cfe0ff 60%,#8ab8ff 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .hero p{color:#c8d3ea;margin:0;font-size:15px;line-height:1.6}
+  .nums{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:16px;font-size:13px;color:#9fb3da}
+  .nums b{display:block;font-size:24px;color:#fff;font-weight:800;letter-spacing:-.5px;font-variant-numeric:tabular-nums}
+  .hero::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:40px;background:linear-gradient(to bottom,rgba(244,246,249,0),var(--bg))}
+  .fade{opacity:0;transform:translateY(12px);animation:up .7s cubic-bezier(.2,.7,.2,1) forwards}
+  .d1{animation-delay:.05s}.d2{animation-delay:.18s}.d3{animation-delay:.3s}
+  @keyframes up{to{opacity:1;transform:none}}
+  .wrap{position:relative;z-index:1;padding-top:6px}
+  @media (max-width:700px){ .hero .hin{padding-bottom:70px} }
+  nav.tabs{background:rgba(244,246,249,.85);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+  nav.tabs a{border-radius:12px;box-shadow:0 1px 2px rgba(16,24,40,.05);transition:background .2s,transform .15s}
+  nav.tabs a.on{box-shadow:0 6px 16px -6px rgba(47,111,223,.6)}
+  .item{position:relative;border-radius:14px;box-shadow:0 1px 2px rgba(16,24,40,.04),0 6px 18px -12px rgba(16,24,40,.18);transition:transform .22s,box-shadow .22s,border-color .22s;overflow:hidden}
+  .item::after{content:"→";position:absolute;right:14px;top:12px;color:var(--accent);font-weight:700;opacity:0;transform:translateX(-6px);transition:opacity .2s,transform .2s}
+  .item::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:linear-gradient(#5b8cff,#2f6fdf);opacity:0;transition:opacity .2s}
+  @media (hover:hover){ a.item:hover{transform:translateY(-3px);border-color:#c5d5f5;box-shadow:0 2px 4px rgba(16,24,40,.05),0 16px 30px -14px rgba(47,111,223,.4)} a.item:hover::after{opacity:1;transform:none} a.item:hover::before{opacity:1} }
+  .item h3{padding-right:18px}
+  .show .item,.part.show .item{animation:pop .45s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--i,0) * 30ms)}
+  @keyframes pop{from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:none}}
+  .ph{border-left:0;padding-left:0;display:flex;align-items:center;gap:8px}
+  .ph::before{content:"";width:10px;height:10px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#9cc2ff,#2f6fdf);box-shadow:0 0 0 4px rgba(47,111,223,.15)}
+  .chips a{transition:background .2s,transform .15s}
+  @media (prefers-reduced-motion:reduce){ .fade,.show .item,.part.show .item{animation:none;opacity:1;transform:none} }
 </style>
 </head>
 <body>
+<header class="hero">
+  <canvas id="sky" aria-hidden="true"></canvas>
+  <div class="hin">
+    <a class="home" href="/">← JET Physics 처음 화면</a>
+    <h1 class="fade d1">물리 수업 실험실</h1>
+    <p class="fade d2">시뮬레이션으로 보고, 휴대폰 센서로 재고, 문제로 확인해요.</p>
+    <div class="nums fade d3"><span><b data-n="55">55</b>시뮬레이션</span><span><b data-n="8">8</b>측정 도구</span><span><b data-n="5039">5,039</b>기출문제</span></div>
+  </div>
+</header>
 <div class="wrap">
-  <header>
-    <h1>물리 수업 실험실</h1>
-    <p>시뮬레이션으로 보고, 휴대폰 센서로 재고, 문제로 확인해요.</p>
-  </header>
 
   <nav class="tabs">
     <a href="#sim">시뮬레이션</a>
@@ -55,9 +99,12 @@
   <section id="sim">
     <h2>시뮬레이션</h2>
     <p class="desc">값을 바꾸고 직접 조작하면서 현상을 관찰해요.</p>
-    <div class="chips"><a href="#mech">역학과 열역학 13</a><a href="#em">전자기학 10</a><a href="#wave">빛과 파동 8</a><a href="#modern">현대물리 10</a></div>
+    <div class="seg" id="viewMode"><button type="button" data-v="subj">과목별 보기</button><button type="button" data-v="topic">주제별 보기</button></div>
+    <div class="chips" id="subj"><a href="#s-phys">물리학</a><a href="#s-mech">역학과 에너지</a><a href="#s-emq">전자기와 양자</a><a href="#s-adv">고급 물리학</a></div>
+    <div class="chips" id="byTopic"><a href="#mech">역학과 열역학</a><a href="#em">전자기학</a><a href="#wave">빛과 파동</a><a href="#modern">현대물리</a></div>
+    <div id="bySubj"></div>
     <div class="part" id="mech">
-      <h3 class="ph">역학과 열역학 <span>13</span></h3>
+      <h3 class="ph">역학과 열역학 <span>16</span></h3>
       <p class="desc">힘과 운동, 운동량과 에너지, 열과 열기관</p>
       <div class="grid">
         <a class="item" href="sim/accel/">
@@ -76,6 +123,14 @@
           <h3>돌림힘과 평형</h3>
           <p>저울대와 두 받침 위의 막대로 돌림힘의 평형과 받침의 힘을 구해요.</p>
         </a>
+        <a class="item" href="sim/rotation/">
+          <h3>회전 운동과 각운동량</h3>
+          <p>고리·원판·구를 굴려 회전 관성을 비교하고, 회전 의자에서 각운동량 보존을 확인해요.</p>
+        </a>
+        <a class="item" href="sim/precession/">
+          <h3>팽이와 세차 운동</h3>
+          <p>자이로스코프의 세차 운동, 회전 의자와 자전거 바퀴</p>
+        </a>
         <a class="item" href="sim/projectile/">
           <h3>포물선 운동</h3>
           <p>처음 속력과 각도를 바꾸며 궤적, 속도 성분, 역학적 에너지를 관찰해요.</p>
@@ -91,6 +146,10 @@
         <a class="item" href="sim/collision/">
           <h3>일차원 충돌과 운동량 보존</h3>
           <p>두 수레의 충돌과 분리에서 운동량의 합과 서로 주고받는 힘을 비교해요.</p>
+        </a>
+        <a class="item" href="sim/collide2d/">
+          <h3>평면 충돌과 질량 중심</h3>
+          <p>비스듬한 충돌에서 운동량 벡터의 합과 질량 중심을 확인하고, 분열하는 포탄의 질량 중심을 따라가요.</p>
         </a>
         <a class="item" href="sim/energy/">
           <h3>역학적 에너지 보존</h3>
@@ -115,7 +174,7 @@
       </div>
     </div>
     <div class="part" id="em">
-      <h3 class="ph">전자기학 <span>10</span></h3>
+      <h3 class="ph">전자기학 <span>16</span></h3>
       <p class="desc">전기장과 회로, 자성체, 전류와 자기장, 전자기 유도</p>
       <div class="grid">
         <a class="item" href="sim/charging/">
@@ -126,13 +185,25 @@
           <h3>전기장과 전기력선</h3>
           <p>전하를 배치하며 전기력선과 등전위선을 보고, 전기장 세기와 전위를 측정해요.</p>
         </a>
+        <a class="item" href="sim/gauss/">
+          <h3>가우스 법칙과 도체</h3>
+          <p>가우스 면을 지나는 전기 선속과 감싼 전하를 비교하고, 도체 속 전기장과 정전기 차폐, 대칭을 이용한 전기장을 확인해요.</p>
+        </a>
         <a class="item" href="sim/circuit/">
           <h3>저항의 직렬·병렬 회로</h3>
           <p>전구의 밝기, 전압, 전류, 소비 전력을 비교하고 멀티탭 과부하를 체험해요.</p>
         </a>
+        <a class="item" href="sim/kirchhoff/">
+          <h3>키르히호프 법칙</h3>
+          <p>전지 두 개와 저항 세 개 회로의 전류를 구하고, 휘트스톤 브리지의 균형으로 미지 저항을 재요.</p>
+        </a>
         <a class="item" href="sim/capacitor/">
           <h3>축전기와 인덕터 회로</h3>
           <p>축전기의 충전·방전과 LC 회로의 에너지 전환을 관찰해요.</p>
+        </a>
+        <a class="item" href="sim/rlc/">
+          <h3>교류 회로와 공진</h3>
+          <p>저항·코일·축전기의 위상과 리액턴스를 비교하고, RLC 회로의 공진과 라디오 튜닝을 확인해요.</p>
         </a>
         <a class="item" href="sim/magnet/">
           <h3>자성체와 자기 구역</h3>
@@ -141,6 +212,10 @@
         <a class="item" href="sim/bfield/">
           <h3>전류에 의한 자기장</h3>
           <p>직선 도선, 원형 도선, 솔레노이드 주위의 자기장을 나침반으로 확인해요.</p>
+        </a>
+        <a class="item" href="sim/bfield3d/">
+          <h3>전류가 만드는 자기장 (입체)</h3>
+          <p>직선 도선, 원형 고리, 솔레노이드 둘레의 자기력선을 입체로 돌려 보며 오른손 법칙을 확인해요.</p>
         </a>
         <a class="item" href="sim/lorentz/">
           <h3>로런츠 힘</h3>
@@ -158,10 +233,18 @@
           <h3>전자기 유도</h3>
           <p>자석과 코일, 변압기·무선 충전, 자기 브레이크에서 유도 전류를 관찰해요.</p>
         </a>
+        <a class="item" href="sim/emwave/">
+          <h3>전자기파</h3>
+          <p>서로 수직으로 진동하며 나아가는 전기장과 자기장을 입체로 돌려 보고, 편광과 스펙트럼을 살펴봐요.</p>
+        </a>
+        <a class="item" href="sim/maxwell/">
+          <h3>맥스웰 방정식</h3>
+          <p>전기장·자기장의 가우스 법칙, 패러데이 법칙, 앙페르-맥스웰 법칙의 뜻을 입체 그림으로 돌려 보며 이해해요.</p>
+        </a>
       </div>
     </div>
     <div class="part" id="wave">
-      <h3 class="ph">빛과 파동 <span>8</span></h3>
+      <h3 class="ph">빛과 파동 <span>9</span></h3>
       <p class="desc">파동의 성질, 소리, 빛의 굴절·간섭·편광</p>
       <div class="grid">
         <a class="item" href="sim/wave/">
@@ -192,6 +275,10 @@
           <h3>이중 슬릿과 회절</h3>
           <p>빛의 간섭과 회절, 얇은 막 간섭, 전자·광자를 하나씩 보내는 실험을 해요.</p>
         </a>
+        <a class="item" href="sim/michelson/">
+          <h3>마이컬슨 간섭계</h3>
+          <p>거울을 나노미터씩 밀며 지나가는 간섭무늬를 세어 파장을 구하고, 중력파 검출기(LIGO)의 원리를 살펴봐요.</p>
+        </a>
         <a class="item" href="sim/polarization/">
           <h3>빛의 편광</h3>
           <p>편광판을 돌려 빛의 밝기를 보고, 액정 화면(LCD)의 원리를 확인해요.</p>
@@ -199,12 +286,16 @@
       </div>
     </div>
     <div class="part" id="modern">
-      <h3 class="ph">현대물리 <span>10</span></h3>
+      <h3 class="ph">현대물리 <span>14</span></h3>
       <p class="desc">빛과 물질의 이중성, 원자와 반도체, 양자 기술, 상대성 이론</p>
       <div class="grid">
         <a class="item" href="sim/photoelectric/">
           <h3>광전 효과</h3>
           <p>빛의 진동수와 세기, 금속의 종류를 바꾸며 광전자가 튀어나오는 조건을 찾아요.</p>
+        </a>
+        <a class="item" href="sim/blackbody/">
+          <h3>흑체복사와 콤프턴 산란</h3>
+          <p>온도에 따른 흑체복사 곡선과 빈 법칙·자외선 파탄을 보고, X선이 전자와 부딪혀 파장이 길어지는 콤프턴 효과를 확인해요.</p>
         </a>
         <a class="item" href="sim/laser/">
           <h3>레이저와 유도 방출</h3>
@@ -234,9 +325,21 @@
           <h3>터널 효과</h3>
           <p>에너지보다 높은 장벽을 전자가 통과하는 확률과 주사 터널링 현미경의 원리를 봐요.</p>
         </a>
+        <a class="item" href="sim/well/">
+          <h3>무한 퍼텐셜 우물</h3>
+          <p>상자에 갇힌 전자의 파동 함수와 양자화된 에너지, 위치 측정 확률, 양자점의 빛을 살펴봐요.</p>
+        </a>
+        <a class="item" href="sim/particles/">
+          <h3>기본 입자와 핵반응</h3>
+          <p>쿼크로 양성자·중성자·중간자를 만들고, 표준 모형의 기본 입자와 결합 에너지 곡선으로 핵융합·핵분열의 에너지를 확인해요.</p>
+        </a>
         <a class="item" href="sim/relativity/">
           <h3>빛 시계와 시간 팽창</h3>
           <p>움직이는 우주선의 빛 시계로 시간 팽창을, 우주선의 길이로 길이 수축을 확인해요.</p>
+        </a>
+        <a class="item" href="sim/spacetime/">
+          <h3>시공간 도표 (민코프스키)</h3>
+          <p>움직이는 관찰자의 시공간 축이 기울어지는 모습으로 로렌츠 변환과 동시성의 상대성, 쌍둥이 역설을 이해해요.</p>
         </a>
         <a class="item" href="sim/equivalence/">
           <h3>등가 원리와 블랙홀</h3>
@@ -303,22 +406,93 @@
   <footer>수업용 비영리 자료입니다.<br>© 2026 이정태. All Rights Reserved.</footer>
 </div>
 <script>
-// 탭을 누르면 그 내용만 보여 준다. 주소 끝의 #이름으로 상태를 기억해서, 시뮬레이션에서 '목록으로' 돌아오면 보던 탭이 다시 열린다.
+// 탭(시뮬레이션/측정 도구/연습문제)과 과목 보기. 주소 끝의 #이름으로 상태를 기억해서, 시뮬레이션에서 '목록으로' 돌아오면 보던 화면이 다시 열린다.
+// 과목 보기는 아래 SUBJ 표대로 '주제별 전체'의 카드를 복사해 늘어놓는다. 한 시뮬레이션이 여러 과목에 나올 수 있다.
 (function () {
-  var secs = ['sim', 'tools', 'practice'], parts = ['mech', 'em', 'wave', 'modern'], lastPart = 'mech';
+  var SUBJ = {
+    'phys': ['물리학', [
+      ['힘과 에너지', ['torque', 'accel', 'pulley', 'forces', 'collision', 'energy', 'engine', 'collide2d']],
+      ['전기와 자기', ['efield', 'circuit', 'capacitor', 'magnet', 'bfield', 'motor', 'induction', 'generator', 'bfield3d']],
+      ['빛과 물질', ['slit', 'optics', 'photoelectric', 'spectrum', 'rutherford', 'diode', 'relativity', 'spacetime']]]],
+    'mech': ['역학과 에너지', [
+      ['시공간과 운동', ['forces', 'projectile', 'circular', 'orbit', 'equivalence']],
+      ['열과 에너지', ['heating', 'gas', 'engine']],
+      ['탄성파와 소리', ['shm', 'wave', 'superposition', 'doppler', 'soundinterf', 'standing']]]],
+    'emq': ['전자기와 양자', [
+      ['전자기적 상호작용', ['efield', 'gauss', 'charging', 'bfield', 'lorentz', 'induction', 'generator', 'capacitor', 'rlc', 'diode', 'kirchhoff', 'maxwell', 'bfield3d']],
+      ['빛과 정보 통신', ['slit', 'optics', 'polarization', 'photoelectric', 'laser', 'emwave']],
+      ['양자와 미시세계', ['qubit', 'tunnel', 'well', 'atom', 'rutherford', 'spectrum', 'blackbody', 'particles']]]],
+    'adv': ['고급 물리학', [
+      ['역학', ['projectile', 'collision', 'energy', 'rotation', 'orbit', 'gas', 'engine', 'collide2d', 'precession']],
+      ['전자기학', ['efield', 'gauss', 'capacitor', 'bfield', 'induction', 'emwave', 'circuit', 'generator', 'rlc', 'kirchhoff', 'maxwell', 'bfield3d']],
+      ['광학', ['optics', 'slit', 'polarization', 'michelson']],
+      ['현대 물리', ['equivalence', 'relativity', 'photoelectric', 'atom', 'well', 'tunnel', 'blackbody', 'particles', 'spacetime']]]]
+  };
+  var secs = ['sim', 'tools', 'practice'], parts = ['mech', 'em', 'wave', 'modern'], view = '', KEY = 'home-view', last = { subj: 's-phys', topic: 'mech' };
+  var card = {}; document.querySelectorAll('.part .item').forEach(function (a) { var m = a.getAttribute('href').match(/sim\/([^/]+)\//); if (m) card[m[1]] = a; });
+  var box = document.getElementById('bySubj');
+  Object.keys(SUBJ).forEach(function (k) {
+    var wrap = document.createElement('div'); wrap.id = 's-' + k; wrap.className = 'part'; var n = 0;
+    SUBJ[k][1].forEach(function (ar, i) {
+      var h = document.createElement('h3'); h.className = 'ph'; h.innerHTML = ar[0] + ' <span>' + ar[1].length + '</span>'; if (i) h.style.marginTop = '22px'; wrap.appendChild(h);
+      var g = document.createElement('div'); g.className = 'grid'; g.style.marginTop = '8px';
+      ar[1].forEach(function (id) { if (card[id]) { g.appendChild(card[id].cloneNode(true)); n++; } }); wrap.appendChild(g); });
+    box.appendChild(wrap); });
+  function rd() { try { return localStorage.getItem(KEY) || ''; } catch (e) { return ''; } }
+  function wr(v) { try { localStorage.setItem(KEY, v); } catch (e) {} }
+  var all = parts.concat(Object.keys(SUBJ).map(function (k) { return 's-' + k; }));
   document.documentElement.classList.add('js');
   function show(id, keep) {
-    var sec = secs.indexOf(id) >= 0 ? id : 'sim'; if (parts.indexOf(id) >= 0) lastPart = id;
+    var sec = secs.indexOf(id) >= 0 ? id : 'sim';
+    if (all.indexOf(id) >= 0) view = id; else if (!view) view = all.indexOf(rd()) >= 0 ? rd() : 's-phys';
+    if (sec === 'sim') wr(view);
+    last[parts.indexOf(view) >= 0 ? 'topic' : 'subj'] = view; try { localStorage.setItem('home-last', JSON.stringify(last)); } catch (e) {}
     secs.forEach(function (k) { document.getElementById(k).classList.toggle('show', k === sec); });
-    parts.forEach(function (k) { document.getElementById(k).classList.toggle('show', k === lastPart); });
+    all.forEach(function (k) { document.getElementById(k).classList.toggle('show', k === view); });
+    var topic = parts.indexOf(view) >= 0;
+    document.getElementById('byTopic').classList.toggle('show', topic); document.getElementById('subj').classList.toggle('show', !topic);
+    document.querySelectorAll('#viewMode button').forEach(function (b) { b.classList.toggle('on', (b.dataset.v === 'topic') === topic); });
     document.querySelectorAll('nav.tabs a').forEach(function (a) { a.classList.toggle('on', a.getAttribute('href') === '#' + sec); });
-    document.querySelectorAll('.chips a').forEach(function (a) { a.classList.toggle('on', a.getAttribute('href') === '#' + lastPart); });
-    if (!keep) { try { history.replaceState(null, '', '#' + (sec === 'sim' ? lastPart : sec)); } catch (e) {} }
+    document.querySelectorAll('#subj a').forEach(function (a) { a.classList.toggle('on', a.getAttribute('href') === '#' + view); });
+    document.querySelectorAll('#byTopic a').forEach(function (a) { a.classList.toggle('on', a.getAttribute('href') === '#' + view); });
+    if (!keep) { try { history.replaceState(null, '', '#' + (sec === 'sim' ? view : sec)); } catch (e) {} }
   }
   document.querySelectorAll('nav.tabs a, .chips a').forEach(function (a) {
     a.addEventListener('click', function (e) { e.preventDefault(); show(a.getAttribute('href').slice(1)); }); });
+  try { var L0 = JSON.parse(localStorage.getItem('home-last') || 'null'); if (L0 && L0.subj && L0.topic) last = L0; } catch (e) {}
+  document.querySelectorAll('#viewMode button').forEach(function (b) { b.addEventListener('click', function () { show(last[b.dataset.v]); }); });
   window.addEventListener('hashchange', function () { show(location.hash.slice(1), true); });
   show(location.hash.slice(1), true); if (location.hash) window.scrollTo(0, 0);
+  document.querySelectorAll('.grid').forEach(function (g) { Array.prototype.forEach.call(g.children, function (c, i) { c.style.setProperty('--i', Math.min(i, 16)); }); });
+})();
+// 위쪽 밤하늘: 반짝이는 별 + 흐르는 전자기파(전기장·자기장) + 가끔 지나가는 별똥별
+(function () {
+  var cv = document.getElementById('sky'); if (!cv || !cv.getContext) return;
+  var ctx = cv.getContext('2d'), still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches, W = 0, H = 0, stars = [], shoot = null;
+  function resize() { var d = Math.min(2, window.devicePixelRatio || 1), r = cv.getBoundingClientRect(); W = r.width; H = r.height; cv.width = W * d; cv.height = H * d; ctx.setTransform(d, 0, 0, d, 0, 0);
+    stars = []; for (var i = 0, n = Math.round(W * H / 2400); i < n; i++) stars.push([Math.random(), Math.random(), Math.random(), Math.random() * 6.28]); }
+  window.addEventListener('resize', resize); resize();
+  // 숫자가 0부터 올라가기
+  document.querySelectorAll('.nums b').forEach(function (b) { var n = +b.dataset.n, t0 = performance.now() + 300;
+    if (still) return; (function f(now) { var k = Math.min(1, Math.max(0, (now - t0) / 1100)); k = 1 - Math.pow(1 - k, 3); b.textContent = Math.round(n * k).toLocaleString('ko-KR'); if (k < 1) requestAnimationFrame(f); })(t0); });
+  function frame(now) {
+    var t = now / 1000; ctx.clearRect(0, 0, W, H);
+    for (var i = 0; i < stars.length; i++) { var s = stars[i], a = .2 + .6 * (.5 + .5 * Math.sin(t * (.6 + s[2]) + s[3])) * (.4 + .6 * s[2]);
+      ctx.fillStyle = 'rgba(220,232,255,' + a.toFixed(3) + ')'; var z = s[2] > .88 ? 1.8 : 1.1; ctx.fillRect(s[0] * W, s[1] * H, z, z); }
+    // 전자기파: 진행 방향은 오른쪽, E(파랑)와 B(하늘색, 비스듬히)가 서로 수직
+    var wide = W > 700, left = Math.max(0, (W - 900) / 2 + 16), y0 = wide ? H * .45 : H - 34, A = wide ? Math.min(34, H * .14) : 11, k = 2 * Math.PI / Math.max(wide ? 220 : 120, W * .28), x0 = wide ? Math.min(W * .62, left + 480) : 0;
+    function wave(col, amp, tilt, lw) { ctx.beginPath(); for (var x = x0; x <= W + 4; x += 4) { var ph = k * x - t * 2.2, y = y0 - amp * Math.sin(ph) * (1 - tilt) , xx = x + amp * Math.sin(ph) * tilt * .6;
+        var fadeIn = Math.min(1, (x - x0) / 120); y = y0 + (y - y0) * fadeIn; x === x0 ? ctx.moveTo(xx, y) : ctx.lineTo(xx, y); } ctx.strokeStyle = col; ctx.lineWidth = lw; ctx.stroke(); }
+    ctx.strokeStyle = 'rgba(160,190,255,.18)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(W, y0); ctx.stroke();
+    wave('rgba(122,170,255,.55)', A * .7, .55, 1.6);
+    wave('rgba(170,205,255,.9)', A, 0, 2.2);
+    // 별똥별
+    if (!shoot && Math.random() < .004) shoot = { x: Math.random() * W * .7 + W * .2, y: Math.random() * H * .3, t: t };
+    if (shoot) { var u = (t - shoot.t) / .9; if (u > 1) shoot = null; else { var sx = shoot.x - u * 160, sy = shoot.y + u * 70, g = ctx.createLinearGradient(sx, sy, sx + 60, sy - 26);
+      g.addColorStop(0, 'rgba(255,255,255,' + (1 - u) + ')'); g.addColorStop(1, 'rgba(255,255,255,0)'); ctx.strokeStyle = g; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(sx + 60, sy - 26); ctx.stroke(); } }
+    if (!still) requestAnimationFrame(frame);
+  }
+  if (still) frame(3000); else requestAnimationFrame(frame);
 })();
 </script>
 </body>

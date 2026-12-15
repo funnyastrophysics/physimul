@@ -5,7 +5,7 @@ description: 기출문제를 시뮬레이션·성취기준에 다시 연결하�
 
 # 기출문제 재편성
 
-먼저 README.md의 4절(기출문제를 만드는 방법)을 읽는다.
+먼저 docs/기출문제.md(3절 만드는 방법, 7절 꼭 알아 둘 점)를 읽는다.
 
 ## 준비 (작업 공간이 새로 시작되면 practice-src가 비어 있다)
 1. 선생님께 받은 압축 파일 2개(물리Ⅰ, 물리Ⅱ)를 새 폴더에 푼다. 각 압축 안의 세 폴더(문제, 정답, 해설)를 `<원본>/p1/d1`, `d2`, `d3`(물리Ⅱ는 p2)로 옮긴다. 폴더 이름이 깨져 보이면 안의 파일 이름(p1_2026_11.pdf)과 내용으로 구별한다.
@@ -30,6 +30,6 @@ PRACTICE_CODE=<수업코드> node src/practice/encrypt.js
 - 선생님 검토용 표가 필요하면 CSV로 만들어 전달하되 저장소에는 올리지 않는다(.gitignore에 있음).
 - 커밋하고 push.
 
-## 지금 남은 일 (README 5절 ②)
+## 지금 남은 일 (docs/기출문제.md 6절)
 - pulley, superposition, generator에 문항 옮기기 (accel, wave·soundinterf·standing, induction에서)
 - 판단이 갈리는 곳은 선생님 결정을 받는다: 물리Ⅰ 출처 전자기 유도, 전기장, 열기관

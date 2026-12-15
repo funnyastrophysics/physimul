@@ -1,0 +1,98 @@
+마이컬슨 간섭계
+  <h1>마이컬슨 간섭계</h1>
+  <p class="hint" id="hintTxt"></p>
+  <div class="card">
+    <div class="tabs" id="tabs">
+      <button data-m="mi">간섭계</button>
+      <button data-m="gw">중력파 검출</button>
+    </div>
+    <canvas id="sim" style="height:380px;border-radius:8px;background:#141a28"></canvas>
+    <div class="row m-mi"><button class="b primary" id="moveB">거울 천천히 밀기</button><button class="b" id="zeroB">무늬 세기 0부터</button></div>
+    <div class="row m-gw"><button class="b primary" id="gwB">중력파 보내기</button></div>
+    <div class="stats" id="stats"></div>
+  </div>
+  <div class="card">
+    <div class="sl m-mi"><div class="top"><span>빛의 파장 λ</span><b id="lV"></b></div>
+      <input type="range" id="lS" min="400" max="700" step="1" value="633"><div class="range"><span>400 nm</span><span>700 nm</span></div></div>
+    <div class="sl m-mi"><div class="top"><span>움직이는 거울의 위치 d</span><b id="dV"></b></div>
+      <input type="range" id="dS" min="0" max="3000" step="1" value="0"><div class="range"><span>0</span><span>3000 nm</span></div></div>
+    <p class="note" id="noteTxt"></p>
+  </div>
+---SCRIPT---
+const S = $('sim'); let s; const rs = () => { s = fitCanvas(S); }; window.addEventListener('resize', rs);
+const PALE = '#c9d2e3', DIM = '#8d97aa';
+let mode, moving = false, d0 = 0, gw = null, tg = 0, hist = [];
+bindLabels({ lS: ['lV', v => v + ' nm'], dS: ['dV', v => v + ' nm'] });
+const lam = () => +$('lS').value, dd = () => +$('dS').value;
+$('moveB').addEventListener('click', () => { moving = !moving; $('moveB').textContent = moving ? '멈추기' : '거울 천천히 밀기'; });
+$('zeroB').addEventListener('click', () => { d0 = dd(); });
+$('lS').addEventListener('input', () => { d0 = dd(); });
+const D0 = 2e5;   // 두 팔의 기본 길이 차 (nm) — 고리 무늬가 여러 개 보이도록
+
+function mirror(ctx, x, y, ang, len){ const ux = Math.cos(ang), uy = Math.sin(ang); line(ctx, [[x - ux * len, y - uy * len], [x + ux * len, y + uy * len]], '#dfe6f2', 4); }
+function beam(ctx, pts, col, w){ ctx.globalAlpha = 0.85; line(ctx, pts, col, w || 3); ctx.globalAlpha = 1; }
+
+function drawMI(dt){
+  if (moving){ $('dS').value = Math.min(3000, dd() + dt * 120); $('dS').dispatchEvent(new Event('input')); if (dd() >= 3000){ moving = false; $('moveB').textContent = '거울 천천히 밀기'; } }
+  const { ctx, W, H } = s, L = lam(), col = rgbCss(lamRGB(L)), d = dd();
+  const by = 96, bx = W * 0.42, x0 = 16, m1y = 22, m2x = W - 40 + (d / L) * 2, sy = 176;
+  // 빔
+  beam(ctx, [[x0 + 30, by], [bx, by]], col, 4);
+  beam(ctx, [[bx, by], [bx, m1y]], col, 3); beam(ctx, [[bx, by], [m2x, by]], col, 3);
+  beam(ctx, [[bx, by], [bx, sy]], col, 4);
+  // 부품
+  ctx.fillStyle = '#5b6475'; ctx.fillRect(x0, by - 10, 30, 20); T(ctx, '레이저', x0 + 15, by + 22, { color: DIM, size: 10 });
+  line(ctx, [[bx - 14, by + 14], [bx + 14, by - 14]], 'rgba(200,220,255,0.9)', 3); T(ctx, '반투명 거울', bx - 18, by + 26, { color: DIM, size: 10, align: 'right' });
+  mirror(ctx, bx, m1y, 0, 22); T(ctx, '고정 거울 M₁', bx + 30, m1y, { color: PALE, size: 11, align: 'left' });
+  mirror(ctx, m2x, by, Math.PI / 2, 22); T(ctx, '움직이는 거울 M₂', m2x - 6, by + 34, { color: PALE, size: 11, align: 'right' }); arrow(ctx, m2x + 6, by - 30, m2x + 22, by - 30, PALE, 1.5, 6);
+  line(ctx, [[bx - 30, sy], [bx + 30, sy]], '#9aa3b2', 3); T(ctx, '스크린', bx + 36, sy, { color: DIM, size: 10, align: 'left' });
+  // 스크린 무늬 (마주 본 모습)
+  const cx = W * 0.3, cy = H * 0.7, R = Math.min(W * 0.25, H * 0.22), img = ctx.createImageData(2 * R | 0, 2 * R | 0), dpr = 1, rgb = lamRGB(L);
+  const th = 0.12, ph0 = 2 * Math.PI * 2 * (D0 + d) / L;
+  for (let j = 0; j < img.height; j++) for (let i = 0; i < img.width; i++){ const r = Math.hypot(i - R, j - R) / R; const k = (j * img.width + i) * 4; if (r > 1){ img.data[k + 3] = 0; continue; }
+    const a = r * th, I = Math.pow(Math.cos(ph0 * Math.cos(a) / 2), 2); img.data[k] = 255 * rgb[0] * I; img.data[k + 1] = 255 * rgb[1] * I; img.data[k + 2] = 255 * rgb[2] * I; img.data[k + 3] = 255; }
+  const tmp = document.createElement('canvas'); tmp.width = img.width; tmp.height = img.height; tmp.getContext('2d').putImageData(img, 0, 0);
+  ctx.drawImage(tmp, cx - R, cy - R, 2 * R, 2 * R); ctx.strokeStyle = '#5b6475'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(cx, cy, R, 0, 7); ctx.stroke();
+  T(ctx, '스크린에 보이는 무늬', cx, cy + R + 14, { color: PALE, size: 11 });
+  // 오른쪽: 가운데 밝기와 지나간 무늬 수
+  const Ic = Math.pow(Math.cos(ph0 / 2), 2), N = Math.floor(Math.abs(2 * (d - d0)) / L + 1e-6);
+  const gx = W * 0.64, gw2 = W - gx - 14, gy = cy - R, gh = 2 * R;
+  ctx.strokeStyle = '#5b6475'; ctx.lineWidth = 1; ctx.strokeRect(gx, gy, gw2, gh);
+  const pts = []; for (let i = 0; i <= 100; i++){ const dv = d - 0.75 * L + i / 100 * 1.5 * L; pts.push([gx + i / 100 * gw2, gy + gh - Math.pow(Math.cos(Math.PI * 2 * (D0 + dv) / L), 2) * gh * 0.9 - 4]); } line(ctx, pts, col, 2);
+  line(ctx, [[gx + gw2 / 2, gy], [gx + gw2 / 2, gy + gh]], PALE, 1, true); ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(gx + gw2 / 2, gy + gh - Ic * gh * 0.9 - 4, 5, 0, 7); ctx.fill();
+  T(ctx, '가운데 밝기', gx + gw2 / 2, gy - 10, { color: PALE, size: 11 }); T(ctx, '거울 위치 d →', gx + gw2 / 2, gy + gh + 14, { color: DIM, size: 10 });
+  setStats([['거울을 민 거리 Δd', fmt(d - d0, 0) + ' nm'], ['경로차의 변화 2Δd', fmt(2 * (d - d0), 0) + ' nm', BLUE], ['지나간 무늬 수 N', N + '개', ORANGE], ['N으로 구한 파장 λ = 2Δd/N', N ? fmt(2 * Math.abs(d - d0) / N, 0) + ' nm' : '—', GREEN]]);
+}
+
+// ── 중력파 검출 ──
+function drawGW(dt){
+  tg += dt; if (gw) gw.t += dt;
+  const { ctx, W, H } = s, amp = gw && gw.t < 4 ? 0.12 * Math.sin(Math.PI * gw.t / 4) ** 2 : 0, ws = Math.sin(gw ? gw.t * 2 * Math.PI * 1.2 : 0) * amp;
+  const ox = 46, oy = H * 0.62, Lx = (W - 110) * (1 + ws), Ly = (H * 0.5) * (1 - ws);
+  const col = '#ff6b6b';
+  beam(ctx, [[ox, oy], [ox + Lx, oy]], col, 2.5); beam(ctx, [[ox, oy], [ox, oy - Ly]], col, 2.5);
+  // 팔(진공관)
+  ctx.strokeStyle = 'rgba(201,210,227,0.3)'; ctx.lineWidth = 12; ctx.beginPath(); ctx.moveTo(ox, oy); ctx.lineTo(ox + Lx, oy); ctx.moveTo(ox, oy); ctx.lineTo(ox, oy - Ly); ctx.stroke();
+  mirror(ctx, ox + Lx, oy, Math.PI / 2, 14); mirror(ctx, ox, oy - Ly, 0, 14); line(ctx, [[ox - 10, oy + 10], [ox + 10, oy - 10]], 'rgba(200,220,255,0.9)', 3);
+  T(ctx, '팔 길이 4 km', ox + Lx / 2, oy + 22, { color: PALE, size: 11 }); T(ctx, '4 km', ox + 22, oy - Ly / 2, { color: PALE, size: 11, align: 'left' });
+  // 지나가는 중력파(물결 무늬)
+  if (gw && gw.t < 4){ ctx.strokeStyle = 'rgba(111,177,255,0.35)'; ctx.lineWidth = 2; for (let k = 0; k < 4; k++){ const r = ((gw.t * 120 + k * 60) % 300); ctx.beginPath(); ctx.arc(W * 0.6, -60, r + 80, 0.3, 2.8); ctx.stroke(); } }
+  // 검출기 밝기
+  const I = Math.min(1, (ws / 0.12) ** 2); if (!hist.length || tg - hist[hist.length - 1][0] > 0.03){ hist.push([tg, I]); if (hist.length > 160) hist.shift(); }
+  const gx = W * 0.5, gy = H - 64, gw2 = W - gx - 12, gh = 50;
+  ctx.strokeStyle = '#5b6475'; ctx.lineWidth = 1; ctx.strokeRect(gx, gy, gw2, gh);
+  line(ctx, hist.map(([t0, v], i) => [gx + i / 160 * gw2, gy + gh - v * gh * 0.9 - 3]), '#ffd166', 1.8);
+  T(ctx, '검출기에 오는 빛의 세기', gx + gw2 / 2, gy - 10, { color: PALE, size: 11 });
+  T(ctx, '(길이 변화는 실제보다 10¹⁷배쯤 크게 그림)', W / 2, 14, { color: DIM, size: 11 });
+  setStats([['팔 길이', '4 km (LIGO)'], ['중력파로 바뀌는 팔 길이', '약 10⁻¹⁸ m', ORANGE], ['상태', gw && gw.t < 4 ? '중력파 지나가는 중: 한 팔은 늘고 다른 팔은 줄어듦' : '조용함: 두 빛이 상쇄되어 어두움', BLUE]]);
+}
+$('gwB').addEventListener('click', () => { gw = { t: 0 }; });
+
+function draw(dt){ const { ctx, W, H } = s; ctx.clearRect(0, 0, W, H); if (mode === 'mi') drawMI(dt); else drawGW(dt); }
+const TEXT = {
+  mi: ['반투명 거울에서 둘로 나뉜 빛이 두 거울에서 반사되어 다시 만나 간섭합니다. 거울 M₂를 조금씩 밀면서 무늬가 어떻게 변하는지, 무늬가 몇 개 지나가는지 세어 보세요.',
+    '마이컬슨 간섭계는 빛을 반투명 거울로 둘로 나누어 서로 다른 길로 보낸 뒤 다시 합쳐 간섭시키는 장치입니다. 움직이는 거울을 Δd만큼 밀면 그 팔을 빛이 왕복하므로 경로차가 2Δd만큼 바뀌고, 경로차가 파장 λ만큼 바뀔 때마다 무늬가 하나씩 지나갑니다. 따라서 지나간 무늬의 수 N을 세면 λ = 2Δd/N으로 빛의 파장을 구할 수 있고, 반대로 파장을 알면 나노미터 수준의 아주 작은 길이 변화를 잴 수 있습니다. 1887년 마이컬슨과 몰리는 이 장치로 빛의 속력이 방향에 따라 달라지지 않음을 보였고, 이는 특수 상대성 이론의 바탕이 되었습니다. 스크린의 고리 무늬는 기울어져 들어오는 빛일수록 경로차가 조금씩 달라서 생깁니다.'],
+  gw: ['L자 모양의 거대한 간섭계에 중력파가 지나가면 어떤 일이 생기는지 보세요. 중력파 보내기를 누르세요.',
+    '중력파는 질량이 큰 천체(블랙홀이나 중성자별의 쌍)가 서로 돌다 합쳐질 때 시공간 자체가 출렁이며 빛의 속력으로 퍼져 나가는 파동입니다. 중력파가 지나가면 한 방향의 길이는 늘어나고 그에 수직인 방향의 길이는 줄어들기를 반복합니다. LIGO는 팔 길이가 4 km인 마이컬슨 간섭계로, 평소에는 두 빛이 상쇄 간섭하여 검출기가 어둡도록 맞추어 두었다가, 중력파 때문에 두 팔의 길이가 약 10⁻¹⁸ m(양성자 지름의 1000분의 1)만큼 달라지면 생기는 아주 작은 밝기 변화를 잡아냅니다. 2015년 처음으로 중력파를 직접 검출하였고, 이 공로로 2017년 노벨 물리학상이 수여되었습니다.'] };
+setupTabs(m => { mode = m; $('hintTxt').textContent = TEXT[m][0]; $('noteTxt').textContent = TEXT[m][1]; rs(); });
+loop(draw);

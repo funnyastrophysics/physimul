@@ -49,6 +49,7 @@
       <button data-m="refr" class="on">빛의 굴절</button>
       <button data-m="lens">렌즈</button>
       <button data-m="mirror">거울</button>
+      <button data-m="instr">광학 기구</button>
     </div>
     <canvas id="sim"></canvas>
     <div class="stats" id="stats"></div>
@@ -83,6 +84,14 @@
         <select id="mirS"><option value="1">오목 거울</option><option value="-1">볼록 거울</option></select></div>
       <div class="sl"><div class="top"><span>초점 거리</span><b id="fV"></b></div>
         <input type="range" id="fS" min="6" max="20" step="1" value="10"><div class="range"><span>6 cm</span><span>20 cm</span></div></div>
+    </div>
+    <div class="controls m-instr hide">
+      <div class="sl"><div class="top"><span>광학 기구</span></div>
+        <select id="instS"><option value="mic">현미경</option><option value="tel">망원경 (케플러식)</option></select></div>
+      <div class="sl"><div class="top"><span>대물렌즈의 초점 거리</span><b id="foV"></b></div>
+        <input type="range" id="foS" min="3" max="30" step="1" value="4"><div class="range"><span id="foA">3 cm</span><span id="foB">30 cm</span></div></div>
+      <div class="sl"><div class="top"><span>접안렌즈의 초점 거리</span><b id="feV"></b></div>
+        <input type="range" id="feS" min="3" max="10" step="0.5" value="6"><div class="range"><span>3 cm</span><span>10 cm</span></div></div>
     </div>
     <p class="note" id="noteTxt"></p>
   </div>
@@ -238,24 +247,63 @@
       '굴절률이 큰 매질로 들어갈수록 빛은 법선 쪽으로 더 많이 꺾입니다. 두 매질이 같으면 sin(입사각) ÷ sin(굴절각)의 값은 입사각과 관계없이 일정합니다. 광섬유와 내시경은 전반사를 이용합니다.'],
     lens: ['물체에서 나온 세 광선을 따라가 상이 생기는 위치를 찾으세요. ① 광축에 나란한 광선, ② 렌즈 중심을 지나는 광선, ③ 초점을 지나는(오목 렌즈는 초점을 향하는) 광선입니다.',
       '실선 광선이 실제로 모이는 곳에 실상이, 점선(광선의 연장선)이 모이는 곳에 허상이 생깁니다. 볼록 렌즈에서 물체가 초점 안쪽에 있으면 바로 선 확대된 허상(돋보기)이 생깁니다. 반도체 제작의 포토리소그래피는 렌즈로 회로 무늬를 축소해 웨이퍼에 새깁니다.'],
+    instr: ['볼록 렌즈 두 개로 된 광학 기구입니다. 현미경과 망원경을 바꿔 보며 대물렌즈가 만든 상(실상)을 접안렌즈가 다시 확대하는 과정을 광선으로 따라가 보세요.',
+      '현미경은 초점 거리가 짧은 대물렌즈로 가까운 물체의 확대된 실상을 만들고, 이 실상을 접안렌즈(돋보기)로 다시 크게 확대한 허상을 봅니다. 전체 배율은 두 렌즈 배율의 곱입니다. 케플러식 망원경은 멀리서 오는 거의 평행한 빛을 초점 거리가 긴 대물렌즈로 모아 초점면에 실상을 만들고, 이를 접안렌즈로 보아 물체가 보이는 각을 키웁니다. 각배율은 대물렌즈와 접안렌즈 초점 거리의 비 fₒ/fₑ이며, 상은 뒤집혀 보입니다. 대물렌즈의 지름이 클수록 빛을 많이 모아 어두운 천체를 볼 수 있고 분해능도 좋아집니다.'],
     mirror: ['물체에서 나온 세 광선을 따라가 거울이 만드는 상의 위치를 찾으세요. ① 광축에 나란한 광선, ② 거울 중심(꼭짓점)으로 가는 광선, ③ 초점을 지나는(볼록 거울은 초점을 향하는) 광선입니다.',
       'F는 초점, C는 거울의 구심입니다. 오목 거울은 망원경, 손전등 반사경에, 볼록 거울은 넓은 범위를 보여 주는 도로 반사경, 자동차 사이드미러에 쓰입니다.'] };
   function setMode(m){
     mode = m;
     document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.m === m));
-    ['refr', 'lens', 'mirror'].forEach(k => document.querySelectorAll('.m-' + k).forEach(e => e.classList.add('hide')));
+    ['refr', 'lens', 'mirror', 'instr'].forEach(k => document.querySelectorAll('.m-' + k).forEach(e => e.classList.add('hide')));
     document.querySelectorAll('.m-' + m).forEach(e => e.classList.remove('hide'));
     $('hintTxt').textContent = TEXT[m][0]; $('noteTxt').textContent = TEXT[m][1];
     objX = -22; objH = 6;
   }
   document.querySelectorAll('#tabs button').forEach(b => b.addEventListener('click', () => setMode(b.dataset.m)));
-  function labels(){ $('aV').textContent = $('aS').value + '°'; $('fV').textContent = $('fS').value + ' cm'; }
+  function labels(){ $('aV').textContent = $('aS').value + '°'; $('fV').textContent = $('fS').value + ' cm'; $('foV').textContent = $('foS').value + ' cm'; $('feV').textContent = $('feS').value + ' cm'; }
+  ['foS', 'feS'].forEach(id => $(id).addEventListener('input', labels));
+  $('instS').addEventListener('change', () => { const tel = $('instS').value === 'tel'; $('foS').min = tel ? 12 : 3; $('foS').max = tel ? 30 : 8; $('foS').value = tel ? 24 : 4; $('foA').textContent = $('foS').min + ' cm'; $('foB').textContent = $('foS').max + ' cm'; labels(); });
+  $('foS').min = 3; $('foS').max = 8;
+  // ---------- 광학 기구: 볼록 렌즈 두 개 ----------
+  function drawInstr(){
+    const tel = $('instS').value === 'tel', fo = +$('foS').value, fe = +$('feS').value, dOm = fo * 1.25, diM = 1 / (1 / fo - 1 / dOm), y0 = H / 2;
+    const xO = tel ? 4 : dOm + 3, xE = tel ? xO + fo + fe : xO + diM + fe * 0.6, hvE = tel ? 5 : 1.5 * (diM / dOm) * 2.5, sc = Math.min(W / (xE + (tel ? 12 : 16)), (H / 2 - 16) / (hvE + 1)), X = x => x * sc + (tel ? 0 : 0), Y = y => y0 - y * sc;
+    const lensShape = (x, h, lab) => { ctx.fillStyle = 'rgba(120,170,230,0.25)'; ctx.strokeStyle = '#4a7fc1'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.ellipse(X(x), y0, 0.5 * sc, h * sc, 0, 0, 7); ctx.fill(); ctx.stroke(); txt(lab, X(x), Y(h) - 8, '#4a7fc1', 'center', 11, true); };
+    seg(0, y0, W, y0, '#9aa3b2', 1, true);
+    lensShape(xO, tel ? 5 : 4, '대물렌즈'); lensShape(xE, 4.5, '접안렌즈');
+    [[xO, fo, '#4a7fc1'], [xE, fe, '#8e44ad']].forEach(([x, f, col]) => { [x - f, x + f].forEach(fx => { if (fx * sc > 0 && fx * sc < W){ ctx.fillStyle = col; ctx.beginPath(); ctx.arc(X(fx), y0, 3, 0, 7); ctx.fill(); } }); });
+    const thru = (P, Q, x) => P[1] + (Q[1] - P[1]) * (x - P[0]) / (Q[0] - P[0]);   // P→Q 직선이 x에서의 높이
+    if (!tel){
+      const dO = fo * 1.25, xo = xO - dO, ho = 1.5, di = 1 / (1 / fo - 1 / dO), xi = xO + di, hi = -ho * di / dO;
+      const a = xE - xi, bE = 1 / (1 / fe - 1 / a), xv = xE - (-bE), hv = hi * (-bE) / a;   // bE < 0 이면 허상 (접안렌즈 앞쪽)
+      // 물체와 상
+      const arrowUp = (x, h, col, lab, dash) => { seg(X(x), y0, X(x), Y(h), col, 3, dash); head(X(x), Y(h), 0, -Math.sign(h), col, 8); txt(lab, X(x), Y(h) + (h > 0 ? -12 : 14), col, 'center', 11, true); };
+      arrowUp(xo, ho, '#d64541', '물체'); arrowUp(xi, hi, '#2e9e6a', '실상'); if (bE < 0) arrowUp(xv, hv, '#e0782f', '허상', true);
+      const P0 = [xo, ho], I1 = [xi, hi];
+      [[P0, [xO, ho]], [P0, [xO, 0]]].forEach(([p, q]) => { seg(X(p[0]), Y(p[1]), X(q[0]), Y(q[1]), LASER, 1.8);
+        const h2 = thru(q, I1, xE); seg(X(q[0]), Y(q[1]), X(xE), Y(h2), LASER, 1.8);
+        // 접안렌즈 뒤: 허상에서 나오는 것처럼 퍼짐
+        const V = [xv, hv], dir = [xE - V[0], h2 - V[1]], L = Math.hypot(dir[0], dir[1]);
+        seg(X(xE), Y(h2), X(xE + dir[0] / L * 14), Y(h2 + dir[1] / L * 14), LASER, 1.8); seg(X(xE), Y(h2), X(V[0]), Y(V[1]), LASER, 1, true); });
+      txt('눈', X(xE + 12), y0 + 18, INK, 'center', 12, true);
+      const m1 = -di / dO, m2 = -bE / a;
+      setStats([['대물렌즈 배율', Math.abs(m1).toFixed(1) + '배'], ['접안렌즈 배율', Math.abs(m2).toFixed(1) + '배'], ['전체 배율', Math.abs(m1 * m2).toFixed(0) + '배 (거꾸로 선 상)', C1]]);
+    } else {
+      const al = 3 * Math.PI / 180, P = [xO + fo, -fo * Math.tan(al)];
+      [-3, 0, 3].forEach(h => { const x0 = 0.3; seg(X(x0), Y(h + (xO - x0) * Math.tan(al)), X(xO), Y(h), LASER, 1.8);
+        const h2 = thru([xO, h], P, xE); seg(X(xO), Y(h), X(xE), Y(h2), LASER, 1.8);
+        const dir = [xE - P[0], 0 - P[1]], L = Math.hypot(dir[0], dir[1]); seg(X(xE), Y(h2), X(xE + dir[0] / L * 10), Y(h2 + dir[1] / L * 10), LASER, 1.8); });
+      ctx.fillStyle = '#2e9e6a'; ctx.beginPath(); ctx.arc(X(P[0]), Y(P[1]), 4, 0, 7); ctx.fill(); txt('실상 (초점면)', X(P[0]), Y(P[1]) + 14, '#2e9e6a', 'center', 11, true);
+      txt('먼 별에서 오는 평행광 →', 6, H - 14, INK, 'left', 11);
+      setStats([['대물렌즈 fₒ / 접안렌즈 fₑ', fo + ' cm / ' + fe + ' cm'], ['각배율 fₒ/fₑ', (fo / fe).toFixed(1) + '배', C1], ['두 렌즈 사이 거리', (fo + fe) + ' cm']]);
+    }
+  }
   $('aS').addEventListener('input', () => { ang = +$('aS').value; labels(); });
   $('fS').addEventListener('input', labels);
 
   function frame(){
     ctx.clearRect(0, 0, W, H); ctx.fillStyle = '#fbfcfd'; ctx.fillRect(0, 0, W, H);
-    mode === 'refr' ? drawRefr() : drawOptic();
+    mode === 'refr' ? drawRefr() : mode === 'instr' ? drawInstr() : drawOptic();
     requestAnimationFrame(frame);
   }
   labels(); resize(); setMode('refr'); requestAnimationFrame(frame);
@@ -308,6 +356,50 @@ setTimeout(function(){
 }, 0);
 /*SLIDER-EDIT-END*/
 </script>
-<script src="../../practice/panel.js?v=202611271" defer></script>
+<script src="../../practice/panel.js?v=202612111" defer></script>
+<!--JET-THEME 모든 하위 화면의 위쪽을 jetphysics.kr과 같은 밤하늘 띠로 바꿈. 고칠 때는 src/theme.html을 고치고 python3 src/theme.py-->
+<style>
+body{word-break:keep-all}
+.jt{position:relative;overflow:hidden;background:radial-gradient(120% 160% at 85% 0%,#1d3270 0%,#11204a 50%,#0b1020 100%);color:#fff}
+.jt::before{content:"";position:absolute;width:420px;height:420px;border-radius:50%;right:-120px;top:-220px;background:radial-gradient(circle,rgba(120,170,255,.28),rgba(120,170,255,0) 70%);animation:jtGlow 14s ease-in-out infinite alternate;pointer-events:none}
+.jt::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:22px;background:linear-gradient(to bottom,rgba(244,246,249,0),var(--bg,#f4f6f9));pointer-events:none}
+.jt canvas{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
+.jt-in{position:relative;max-width:1000px;margin:0 auto;padding:12px 16px 30px}
+.jt .jt-back{display:inline-flex!important;align-items:center;gap:4px;color:#cfe0ff!important;text-decoration:none;font-size:13px!important;font-weight:700;padding:6px 12px!important;border-radius:999px;background:rgba(120,160,255,.14);border:1px solid rgba(140,175,255,.28);transition:background .2s}
+.jt .jt-back:hover{background:rgba(120,160,255,.26)}
+.jt h1{color:#fff;font-size:clamp(21px,5.2vw,28px);margin:14px 0 6px;letter-spacing:-.5px;font-weight:800;line-height:1.25}
+.jt h1,.jt .jt-hint{animation:jtUp .6s cubic-bezier(.2,.7,.2,1) both}
+.jt .jt-hint{color:#c8d3ea!important;margin:0!important;font-size:14px;line-height:1.6;max-width:62em;animation-delay:.08s}
+.jt .jt-hint b,.jt .jt-hint strong{color:#fff}
+.jt .jt-hint a{color:#9fc0ff}
+@keyframes jtUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes jtGlow{to{transform:translate(-160px,60px)}}
+@media (prefers-reduced-motion:reduce){ .jt::before,.jt h1,.jt .jt-hint{animation:none} }
+</style>
+<script>
+(function(){
+  if (document.querySelector('.jt, .hero')) return;
+  var w = document.querySelector('.wrap'); if (!w) return;
+  var src = w.querySelector(':scope > header') || w, h1 = src.querySelector(':scope > h1'); if (!h1) return;
+  var back = null, el = h1.previousElementSibling; while (el){ if (el.tagName === 'A'){ back = el; break; } el = el.previousElementSibling; }
+  var hint = h1.nextElementSibling; if (!(hint && hint.tagName === 'P')) hint = null;
+  var hd = document.createElement('header'); hd.className = 'jt'; hd.innerHTML = '<canvas aria-hidden="true"></canvas><div class="jt-in"></div>';
+  var inn = hd.lastChild;
+  if (back){ back.removeAttribute('style'); back.classList.add('jt-back'); inn.appendChild(back); }
+  inn.appendChild(h1); if (hint){ hint.classList.add('jt-hint'); inn.appendChild(hint); }
+  if (src !== w && !src.children.length) src.remove();
+  document.body.insertBefore(hd, document.body.firstChild);
+  // 별: 한 번만 그림(시뮬레이션 계산을 방해하지 않게)
+  var cv = hd.firstChild, seed = 7;
+  function rnd(){ seed = (seed * 16807) % 2147483647; return seed / 2147483647; }
+  function draw(){ var r = hd.getBoundingClientRect(), d = Math.min(2, window.devicePixelRatio || 1); if (!r.width) return;
+    cv.width = r.width * d; cv.height = r.height * d; var c = cv.getContext('2d'); c.setTransform(d, 0, 0, d, 0, 0); seed = 7;
+    for (var i = 0, n = Math.round(r.width * r.height / 1500); i < n; i++){ var x = rnd() * r.width, y = rnd() * r.height, z = rnd();
+      c.fillStyle = 'rgba(220,232,255,' + (.25 + z * .6).toFixed(2) + ')'; var s = z > .9 ? 1.8 : 1.1; c.fillRect(x, y, s, s); } }
+  draw(); window.addEventListener('resize', draw);
+  if (window.ResizeObserver) new ResizeObserver(draw).observe(hd);
+})();
+</script>
+<!--/JET-THEME-->
 </body>
 </html>

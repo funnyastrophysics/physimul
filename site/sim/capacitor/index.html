@@ -43,6 +43,7 @@
     <div class="tabs" id="tabs">
       <button data-m="rc" class="on">충전과 방전</button>
       <button data-m="lc">LC 진동</button>
+      <button data-m="pp">평행판과 유전체</button>
     </div>
     <canvas id="sim"></canvas>
     <div class="row rcOnly">
@@ -57,6 +58,14 @@
         <select id="rS"><option value="0.5">작게</option><option value="1" selected>보통</option><option value="2">크게</option></select>
       </label>
     </div>
+    <div class="row ppOnly hide"><label class="chk"><input type="checkbox" id="cBat" checked> 전지(12 V)를 연결해 둠</label></div>
+    <div class="row ppOnly hide"><label style="font-size:15px">유전체 <select id="kS"><option value="2.5">플라스틱 (κ = 2.5)</option><option value="5" selected>유리 (κ = 5)</option><option value="10">세라믹 (κ = 10)</option></select></label></div>
+    <div class="ppOnly hide" style="margin-top:8px">
+      <div class="sl"><div class="top"><span>유전체를 넣은 정도</span><b id="fV"></b></div><input type="range" id="fS" min="0" max="100" step="5" value="0"><div class="range"><span>0 %</span><span>100 %</span></div></div>
+      <div class="sl"><div class="top"><span>극판 사이 거리 d</span><b id="dV"></b></div><input type="range" id="dS" min="1" max="10" step="0.5" value="4"><div class="range"><span>1 mm</span><span>10 mm</span></div></div>
+      <div class="sl"><div class="top"><span>극판의 넓이 A</span><b id="aV"></b></div><input type="range" id="aS" min="50" max="400" step="10" value="200"><div class="range"><span>50 cm²</span><span>400 cm²</span></div></div>
+    </div>
+    <div class="stats ppOnly hide" id="ppStats"></div>
     <div class="row lcOnly hide">
       <button class="b on" id="lcGo">스위치 닫기</button>
       <button class="b" id="lcReset">다시 충전</button>
@@ -282,6 +291,39 @@
   }
 
   // ---------- 조작 ----------
+  // ---------- 평행판 축전기와 유전체 ----------
+  const E0 = 8.85e-12, VB = 12; let Qfix = null;
+  const ppC = () => { const A = +$('aS').value * 1e-4, d = +$('dS').value * 1e-3, f = +$('fS').value / 100, k = +$('kS').value; return E0 * A / d * ((1 - f) + k * f); };
+  function drawPP(){
+    const A = +$('aS').value, d = +$('dS').value, f = +$('fS').value / 100, k = +$('kS').value, C = ppC(), bat = $('cBat').checked;
+    if (bat) Qfix = null; else if (Qfix == null) Qfix = C * VB;
+    const Q = bat ? C * VB : Qfix, V = Q / C, Ef = V / (d * 1e-3), U = 0.5 * C * V * V;
+    const cx = W * 0.5, pw = Math.min(W * 0.62, 60 + A * 0.6), gap = 20 + d * 14, top = H / 2 - gap / 2, bot = H / 2 + gap / 2, x0 = cx - pw / 2, x1 = cx + pw / 2;
+    // 전하 밀도에 맞춰 기호 간격을 정함 (기준: 진공, 3 kV/m일 때 30 px)
+    const Er = Ef / 3000, sp = r => Math.max(7, Math.min(70, 30 / Math.max(r, 1e-6)));
+    const xd = x1 - pw * f;
+    const marks = (a, b, gapPx, fn) => { const n = Math.max(1, Math.round((b - a) / gapPx)); for (let i = 0; i < n; i++) fn(a + (i + 0.5) * (b - a) / n); };
+    if (f > 0){ sctx.fillStyle = 'rgba(46,158,106,0.16)'; sctx.fillRect(xd, top + 3, x1 - xd, bot - top - 6); sctx.strokeStyle = '#2e9e6a'; sctx.lineWidth = 1.5; sctx.strokeRect(xd, top + 3, x1 - xd, bot - top - 6);
+      txt('유전체 κ = ' + k, (xd + x1) / 2, bot + 34, '#2e9e6a', 'center', 11, true);
+      // 유전 분극으로 생긴 표면 전하 (위쪽 −, 아래쪽 +): 밀도 (κ−1)ε₀E
+      marks(xd, x1, sp((k - 1) * Er), x => { txt('−', x, top + 11, '#2e9e6a', 'center', 11, true); txt('+', x, bot - 11, '#2e9e6a', 'center', 11, true); }); }
+    // 전기력선: 극판 사이 어디서나 E = V/d로 같으므로 같은 간격
+    marks(x0, x1, sp(Er), x => { line([[x, top + 4], [x, bot - 4]], 'rgba(224,120,47,0.65)', 1.3); sctx.fillStyle = 'rgba(224,120,47,0.85)'; sctx.beginPath(); sctx.moveTo(x, (top + bot) / 2 + 5); sctx.lineTo(x - 3.5, (top + bot) / 2 - 2); sctx.lineTo(x + 3.5, (top + bot) / 2 - 2); sctx.fill(); });
+    // 극판과 자유 전하: 진공 쪽 ε₀E, 유전체 쪽 κε₀E
+    sctx.fillStyle = '#c0392b'; sctx.fillRect(x0, top - 6, pw, 6); sctx.fillStyle = '#2f6fdf'; sctx.fillRect(x0, bot, pw, 6);
+    const qm = x => { txt('+', x, top - 14, '#c0392b', 'center', 12, true); txt('−', x, bot + 15, '#2f6fdf', 'center', 12, true); };
+    if (xd > x0 + 1) marks(x0 + 14, xd, sp(Er), qm); if (f > 0) marks(Math.max(xd, x0 + 14), x1, sp(k * Er), qm);
+    txt('d = ' + d + ' mm', x1, top - 32, '#5b6475', 'right', 11, true);
+    // 전지와 도선
+    const bx = x0 - 34; line([[x0 + 8, top - 6], [x0 + 8, top - 26], [bx, top - 26], [bx, H / 2 - 10]], bat ? WIRE : '#c3c9d4', 2); line([[x0 + 8, bot + 6], [x0 + 8, bot + 26], [bx, bot + 26], [bx, H / 2 + 10]], bat ? WIRE : '#c3c9d4', 2);
+    if (bat){ line([[bx - 12, H / 2 - 4], [bx + 12, H / 2 - 4]], WIRE, 2); line([[bx - 6, H / 2 + 4], [bx + 6, H / 2 + 4]], WIRE, 4); txt('12 V', bx - 16, H / 2, WIRE, 'right', 11, true); }
+    else txt('전지 떼어 냄', bx, H / 2, '#9aa3b2', 'center', 11, true);
+    const fm = (v, u) => v >= 1 ? v.toFixed(2) + ' ' + u : v >= 1e-3 ? (v * 1e3).toFixed(2) + ' m' + u : v >= 1e-6 ? (v * 1e6).toFixed(2) + ' μ' + u : v >= 1e-9 ? (v * 1e9).toFixed(2) + ' n' + u : (v * 1e12).toFixed(1) + ' p' + u;
+    $('ppStats').innerHTML = [['전기 용량 C = κε₀A/d', fm(C, 'F')], ['전하량 Q', fm(Q, 'C')], ['전압 V', V.toFixed(2) + ' V'], ['극판 사이 전기장 E', (Ef / 1000).toFixed(2) + ' kV/m'], ['저장된 에너지 U = ½CV²', fm(U, 'J')]].map(([k2, v]) => `<div class="stat"><div class="k">${k2}</div><div class="val">${v}</div></div>`).join('');
+  }
+  ['fS', 'dS', 'aS'].forEach(id => $(id).addEventListener('input', () => { $('fV').textContent = $('fS').value + ' %'; $('dV').textContent = $('dS').value + ' mm'; $('aV').textContent = $('aS').value + ' cm²'; }));
+  $('fV').textContent = '0 %'; $('dV').textContent = '4 mm'; $('aV').textContent = '200 cm²';
+  $('cBat').addEventListener('change', () => { Qfix = $('cBat').checked ? null : ppC() * VB; });
   function setSw(s){ sw = s; if (s === 'b') light = 0; ['swA', 'swB', 'swO'].forEach(id => $(id).classList.remove('on'));
     $({ a:'swA', b:'swB', open:'swO' }[s]).classList.add('on'); }
   $('swA').addEventListener('click', () => setSw('a'));
@@ -295,6 +337,10 @@
     document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.m === m));
     document.querySelectorAll('.rcOnly').forEach(e => e.classList.toggle('hide', m !== 'rc'));
     document.querySelectorAll('.lcOnly').forEach(e => e.classList.toggle('hide', m !== 'lc'));
+    document.querySelectorAll('.ppOnly').forEach(e => e.classList.toggle('hide', m !== 'pp'));
+    gC.style.display = bC.style.display = m === 'pp' ? 'none' : '';
+    if (m === 'pp'){ $('hintTxt').textContent = '평행판 축전기에 유전체를 밀어 넣거나 극판 사이 거리와 넓이를 바꾸며 전기 용량, 전하량, 전압, 전기장의 변화를 보세요. 전지를 연결해 둘 때와 떼어 냈을 때를 비교하세요.';
+      $('noteTxt').textContent = '평행판 축전기의 전기 용량은 C = κε₀A/d로 극판의 넓이에 비례하고 거리에 반비례합니다. 유전체를 넣으면 유전 분극으로 생긴 표면 전하가 극판 사이 전기장을 약하게 하므로 같은 전압에서 더 많은 전하를 저장할 수 있어 전기 용량이 κ배가 됩니다. 전지를 연결해 둔 채 바꾸면 전압 V가 일정하고(Q = CV가 변함), 전지를 떼어 낸 뒤 바꾸면 전하량 Q가 일정합니다(V = Q/C가 변함). 초록 기호는 유전체 표면의 분극 전하로, 극판의 자유 전하 일부를 상쇄하므로 유전체 쪽 극판에 전하가 더 많이 모여도 전기장(주황 선)의 세기는 진공 쪽과 같습니다. 그림의 극판 간격은 보기 좋게 과장한 것입니다.'; resize(); return; }
     $('hintTxt').textContent = m === 'rc'
       ? '스위치를 a에 연결하면 축전기가 충전되고, b에 연결하면 축전기에 저장된 전기 에너지가 전구에서 빛과 열로 바뀝니다.'
       : '충전된 축전기를 인덕터에 연결하면, 축전기의 전기 에너지와 인덕터의 자기 에너지가 번갈아 바뀌며 전류의 방향이 계속 바뀝니다.';
@@ -311,6 +357,7 @@
     buf.push(mode === 'rc' ? { t, q, i: current() } : { t, q: lq, i: lcOn ? li : 0 });
     while (buf.length && buf[0].t < t - WINDOW - 0.5) buf.shift();
     sctx.clearRect(0, 0, W, H);
+    if (mode === 'pp'){ drawPP(); requestAnimationFrame(frame); return; }
     mode === 'rc' ? drawRC() : drawLC();
     drawGraph(); drawBars();
     requestAnimationFrame(frame);
@@ -365,6 +412,50 @@ setTimeout(function(){
 }, 0);
 /*SLIDER-EDIT-END*/
 </script>
-<script src="../../practice/panel.js?v=202611271" defer></script>
+<script src="../../practice/panel.js?v=202612111" defer></script>
+<!--JET-THEME 모든 하위 화면의 위쪽을 jetphysics.kr과 같은 밤하늘 띠로 바꿈. 고칠 때는 src/theme.html을 고치고 python3 src/theme.py-->
+<style>
+body{word-break:keep-all}
+.jt{position:relative;overflow:hidden;background:radial-gradient(120% 160% at 85% 0%,#1d3270 0%,#11204a 50%,#0b1020 100%);color:#fff}
+.jt::before{content:"";position:absolute;width:420px;height:420px;border-radius:50%;right:-120px;top:-220px;background:radial-gradient(circle,rgba(120,170,255,.28),rgba(120,170,255,0) 70%);animation:jtGlow 14s ease-in-out infinite alternate;pointer-events:none}
+.jt::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:22px;background:linear-gradient(to bottom,rgba(244,246,249,0),var(--bg,#f4f6f9));pointer-events:none}
+.jt canvas{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
+.jt-in{position:relative;max-width:1000px;margin:0 auto;padding:12px 16px 30px}
+.jt .jt-back{display:inline-flex!important;align-items:center;gap:4px;color:#cfe0ff!important;text-decoration:none;font-size:13px!important;font-weight:700;padding:6px 12px!important;border-radius:999px;background:rgba(120,160,255,.14);border:1px solid rgba(140,175,255,.28);transition:background .2s}
+.jt .jt-back:hover{background:rgba(120,160,255,.26)}
+.jt h1{color:#fff;font-size:clamp(21px,5.2vw,28px);margin:14px 0 6px;letter-spacing:-.5px;font-weight:800;line-height:1.25}
+.jt h1,.jt .jt-hint{animation:jtUp .6s cubic-bezier(.2,.7,.2,1) both}
+.jt .jt-hint{color:#c8d3ea!important;margin:0!important;font-size:14px;line-height:1.6;max-width:62em;animation-delay:.08s}
+.jt .jt-hint b,.jt .jt-hint strong{color:#fff}
+.jt .jt-hint a{color:#9fc0ff}
+@keyframes jtUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes jtGlow{to{transform:translate(-160px,60px)}}
+@media (prefers-reduced-motion:reduce){ .jt::before,.jt h1,.jt .jt-hint{animation:none} }
+</style>
+<script>
+(function(){
+  if (document.querySelector('.jt, .hero')) return;
+  var w = document.querySelector('.wrap'); if (!w) return;
+  var src = w.querySelector(':scope > header') || w, h1 = src.querySelector(':scope > h1'); if (!h1) return;
+  var back = null, el = h1.previousElementSibling; while (el){ if (el.tagName === 'A'){ back = el; break; } el = el.previousElementSibling; }
+  var hint = h1.nextElementSibling; if (!(hint && hint.tagName === 'P')) hint = null;
+  var hd = document.createElement('header'); hd.className = 'jt'; hd.innerHTML = '<canvas aria-hidden="true"></canvas><div class="jt-in"></div>';
+  var inn = hd.lastChild;
+  if (back){ back.removeAttribute('style'); back.classList.add('jt-back'); inn.appendChild(back); }
+  inn.appendChild(h1); if (hint){ hint.classList.add('jt-hint'); inn.appendChild(hint); }
+  if (src !== w && !src.children.length) src.remove();
+  document.body.insertBefore(hd, document.body.firstChild);
+  // 별: 한 번만 그림(시뮬레이션 계산을 방해하지 않게)
+  var cv = hd.firstChild, seed = 7;
+  function rnd(){ seed = (seed * 16807) % 2147483647; return seed / 2147483647; }
+  function draw(){ var r = hd.getBoundingClientRect(), d = Math.min(2, window.devicePixelRatio || 1); if (!r.width) return;
+    cv.width = r.width * d; cv.height = r.height * d; var c = cv.getContext('2d'); c.setTransform(d, 0, 0, d, 0, 0); seed = 7;
+    for (var i = 0, n = Math.round(r.width * r.height / 1500); i < n; i++){ var x = rnd() * r.width, y = rnd() * r.height, z = rnd();
+      c.fillStyle = 'rgba(220,232,255,' + (.25 + z * .6).toFixed(2) + ')'; var s = z > .9 ? 1.8 : 1.1; c.fillRect(x, y, s, s); } }
+  draw(); window.addEventListener('resize', draw);
+  if (window.ResizeObserver) new ResizeObserver(draw).observe(hd);
+})();
+</script>
+<!--/JET-THEME-->
 </body>
 </html>

@@ -3,13 +3,15 @@
   <p class="hint">기체가 압력–부피 그래프 위의 닫힌 경로를 한 바퀴 돌 때마다, 고열원에서 열을 받아 일부를 일로 바꾸고 나머지는 저열원으로 버립니다. 순환 과정의 모양을 바꾸며 열효율을 비교하세요.</p>
   <div class="card">
     <div class="row" style="margin-top:0">
-      <select id="cycS"><option value="rect">등압·등적 과정으로 된 순환</option><option value="stir">스털링 기관 (등온·등적 과정)</option></select>
+      <select id="cycS"><option value="rect">등압·등적 과정으로 된 순환</option><option value="stir">스털링 기관 (등온·등적 과정)</option><option value="carnot">카르노 기관 (등온·단열 과정)</option></select>
       <button class="b primary" id="goB">멈춤</button>
     </div>
     <canvas id="sim" style="height:300px;margin-top:10px"></canvas>
     <div class="stats" id="stats"></div>
   </div>
   <div class="card"><canvas id="flow" style="height:190px"></canvas></div>
+  <div class="card"><canvas id="ts" style="height:250px"></canvas><div class="stats" id="tsStats"></div>
+    <p class="note">온도–엔트로피(T–S) 그래프입니다. 기체가 받은 열은 Q = ∫T dS이므로 곡선 아래 넓이가 열, 닫힌 경로로 둘러싸인 넓이가 한 일입니다. 등온 과정은 수평선, 단열 과정(열 출입이 없음)은 엔트로피가 변하지 않는 수직선이라서 카르노 기관은 직사각형이 됩니다. 한 바퀴 돌면 기체의 엔트로피는 처음으로 돌아오지만, 열원들의 엔트로피 변화(−Q₁/T₁ + Q₂/T₂)를 더한 전체 엔트로피는 카르노 기관에서만 0이고 다른 기관에서는 늘어납니다(열역학 제2법칙). 기체는 단원자 이상 기체 0.002 mol로 계산했고, 엔트로피는 가장 작은 값을 0으로 잡았습니다.</p></div>
   <div class="card">
     <div class="controls">
       <div class="sl"><div class="top"><span id="hiL">높은 압력</span><b id="hiV"></b></div>
@@ -19,13 +21,13 @@
       <div class="sl"><div class="top"><span>부피 변화 범위</span><b id="vV"></b></div>
         <input type="range" id="vS" min="30" max="60" step="2" value="50"><div class="range"><span>20 → 30 mL</span><span>20 → 60 mL</span></div></div>
     </div>
-    <p class="note">기체가 한 일은 그래프로 둘러싸인 넓이와 같고, 열효율 = (한 일) ÷ (고열원에서 받은 열)입니다. 버리는 열이 0이 될 수 없으므로 열효율은 항상 1(100 %)보다 작습니다. 따라서 받은 열을 모두 일로 바꾸는 기관이나, 에너지 공급 없이 계속 움직이는 영구 기관은 만들 수 없습니다. (단원자 이상 기체 기준, 기체를 데우고 식힐 때의 열을 모두 외부와 주고받는다고 가정)</p>
+    <p class="note">기체가 한 일은 그래프로 둘러싸인 넓이와 같고, 열효율 = (한 일) ÷ (고열원에서 받은 열)입니다. 버리는 열이 0이 될 수 없으므로 열효율은 항상 1(100 %)보다 작습니다. 따라서 받은 열을 모두 일로 바꾸는 기관이나, 에너지 공급 없이 계속 움직이는 영구 기관은 만들 수 없습니다. (단원자 이상 기체 기준, 기체를 데우고 식힐 때의 열을 모두 외부와 주고받는다고 가정) 카르노 기관은 두 등온 과정과 두 단열 과정으로 된 이상적인 기관으로, 같은 두 온도 사이에서 작동하는 기관 가운데 열효율이 가장 높습니다(1 − T₂/T₁). 카르노 기관에서는 Q₁/T₁ = Q₂/T₂여서 한 바퀴 동안 기체의 엔트로피 변화가 0입니다.</p>
   </div>
 ---SCRIPT---
-const R = 8.31, S = $('sim'), F = $('flow'); let s, f; const rs = () => { s = fitCanvas(S); f = fitCanvas(F); }; window.addEventListener('resize', rs);
+const R = 8.31, S = $('sim'), F = $('flow'), TS = $('ts'); let s, f, ts; const rs = () => { s = fitCanvas(S); f = fitCanvas(F); ts = fitCanvas(TS); }; window.addEventListener('resize', rs);
 let ph = 0, run = true;
 function labels(){
-  const st = $('cycS').value === 'stir';
+  const st = $('cycS').value !== 'rect';
   $('hiL').textContent = st ? '고열원의 온도' : '높은 압력'; $('loL').textContent = st ? '저열원의 온도' : '낮은 압력';
   if (st){ $('hiS').min = 400; $('hiS').max = 900; $('hiS').step = 10; $('loS').min = 250; $('loS').max = 390; }
   else { $('hiS').min = 150; $('hiS').max = 400; $('loS').min = 50; $('loS').max = 140; }
@@ -34,12 +36,22 @@ function labels(){
   $('loA').textContent = $('loS').min + (st ? ' K' : ' kPa'); $('loB').textContent = $('loS').max + (st ? ' K' : ' kPa');
   $('vV').textContent = '20 → ' + $('vS').value + ' mL';
 }
-$('cycS').addEventListener('change', () => { if ($('cycS').value === 'stir'){ $('hiS').value = 600; $('loS').value = 300; } else { $('hiS').value = 300; $('loS').value = 100; } labels(); });
+$('cycS').addEventListener('change', () => { labels(); if ($('cycS').value !== 'rect'){ $('hiS').value = 600; $('loS').value = 300; } else { $('hiS').value = 300; $('loS').value = 100; } labels(); });
 ['hiS', 'loS', 'vS'].forEach(id => $(id).addEventListener('input', labels));
 $('goB').addEventListener('click', () => { run = !run; $('goB').textContent = run ? '멈춤' : '계속'; });
 // 경로: [{pts:[[V(mL),P(kPa)],...], name, Q(J)}]
 function cycle(){
   const V1 = 20, V2 = +$('vS').value, st = $('cycS').value === 'stir';
+  if ($('cycS').value === 'carnot'){   // 단원자 이상 기체, γ = 5/3
+    const Th = +$("hiS").value, Tc = +$("loS").value, n = 0.002, g = 5 / 3, a = 11, b = 15 + (V2 - 30) / 30 * 9, f = Math.pow(Th / Tc, 1.5), c = b * f, d = a * f;
+    const P = (T, V) => n * R * T / (V * 1e-6) / 1000, iso = (T, v0, v1) => { const p = []; for (let i = 0; i <= 30; i++){ const V = v0 + (v1 - v0) * i / 30; p.push([V, P(T, V)]); } return p; };
+    const adi = (T0, v0, v1) => { const p = [], P0 = P(T0, v0); for (let i = 0; i <= 30; i++){ const V = v0 + (v1 - v0) * i / 30; p.push([V, P0 * Math.pow(v0 / V, g)]); } return p; };
+    return [
+      { name: '등온 팽창 (고열원)', pts: iso(Th, a, b), Q: n * R * Th * Math.log(b / a) },
+      { name: '단열 팽창', pts: adi(Th, b, c), Q: 0 },
+      { name: '등온 압축 (저열원)', pts: iso(Tc, c, d), Q: -n * R * Tc * Math.log(c / d) },
+      { name: '단열 압축', pts: adi(Tc, d, a), Q: 0 } ];
+  }
   if (!st){
     const P1 = +$('hiS').value, P2 = +$('loS').value, k = 1e-3;   // kPa·mL = mJ → ×1e-3 J
     return [
@@ -66,22 +78,23 @@ loop(dt => {
   const split = W > 520 ? W * 0.62 : W, pmax = Math.max(...c.flatMap(x => x.pts.map(p => p[1])));
   const A = axes(ctx, split, W > 520 ? H : H * 0.72, { x0: 0, x1: 70, y0: 0, y1: niceMax(pmax * 1.1), xt: [0, 10, 20, 30, 40, 50, 60, 70], yt: [0, 0.25, 0.5, 0.75, 1].map(v => Math.round(v * niceMax(pmax * 1.1))), xl: '부피 (mL)', yl: '압력 (kPa)' });
   ctx.fillStyle = 'rgba(47,111,223,0.15)'; ctx.beginPath(); c.forEach(x => x.pts.forEach((p, i) => ctx.lineTo(A.X(p[0]), A.Y(p[1])))); ctx.closePath(); ctx.fill();
-  c.forEach(x => { ctx.strokeStyle = x.Q > 0 ? RED : BLUE; ctx.lineWidth = 3; ctx.beginPath(); x.pts.forEach((p, i) => i ? ctx.lineTo(A.X(p[0]), A.Y(p[1])) : ctx.moveTo(A.X(p[0]), A.Y(p[1]))); ctx.stroke();
+  c.forEach(x => { ctx.strokeStyle = x.Q > 1e-9 ? RED : x.Q < -1e-9 ? BLUE : GRAY; ctx.lineWidth = 3; ctx.beginPath(); x.pts.forEach((p, i) => i ? ctx.lineTo(A.X(p[0]), A.Y(p[1])) : ctx.moveTo(A.X(p[0]), A.Y(p[1]))); ctx.stroke();
     const a0 = x.pts[0], a1 = x.pts[x.pts.length - 1], mid = x.pts[Math.floor((x.pts.length - 1) / 2)], nx = x.pts.length > 2 ? x.pts[Math.floor((x.pts.length - 1) / 2) + 1] : a1;
     const mx = x.pts.length > 2 ? A.X(mid[0]) : (A.X(a0[0]) + A.X(a1[0])) / 2, my = x.pts.length > 2 ? A.Y(mid[1]) : (A.Y(a0[1]) + A.Y(a1[1])) / 2;
     let dx = A.X(nx[0]) - A.X(mid[0]), dy = A.Y(nx[1]) - A.Y(mid[1]); if (x.pts.length === 2){ dx = A.X(a1[0]) - A.X(a0[0]); dy = A.Y(a1[1]) - A.Y(a0[1]); }
-    const L = Math.hypot(dx, dy) || 1; arrow(ctx, mx - dx / L * 8, my - dy / L * 8, mx + dx / L * 8, my + dy / L * 8, x.Q > 0 ? RED : BLUE, 3, 12); });
-  const [pv, pp, si] = pointAt(c, ph);
+    const L = Math.hypot(dx, dy) || 1; arrow(ctx, mx - dx / L * 8, my - dy / L * 8, mx + dx / L * 8, my + dy / L * 8, x.Q > 1e-9 ? RED : x.Q < -1e-9 ? BLUE : GRAY, 3, 12); });
+  const [pv, pp, si] = pointAt(c, ph); drawTS(c, pv, pp, si, Qin, Qout);
   ctx.fillStyle = INK; ctx.beginPath(); ctx.arc(A.X(pv), A.Y(pp), 7, 0, 7); ctx.fill();
-  T(ctx, '빨강: 열을 받는 과정, 파랑: 열을 버리는 과정', A.L + 6, A.top + 10, { align: 'left', size: 11 });
-  T(ctx, '지금: ' + c[si].name, A.L + 6, A.top + 26, { align: 'left', size: 12, bold: true, color: c[si].Q > 0 ? RED : BLUE });
+  T(ctx, '빨강: 열을 받음, 파랑: 열을 버림' + ($('cycS').value === 'carnot' ? ', 회색: 단열' : ''), A.L + 6, A.top + 10, { align: 'left', size: 11 });
+  T(ctx, '지금: ' + c[si].name, A.L + 6, A.top + 26, { align: 'left', size: 12, bold: true, color: c[si].Q > 1e-9 ? RED : c[si].Q < -1e-9 ? BLUE : GRAY });
   // 실린더
   const cx0 = W > 520 ? split + 30 : 30, cy0 = W > 520 ? 40 : H * 0.76, cw = W > 520 ? W - split - 50 : W - 60, chh = W > 520 ? 70 : H * 0.2;
   const fill = pv / 70; ctx.fillStyle = c[si].Q > 0 ? 'rgba(214,69,65,0.18)' : 'rgba(47,111,223,0.18)'; ctx.fillRect(cx0, cy0, cw * fill, chh);
   ctx.strokeStyle = INK; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(cx0 + cw, cy0); ctx.lineTo(cx0, cy0); ctx.lineTo(cx0, cy0 + chh); ctx.lineTo(cx0 + cw, cy0 + chh); ctx.stroke();
   ctx.fillStyle = GRAY; ctx.fillRect(cx0 + cw * fill, cy0 + 2, 10, chh - 4); ctx.fillRect(cx0 + cw * fill + 10, cy0 + chh / 2 - 3, cw * (1 - fill) + 10, 6);
   T(ctx, '실린더 속 기체', cx0 + 6, cy0 - 8, { align: 'left', size: 11 });
-  setStats([['받은 열 Q₁', Qin.toFixed(2) + ' J', RED], ['버린 열 Q₂', Qout.toFixed(2) + ' J', BLUE], ['한 일 W = Q₁ − Q₂', Wn.toFixed(2) + ' J', PURPLE], ['열효율', (eff * 100).toFixed(1) + ' %', INK]]);
+  const md = $('cycS').value, Th = +$('hiS').value, Tc = +$('loS').value;
+  setStats([['받은 열 Q₁', Qin.toFixed(2) + ' J', RED], ['버린 열 Q₂', Qout.toFixed(2) + ' J', BLUE], ['한 일 W = Q₁ − Q₂', Wn.toFixed(2) + ' J', PURPLE], ['열효율', (eff * 100).toFixed(1) + ' %', INK]].concat(md === 'rect' ? [] : [['같은 두 온도 사이 카르노 효율 1 − T₂/T₁', ((1 - Tc / Th) * 100).toFixed(1) + ' %', GREEN]], md === 'carnot' ? [['엔트로피 변화 Q₁/T₁ 와 Q₂/T₂', (Qin / Th * 1000).toFixed(2) + ' = ' + (Qout / Tc * 1000).toFixed(2) + ' mJ/K', ORANGE]] : []));
   // 에너지 흐름도
   const { ctx: c2, W: FW, H: FH } = f; c2.clearRect(0, 0, FW, FH);
   const cxm = FW * 0.42, ey = FH / 2, w1 = 34, wW = Math.max(3, w1 * eff), wQ = Math.max(3, w1 * (1 - eff));
@@ -94,4 +107,20 @@ loop(dt => {
   T(c2, 'Q₂ ' + Math.round((1 - eff) * 100) + '%', cxm + 10, (ey + FH) / 2 + 4, { align: 'left', bold: true, color: BLUE });
   T(c2, '일 W ' + Math.round(eff * 100) + '%', FW - 24, ey - wW / 2 - 12, { align: 'right', bold: true, color: PURPLE });
 });
+// 온도–엔트로피 그래프 (단원자 이상 기체 n = 0.002 mol, S = n·(3/2)R ln T + nR ln V, 상댓값)
+const NG = 0.002, tOf = (V, P) => P * 1e3 * V * 1e-6 / (NG * R), sOf = (V, P) => NG * 1.5 * R * Math.log(tOf(V, P)) + NG * R * Math.log(V);
+function drawTS(c, pv, pp, si, Qin, Qout){
+  const segs = c.map(x => { const o = []; if (x.pts.length > 2){ const s1 = sOf(x.pts[0][0], x.pts[0][1]); x.pts.forEach(q => o.push([Math.abs(x.Q) < 1e-9 ? s1 : sOf(q[0], q[1]), tOf(q[0], q[1])])); return { o, Q: x.Q }; } for (let i = 0; i < x.pts.length - 1; i++){ const a = x.pts[i], b = x.pts[i + 1]; for (let k = 0; k < 24; k++){ const u = k / 24, V = a[0] + (b[0] - a[0]) * u, P = a[1] + (b[1] - a[1]) * u; o.push([sOf(V, P), tOf(V, P)]); } } const e = x.pts[x.pts.length - 1]; o.push([sOf(e[0], e[1]), tOf(e[0], e[1])]); return { o, Q: x.Q }; });
+  const all = segs.flatMap(g => g.o), s0 = Math.min(...all.map(p => p[0])), sm = Math.max(...all.map(p => p[0])) - s0, tm = Math.max(...all.map(p => p[1]));
+  const { ctx, W, H } = ts; ctx.clearRect(0, 0, W, H);
+  const smx = Math.max(0.002, sm) * 1.15, ty = niceMax(tm * 1.1);
+  const A = axes(ctx, W, H, { x0: 0, x1: smx, y0: 0, y1: ty, xt: [0, smx / 2, smx].map(v => +v.toFixed(3)), yt: [0, 0.25, 0.5, 0.75, 1].map(v => Math.round(v * ty)), xl: '엔트로피 S (J/K)', yl: '온도 T (K)' });
+  ctx.fillStyle = 'rgba(122,79,192,0.15)'; ctx.beginPath(); all.forEach(p => ctx.lineTo(A.X(p[0] - s0), A.Y(p[1]))); ctx.closePath(); ctx.fill();
+  segs.forEach(g => line(ctx, g.o.map(p => [A.X(p[0] - s0), A.Y(p[1])]), g.Q > 1e-9 ? RED : g.Q < -1e-9 ? BLUE : GRAY, 3));
+  ctx.fillStyle = INK; ctx.beginPath(); ctx.arc(A.X(sOf(pv, pp) - s0), A.Y(tOf(pv, pp)), 6, 0, 7); ctx.fill();
+  T(ctx, '보라색 넓이 = 한 일 W', A.L + 6, A.top + 10, { align: 'left', size: 11, color: PURPLE, bold: true });
+  const Th = Math.max(...all.map(p => p[1])), Tc = Math.min(...all.map(p => p[1])), dU = -Qin / Th + Qout / Tc;
+  const box = $('tsStats'); box.innerHTML = [['고열원 T₁ (가장 높은 온도)', Th.toFixed(0) + ' K', RED], ['저열원 T₂ (가장 낮은 온도)', Tc.toFixed(0) + ' K', BLUE], ['한 바퀴 동안 기체의 엔트로피 변화', '0', INK], ['열원들의 엔트로피 변화 −Q₁/T₁ + Q₂/T₂', (Math.abs(dU) < 5e-6 ? '0' : '+' + (dU * 1000).toFixed(2) + ' mJ/K') + (Math.abs(dU) < 5e-6 ? ' (가역)' : ' (늘어남)'), PURPLE]]
+    .map(([k, v, col]) => `<div class="stat"><div class="k">${k}</div><div class="val" style="color:${col}">${v}</div></div>`).join('');
+}
 labels(); rs();

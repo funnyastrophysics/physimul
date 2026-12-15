@@ -47,6 +47,8 @@
   .stat.tcell input::-webkit-outer-spin-button,.stat.tcell input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
   .stat.tcell i{font-style:normal;font-weight:700}
 .copy{color:#5b6475;font-size:12px;text-align:center;margin:20px 0 4px}
+  .dragInfo{margin:6px 0 0;font-size:14px;color:#7a4fc0;line-height:1.5}
+  .hide{display:none}
 </style>
 </head>
 <body>
@@ -68,7 +70,9 @@
     <div class="checks">
       <label><input type="checkbox" id="cComp" checked> 속도 성분 화살표</label>
       <label><input type="checkbox" id="cDots" checked> 0.2초 간격 위치</label>
+      <label><input type="checkbox" id="cDrag"> 공기 저항이 있을 때와 비교</label>
     </div>
+    <p class="dragInfo hide" id="dragInfo"></p>
     <div id="tbar"></div>
     <div class="stats">
       <div class="stat"><div class="k">시간 t</div><div class="val" id="sT">-</div></div>
@@ -95,7 +99,7 @@
       <div class="sl"><div class="top"><span>질량 m</span><b id="mV"></b></div>
         <input type="range" id="mS" min="0.1" max="2" step="0.1" value="0.5"><div class="range"><span>0.1 kg</span><span>2.0 kg</span></div></div>
     </div>
-    <p class="note">중력 가속도 g = 9.8 m/s², 공기 저항은 없다고 가정합니다. 위치 에너지의 기준은 지면(높이 0)입니다. 질량은 궤적에는 영향을 주지 않고 에너지의 크기만 바꿉니다.</p>
+    <p class="note">중력 가속도 g = 9.8 m/s², 공기 저항은 없다고 가정합니다. 위치 에너지의 기준은 지면(높이 0)입니다. 질량은 궤적에는 영향을 주지 않고 에너지의 크기만 바꿉니다. [공기 저항이 있을 때와 비교]를 켜면 같은 크기의 공에 속력의 제곱에 비례하는 공기 저항(F = bv²)이 작용할 때의 궤적을 보라색 점선으로 함께 보여 줍니다. 이때는 최고점이 낮아지고 내려오는 쪽이 더 가파르게 기울며, 가장 멀리 가는 각도가 45°보다 작아집니다. 같은 크기라면 무거운 공일수록 공기 저항의 영향을 덜 받습니다.</p>
   </div>
   <p class="copy">© 2026 이정태. All Rights Reserved.</p>
 </div>
@@ -140,6 +144,15 @@
   function pos(s, t){ return { x: s.vx * t, y: s.h0 + s.vy0 * t - 0.5 * g * t * t }; }
 
   // 화면에 들어갈 범위: 지금 설정의 궤적 + 남아 있는 궤적
+  // 공기 저항(속력의 제곱에 비례, F = bv²)이 있을 때의 궤적. 같은 크기의 공이면 b가 같으므로 무거운 공일수록 영향이 작음
+  const BDRAG = 0.01225;   // kg/m (0.5 kg 공의 종단 속력이 20 m/s가 되도록)
+  const CDRAG = '#7a4fc0';
+  function dragPath(vx, vy, h, mm){ const k = BDRAG / mm, dt = 0.004; let x = 0, y = h, t = 0; const pts = [{ x, y, t }];
+    while (t < 30){ const v = Math.hypot(vx, vy), ax = -k * v * vx, ay = -g - k * v * vy;
+      const nx = x + vx * dt + 0.5 * ax * dt * dt, ny = y + vy * dt + 0.5 * ay * dt * dt; vx += ax * dt; vy += ay * dt; t += dt;
+      if (ny < 0){ const f = y / (y - ny); pts.push({ x: x + (nx - x) * f, y: 0, t: t - dt + dt * f }); break; } x = nx; y = ny; pts.push({ x, y, t }); }
+    return pts; }
+  const dragAt = (pts, t) => { if (t >= pts[pts.length - 1].t) return pts[pts.length - 1]; return pts[Math.min(pts.length - 1, Math.round(t / 0.004))]; };
   function extent(){
     let xm = 10, ym = 6;
     const add = (v, a, h) => { const tf = flight(v, a, h), vy = v * Math.sin(a);
@@ -194,6 +207,17 @@
       sctx.strokeStyle = tr.color; sctx.lineWidth = 2; sctx.beginPath();
       tr.pts.forEach((p, i) => i ? sctx.lineTo(X(p.x), Y(p.y)) : sctx.moveTo(X(p.x), Y(p.y))); sctx.stroke();
     }
+    if ($('cDrag').checked){
+      const s0 = shot || { vx: v0 * Math.cos(ang), vy0: v0 * Math.sin(ang), h0, m, t: 0 };
+      const dp = dragPath(s0.vx, s0.vy0, s0.h0, s0.m), tEnd = shot ? shot.t : 1e9;
+      sctx.strokeStyle = CDRAG; sctx.lineWidth = 2; sctx.setLineDash([6, 4]); sctx.beginPath();
+      dp.forEach((q, i) => { if (q.t <= tEnd) i ? sctx.lineTo(X(q.x), Y(q.y)) : sctx.moveTo(X(q.x), Y(q.y)); }); sctx.stroke(); sctx.setLineDash([]);
+      if (shot){ const q = dragAt(dp, shot.t); sctx.fillStyle = 'rgba(122,79,192,0.35)'; sctx.strokeStyle = CDRAG; sctx.lineWidth = 1.5;
+        const rr = 6 + 4 * Math.cbrt(s0.m); sctx.beginPath(); sctx.arc(X(q.x), Y(q.y) - (q.y <= 0 ? rr : 0), rr, 0, 7); sctx.fill(); sctx.stroke(); }
+      const end = dp[dp.length - 1], top = dp.reduce((a, q) => q.y > a.y ? q : a, dp[0]), vt = Math.sqrt(s0.m * g / BDRAG);
+      const R0 = s0.vx * flight(Math.hypot(s0.vx, s0.vy0), Math.atan2(s0.vy0, s0.vx), s0.h0);
+      $('dragInfo').innerHTML = '<b>점선(공기 저항 있음)</b>: 도달 거리 ' + end.x.toFixed(2) + ' m (없을 때의 ' + (R0 > 0 ? Math.round(end.x / R0 * 100) : 100) + ' %), 최고점 ' + top.y.toFixed(2) + ' m, 비행 시간 ' + end.t.toFixed(2) + ' s, 종단 속력 ' + vt.toFixed(1) + ' m/s';
+    }
     if (!shot) return;
     // 지금 궤적
     const N = 120, tNow = shot.t;
@@ -244,6 +268,7 @@
   }
 
   const f2 = v => (Math.abs(v) < 0.005 ? 0 : v).toFixed(2).replace('-', '−');
+  $('cDrag').addEventListener('change', () => $('dragInfo').classList.toggle('hide', !$('cDrag').checked));
   function stats(){
     const vx = v0 * Math.cos(ang), vy0 = v0 * Math.sin(ang), tf = flight(v0, ang, h0);
     $('sHmax').textContent = (h0 + (vy0 > 0 ? vy0 * vy0 / (2 * g) : 0)).toFixed(2) + ' m';
@@ -261,7 +286,7 @@
     if (traces.length > 5) traces.shift();
   }
   function newShot(){ if (shot && shot.t >= shot.tf) archive(); marks = [];
-    shot = { v: v0, a: ang, vx: v0 * Math.cos(ang), vy0: v0 * Math.sin(ang), h0, t: 0, tf: flight(v0, ang, h0) }; }
+    shot = { v: v0, a: ang, m, vx: v0 * Math.cos(ang), vy0: v0 * Math.sin(ang), h0, t: 0, tf: flight(v0, ang, h0) }; }
   $('goB').addEventListener('click', () => {
     if (run){ run = false; $('goB').textContent = '계속'; return; }
     if (!shot || shot.t >= shot.tf) newShot();
@@ -332,6 +357,50 @@ setTimeout(function(){
 }, 0);
 /*SLIDER-EDIT-END*/
 </script>
-<script src="../../practice/panel.js?v=202611271" defer></script>
+<script src="../../practice/panel.js?v=202612111" defer></script>
+<!--JET-THEME 모든 하위 화면의 위쪽을 jetphysics.kr과 같은 밤하늘 띠로 바꿈. 고칠 때는 src/theme.html을 고치고 python3 src/theme.py-->
+<style>
+body{word-break:keep-all}
+.jt{position:relative;overflow:hidden;background:radial-gradient(120% 160% at 85% 0%,#1d3270 0%,#11204a 50%,#0b1020 100%);color:#fff}
+.jt::before{content:"";position:absolute;width:420px;height:420px;border-radius:50%;right:-120px;top:-220px;background:radial-gradient(circle,rgba(120,170,255,.28),rgba(120,170,255,0) 70%);animation:jtGlow 14s ease-in-out infinite alternate;pointer-events:none}
+.jt::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:22px;background:linear-gradient(to bottom,rgba(244,246,249,0),var(--bg,#f4f6f9));pointer-events:none}
+.jt canvas{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
+.jt-in{position:relative;max-width:1000px;margin:0 auto;padding:12px 16px 30px}
+.jt .jt-back{display:inline-flex!important;align-items:center;gap:4px;color:#cfe0ff!important;text-decoration:none;font-size:13px!important;font-weight:700;padding:6px 12px!important;border-radius:999px;background:rgba(120,160,255,.14);border:1px solid rgba(140,175,255,.28);transition:background .2s}
+.jt .jt-back:hover{background:rgba(120,160,255,.26)}
+.jt h1{color:#fff;font-size:clamp(21px,5.2vw,28px);margin:14px 0 6px;letter-spacing:-.5px;font-weight:800;line-height:1.25}
+.jt h1,.jt .jt-hint{animation:jtUp .6s cubic-bezier(.2,.7,.2,1) both}
+.jt .jt-hint{color:#c8d3ea!important;margin:0!important;font-size:14px;line-height:1.6;max-width:62em;animation-delay:.08s}
+.jt .jt-hint b,.jt .jt-hint strong{color:#fff}
+.jt .jt-hint a{color:#9fc0ff}
+@keyframes jtUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes jtGlow{to{transform:translate(-160px,60px)}}
+@media (prefers-reduced-motion:reduce){ .jt::before,.jt h1,.jt .jt-hint{animation:none} }
+</style>
+<script>
+(function(){
+  if (document.querySelector('.jt, .hero')) return;
+  var w = document.querySelector('.wrap'); if (!w) return;
+  var src = w.querySelector(':scope > header') || w, h1 = src.querySelector(':scope > h1'); if (!h1) return;
+  var back = null, el = h1.previousElementSibling; while (el){ if (el.tagName === 'A'){ back = el; break; } el = el.previousElementSibling; }
+  var hint = h1.nextElementSibling; if (!(hint && hint.tagName === 'P')) hint = null;
+  var hd = document.createElement('header'); hd.className = 'jt'; hd.innerHTML = '<canvas aria-hidden="true"></canvas><div class="jt-in"></div>';
+  var inn = hd.lastChild;
+  if (back){ back.removeAttribute('style'); back.classList.add('jt-back'); inn.appendChild(back); }
+  inn.appendChild(h1); if (hint){ hint.classList.add('jt-hint'); inn.appendChild(hint); }
+  if (src !== w && !src.children.length) src.remove();
+  document.body.insertBefore(hd, document.body.firstChild);
+  // 별: 한 번만 그림(시뮬레이션 계산을 방해하지 않게)
+  var cv = hd.firstChild, seed = 7;
+  function rnd(){ seed = (seed * 16807) % 2147483647; return seed / 2147483647; }
+  function draw(){ var r = hd.getBoundingClientRect(), d = Math.min(2, window.devicePixelRatio || 1); if (!r.width) return;
+    cv.width = r.width * d; cv.height = r.height * d; var c = cv.getContext('2d'); c.setTransform(d, 0, 0, d, 0, 0); seed = 7;
+    for (var i = 0, n = Math.round(r.width * r.height / 1500); i < n; i++){ var x = rnd() * r.width, y = rnd() * r.height, z = rnd();
+      c.fillStyle = 'rgba(220,232,255,' + (.25 + z * .6).toFixed(2) + ')'; var s = z > .9 ? 1.8 : 1.1; c.fillRect(x, y, s, s); } }
+  draw(); window.addEventListener('resize', draw);
+  if (window.ResizeObserver) new ResizeObserver(draw).observe(hd);
+})();
+</script>
+<!--/JET-THEME-->
 </body>
 </html>

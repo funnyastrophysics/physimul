@@ -1,0 +1,116 @@
+팽이와 세차 운동
+  <h1>팽이와 세차 운동</h1>
+  <p class="hint" id="hintTxt"></p>
+  <div class="card">
+    <div class="tabs" id="tabs">
+      <button data-m="gyro">자이로스코프의 세차 운동</button>
+      <button data-m="stool">회전 의자와 자전거 바퀴</button>
+    </div>
+    <canvas id="sim" style="height:340px;border-radius:8px;background:#141a28"></canvas>
+    <div class="row"><button class="b" id="viewB">처음 방향으로</button>
+      <button class="b primary m-gyro" id="relB">손 떼기</button>
+      <button class="b primary m-stool" id="flipB">바퀴 뒤집기</button><button class="b m-stool" id="stopB">처음으로</button></div>
+    <div class="stats" id="stats"></div>
+  </div>
+  <div class="card">
+    <div class="sl m-gyro"><div class="top"><span>바퀴의 회전 속력 (자전)</span><b id="wV"></b></div>
+      <input type="range" id="wS" min="0" max="50" step="5" value="20"><div class="range"><span>0 (돌지 않음)</span><span>50 회/s</span></div></div>
+    <div class="sl m-gyro"><div class="top"><span>받침점에서 바퀴까지의 거리 r</span><b id="rV"></b></div>
+      <input type="range" id="rS" min="4" max="12" step="1" value="8"><div class="range"><span>4 cm</span><span>12 cm</span></div></div>
+    <div class="sl m-gyro"><div class="top"><span>축이 수평면과 이루는 각</span><b id="thV"></b></div>
+      <input type="range" id="thS" min="-30" max="45" step="5" value="10"><div class="range"><span>−30°</span><span>45°</span></div></div>
+    <div class="sl m-stool"><div class="top"><span>바퀴의 회전 속력</span><b id="fV"></b></div>
+      <input type="range" id="fS" min="1" max="5" step="0.5" value="3"><div class="range"><span>1 회/s</span><span>5 회/s</span></div></div>
+    <div class="sl m-stool"><div class="top"><span>사람과 의자의 관성 모멘트</span><b id="ipV"></b></div>
+      <input type="range" id="ipS" min="1.5" max="6" step="0.5" value="3"><div class="range"><span>1.5 kg·m²</span><span>6 kg·m²</span></div></div>
+    <p class="note" id="noteTxt"></p>
+  </div>
+---SCRIPT---
+const S = $('sim'); let s; const rs = () => { s = fitCanvas(S); }; window.addEventListener('resize', rs);
+const LC = '#ffd166', TC = '#ff6b6b', GC = '#5aa9ff', PC = '#6fd3a0', PALE = '#c9d2e3', DIM = '#8d97aa', WC = '#c9a86a';
+let mode, yaw = -0.6, pitch = 0.35, drag = null, ZOOM = 6.4, OY = -0.3;
+function P(x, y, z){ const cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
+  const X = x * cy + z * sy, Z1 = -x * sy + z * cy, Y = y * cp - Z1 * sp, Z = y * sp + Z1 * cp, { W, H } = s, k = Math.min(W, H) / ZOOM, f = 9 / (9 - Z * 0.5);
+  return [W / 2 + X * k * f, H * 0.58 - (Y - OY * Math.cos(pitch)) * k * f, Z]; }
+const L3 = (pts, c, w, d) => line(s.ctx, pts.map(p => P(...p)), c, w, d);
+function A3(a, b, c, w, hs){ const p = P(...a), q = P(...b); arrow(s.ctx, p[0], p[1], q[0], q[1], c, w || 2.5, hs || 8); }
+function lab(p, tx, c){ const q = P(...p); T(s.ctx, tx, q[0], q[1], { color: c, size: 12, bold: true }); }
+const add = (a, b, k) => [a[0] + b[0] * k, a[1] + b[1] * k, a[2] + b[2] * k];
+const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+const nrm = a => { const l = Math.hypot(...a) || 1; return [a[0] / l, a[1] / l, a[2] / l]; };
+// 축 u에 수직인 평면의 바퀴 (반지름 R, 바큇살은 각 psi만큼 돌아감)
+function wheel(c, u, R, psi, col){ let e1 = nrm(cross(u, Math.abs(u[1]) > 0.9 ? [1, 0, 0] : [0, 1, 0])); const e2 = cross(u, e1);
+  const pt = a => add(add(c, e1, R * Math.cos(a)), e2, R * Math.sin(a)), pts = []; for (let i = 0; i <= 48; i++) pts.push(pt(i / 48 * 2 * Math.PI));
+  L3(pts, col, 4); for (let k = 0; k < 4; k++){ const a = psi + k * Math.PI / 2; L3([c, pt(a)], col, 1.5); } }
+function legend(items){ items.forEach(([c, tx], i) => { line(s.ctx, [[12, 16 + i * 18], [28, 16 + i * 18]], c, 3); T(s.ctx, tx, 34, 16 + i * 18, { color: c, size: 12, align: 'left' }); }); T(s.ctx, '그림을 밀어 돌려 보세요', s.W - 8, s.H - 12, { color: DIM, size: 11, align: 'right' }); }
+pointer(S, (x, y) => { drag = [x, y, yaw, pitch]; }, (x, y) => { yaw = drag[2] + (x - drag[0]) * 0.008; pitch = Math.max(-1.3, Math.min(1.3, drag[3] + (y - drag[1]) * 0.008)); });
+$('viewB').addEventListener('click', () => { yaw = -0.6; pitch = 0.35; });
+
+// ---------- ① 자이로스코프 ----------
+const M = 0.5, RW = 0.05, IW = M * RW * RW;   // 바퀴: 0.5 kg, 반지름 5 cm, 고리로 봄 (I = mR²)
+let phi = 0, psi = 0, held = true, th = 0, thd = 0, trail = [];
+const SC = 16;   // 1 m = 16 칸
+function resetGyro(){ held = true; phi = 0; th = +$('thS').value * Math.PI / 180; thd = 0; trail = []; $('relB').textContent = '손 떼기'; }
+$('relB').addEventListener('click', () => { if (held){ held = false; th = +$('thS').value * Math.PI / 180; thd = 0; trail = []; $('relB').textContent = '다시 잡기'; } else resetGyro(); });
+['wS', 'rS', 'thS'].forEach(id => $(id).addEventListener('input', resetGyro));
+function drawGyro(dt){
+  const f = +$('wS').value, w = 2 * Math.PI * f, r = +$('rS').value / 100, L = IW * w, tau = M * 9.8 * r;
+  const spinning = f > 0, Om = spinning ? tau / L : 0;
+  if (!held){ if (spinning) phi += Om * dt; else { thd += (-9.8 * Math.cos(th) / r) * dt - thd * 1.2 * dt; th += thd * dt; if (th < -Math.PI / 2 + 0.05){ th = -Math.PI / 2 + 0.05; thd = 0; } } }
+  psi += Math.min(w, 40) * dt * 0.6;
+  const u = [Math.cos(th) * Math.cos(phi), Math.sin(th), -Math.cos(th) * Math.sin(phi)], rr = r * SC, c = add([0, 0, 0], u, rr);
+  // 받침대
+  L3([[0, -2.4, 0], [0, -0.08, 0]], '#8d97aa', 5); L3([[-0.9, -2.4, 0], [0.9, -2.4, 0]], '#8d97aa', 4); L3([[0, -2.4, -0.9], [0, -2.4, 0.9]], '#8d97aa', 4);
+  // 축 끝이 지나간 자리
+  if (!held){ trail.push(add([0, 0, 0], u, rr + 0.6)); if (trail.length > 400) trail.shift(); if (trail.length > 1) L3(trail, 'rgba(201,210,227,0.35)', 1.2, [3, 3]); }
+  L3([[0, 0, 0], add([0, 0, 0], u, rr + 0.6)], PALE, 3);
+  wheel(c, u, RW * SC * 1.6, psi, WC);
+  // 벡터: 중력, 토크, 각운동량
+  A3(c, add(c, [0, -1, 0], 1.2), GC); lab(add(c, [0, -1, 0], 1.45), 'mg', GC);
+  if (spinning){ const Ls = Math.min(2.4, 0.4 + L * 4); A3(c, add(c, u, Ls), LC); lab(add(c, u, Ls + 0.35), 'L', LC); }
+  const tdir = nrm([u[2], 0, -u[0]]), ts = 0.8 + r * 8 * Math.cos(th); A3([0, 0, 0], add([0, 0, 0], tdir, ts), TC); lab(add([0, 0, 0], tdir, ts + 0.35), 'τ', TC);
+  legend(spinning ? [[LC, '각운동량 L (바퀴의 자전 축 방향)'], [GC, '중력 mg'], [TC, '토크 τ = r × mg (수평)']] : [[GC, '중력 mg'], [TC, '토크 τ = r × mg']]);
+  if (held) { T(s.ctx, '[손 떼기]를 누르세요', s.W / 2, 16 + 3 * 18 + 6, { color: PALE, size: 13, bold: true }); }
+  setStats(spinning ? [['자전 각속도 ω', fmt(w, 0) + ' rad/s'], ['각운동량 L = Iω', fmt(L, 3) + ' kg·m²/s', ORANGE], ['중력의 토크 τ = mgr', fmt(tau, 3) + ' N·m', RED], ['세차 각속도 Ω = τ / L', fmt(Om, 2) + ' rad/s'], ['세차 한 바퀴 시간', fmt(2 * Math.PI / Om, 2) + ' s']]
+    : [['자전 각속도 ω', '0 (돌지 않음)'], ['중력의 토크 τ = mgr', fmt(tau, 3) + ' N·m', RED], ['결과', '토크 방향으로 넘어짐', RED]]);
+}
+
+// ---------- ② 회전 의자와 자전거 바퀴 ----------
+const IB = 2 * 0.3 * 0.3;   // 자전거 바퀴: 2 kg, 반지름 0.3 m (I = mR² = 0.18 kg·m²)
+let al = 0, alT = 0, beta = 0, psi2 = 0;
+$('flipB').addEventListener('click', () => { alT = alT ? 0 : Math.PI; });
+$('stopB').addEventListener('click', () => { al = alT = 0; beta = 0; });
+function drawStool(dt){
+  const fw = +$('fS').value, ww = 2 * Math.PI * fw, Ip = +$('ipS').value, Lw = IB * ww;
+  const d = alT - al; al += Math.sign(d) * Math.min(Math.abs(d), 1.6 * dt);
+  const Op = Lw * (1 - Math.cos(al)) / Ip; beta += Op * dt; psi2 += Math.min(ww, 25) * dt * 0.5;
+  const fwd = [Math.cos(beta), 0, -Math.sin(beta)], side = [Math.sin(beta), 0, Math.cos(beta)];
+  // 회전대와 사람
+  const disk = []; for (let i = 0; i <= 40; i++){ const a = i / 40 * 2 * Math.PI; disk.push([1.3 * Math.cos(a), -2.4, 1.3 * Math.sin(a)]); } L3(disk, '#8d97aa', 3);
+  for (let k = 0; k < 3; k++){ const a = beta + k * 2 * Math.PI / 3; L3([[0, -2.4, 0], [1.3 * Math.cos(a), -2.4, -1.3 * Math.sin(a)]], '#5b6475', 2); }
+  L3([[0, -2.4, 0], [0, -1.9, 0]], '#8d97aa', 4);
+  L3([[0, -1.9, 0], [0, -0.3, 0]], PALE, 5); const hd = P(0, 0.05, 0); s.ctx.strokeStyle = PALE; s.ctx.lineWidth = 3; s.ctx.beginPath(); s.ctx.arc(hd[0], hd[1], 11, 0, 7); s.ctx.stroke();
+  // 바퀴 (머리 앞), 축을 옆으로 기울여 뒤집음
+  const wc = add([0, -0.4, 0], fwd, 0.9), ax = [Math.sin(al) * side[0], Math.cos(al), Math.sin(al) * side[2]];
+  L3([add([0, -0.7, 0], side, 0.2), add(wc, ax, -0.35)], PALE, 3); L3([add([0, -0.7, 0], side, -0.2), add(wc, ax, 0.35)], PALE, 3);
+  L3([add(wc, ax, -0.35), add(wc, ax, 0.35)], PALE, 3);
+  wheel(wc, ax, 0.75, psi2, WC);
+  // 각운동량 벡터 (세로 방향 성분만 보존됨)
+  const k = 0.45; A3(wc, add(wc, ax, Lw * k), LC); lab(add(wc, ax, Lw * k + 0.3), 'L바퀴', LC);
+  if (Op > 0.01){ A3([0, -2.4, 0], [0, -2.4 + Ip * Op * k, 0], PC); lab([0.45, -2.4 + Ip * Op * k, 0], 'L사람', PC); }
+  A3([-2.2, -2.4, 0], [-2.2, -2.4 + Lw * k, 0], '#ffffff', 2); lab([-2.2, -2.4 + Lw * k + 0.3, 0], 'L전체', '#ffffff');
+  legend([[LC, '바퀴의 각운동량'], [PC, '사람과 의자의 각운동량'], ['#ffffff', '전체 각운동량 (위 방향, 일정)']]);
+  const Lwy = Lw * Math.cos(al);
+  setStats([['바퀴의 각운동량 (위 방향 성분)', fmt(Lwy, 2) + ' kg·m²/s', ORANGE], ['사람과 의자의 각운동량', fmt(Ip * Op, 2) + ' kg·m²/s', GREEN], ['합 (보존)', fmt(Lwy + Ip * Op, 2) + ' kg·m²/s'], ['사람의 회전', Op < 0.01 ? '멈춤' : fmt(Op / (2 * Math.PI), 2) + ' 회/s (위에서 볼 때 시계 반대)']]);
+}
+
+bindLabels({ wS: ['wV', v => v ? v + ' 회/s' : '0 (돌지 않음)'], rS: ['rV', v => v + ' cm'], thS: ['thV', v => v + '°'], fS: ['fV', v => v + ' 회/s'], ipS: ['ipV', v => v + ' kg·m²'] });
+function draw(dt){ const { ctx, W, H } = s; ctx.clearRect(0, 0, W, H); mode === 'gyro' ? drawGyro(dt) : drawStool(dt); }
+const TXT = {
+  gyro: ['받침대 끝에 축의 한쪽만 올려놓은 바퀴(자이로스코프)입니다. 바퀴가 돌지 않으면 중력 때문에 넘어지지만, 빠르게 돌면 넘어지지 않고 받침대 둘레를 천천히 돕니다(세차 운동). 회전 속력과 거리를 바꾸어 보세요.',
+    '중력 mg는 받침점에 대해 토크 τ = r × F를 만듭니다. 이 토크는 수평 방향이고 각운동량 L에 수직이므로, ΔL = τΔt에 따라 L의 크기는 그대로이고 방향만 수평으로 돌아갑니다. 그래서 축이 아래로 떨어지지 않고 수평으로 돌며, 세차 각속도는 Ω = τ / L = mgr / (Iω)입니다. 바퀴가 빨리 돌수록(L이 클수록) 세차 운동은 느려지고, 축의 기울기와는 상관이 없습니다. 바퀴는 질량 0.5 kg, 반지름 5 cm인 고리(I = mR²)로 계산했고, 축의 흔들림(장동)은 넣지 않았습니다. 팽이와 지구 자전축의 세차 운동도 같은 원리입니다.'],
+  stool: ['회전 의자에 앉아 위쪽으로 각운동량을 가진 자전거 바퀴를 들고 있습니다. [바퀴 뒤집기]를 눌러 바퀴를 뒤집으면 의자가 저절로 돌기 시작합니다.',
+    '사람·의자·바퀴에 바깥에서 세로축 둘레의 토크가 작용하지 않으므로 세로 방향의 전체 각운동량은 보존됩니다. 처음에 바퀴만 위쪽 각운동량 L을 가졌다면, 바퀴를 뒤집어 −L이 되었을 때 사람과 의자가 2L을 가져야 합니다. 사람의 각속도는 Ω = 2L / I사람이므로 바퀴가 빨리 돌수록, 사람과 의자의 관성 모멘트가 작을수록 빨리 돕니다. 바퀴는 질량 2 kg, 반지름 0.3 m인 고리로 계산했습니다.']
+};
+setupTabs(m => { mode = m; OY = m === 'gyro' ? -0.3 : -0.6; $('hintTxt').textContent = TXT[m][0]; $('noteTxt').textContent = TXT[m][1]; rs(); });
+resetGyro(); loop(draw);

@@ -1,0 +1,106 @@
+키르히호프 법칙
+  <h1>키르히호프 법칙</h1>
+  <p class="hint" id="hintTxt"></p>
+  <div class="card">
+    <div class="tabs" id="tabs">
+      <button data-m="two">고리 두 개 회로</button>
+      <button data-m="bridge">휘트스톤 브리지</button>
+    </div>
+    <canvas id="sim" style="height:340px;border-radius:8px;background:#fafbfd;border:1px solid var(--line)"></canvas>
+    <div class="row m-two"><select id="loopS"><option value="0">고리 전압 확인: 끄기</option><option value="1">왼쪽 고리 (E₁, R₁, R₃)</option><option value="2">오른쪽 고리 (E₂, R₂, R₃)</option><option value="3">바깥 고리 (E₁, R₁, R₂, E₂)</option></select></div>
+    <div class="row m-bridge"><select id="rxS"><option value="7.3">미지 저항 ①</option><option value="15.6">미지 저항 ②</option><option value="3.9">미지 저항 ③</option></select><label class="chk"><input type="checkbox" id="cShow"> 미지 저항의 실제 값 보기</label></div>
+    <div class="stats" id="stats"></div>
+  </div>
+  <div class="card">
+    <div class="sl m-two"><div class="top"><span>전지 E₁ (왼쪽)</span><b id="e1V"></b></div><input type="range" id="e1S" min="0" max="12" step="0.5" value="12"><div class="range"><span>0 V</span><span>12 V</span></div></div>
+    <div class="sl m-two"><div class="top"><span>전지 E₂ (오른쪽)</span><b id="e2V"></b></div><input type="range" id="e2S" min="0" max="12" step="0.5" value="6"><div class="range"><span>0 V</span><span>12 V</span></div></div>
+    <div class="sl m-two"><div class="top"><span>저항 R₁</span><b id="r1V"></b></div><input type="range" id="r1S" min="1" max="20" step="1" value="2"><div class="range"><span>1 Ω</span><span>20 Ω</span></div></div>
+    <div class="sl m-two"><div class="top"><span>저항 R₂</span><b id="r2V"></b></div><input type="range" id="r2S" min="1" max="20" step="1" value="4"><div class="range"><span>1 Ω</span><span>20 Ω</span></div></div>
+    <div class="sl m-two"><div class="top"><span>저항 R₃ (가운데)</span><b id="r3V"></b></div><input type="range" id="r3S" min="1" max="20" step="1" value="6"><div class="range"><span>1 Ω</span><span>20 Ω</span></div></div>
+    <div class="sl m-bridge"><div class="top"><span>저항 R₁ : R₂ (비율용 저항)</span><b id="pV"></b></div><input type="range" id="pS" min="0.2" max="5" step="0.1" value="1"><div class="range"><span>R₁ 작게</span><span>R₁ 크게</span></div></div>
+    <div class="sl m-bridge"><div class="top"><span>가변 저항 R₃</span><b id="r3bV"></b></div><input type="range" id="r3bS" min="0.5" max="30" step="0.1" value="12"><div class="range"><span>0.5 Ω</span><span>30 Ω</span></div></div>
+    <p class="note" id="noteTxt"></p>
+  </div>
+---SCRIPT---
+const S = $('sim'); let s; const rs = () => { s = fitCanvas(S); }; window.addEventListener('resize', rs);
+let mode, flow = {};
+bindLabels({ e1S: ['e1V', v => fmt(v, 1) + ' V'], e2S: ['e2V', v => fmt(v, 1) + ' V'], r1S: ['r1V', v => v + ' Ω'], r2S: ['r2V', v => v + ' Ω'], r3S: ['r3V', v => v + ' Ω'],
+  pS: ['pV', v => 'R₁ = ' + fmt(10 * Math.sqrt(v), 1) + ' Ω, R₂ = ' + fmt(10 / Math.sqrt(v), 1) + ' Ω'], r3bS: ['r3bV', v => fmt(v, 1) + ' Ω'] });
+const W1 = '#3a4252', HI = '#e0782f';
+// ── 회로 부품 그리기 ──
+function resistor(ctx, a, b, lab, col){ const L = Math.hypot(b[0] - a[0], b[1] - a[1]), ux = (b[0] - a[0]) / L, uy = (b[1] - a[1]) / L, nx = -uy, ny = ux, z = 30, m0 = L / 2 - z, pts = [a, [a[0] + ux * m0, a[1] + uy * m0]];
+  for (let i = 1; i <= 6; i++){ const d = m0 + i * (2 * z / 7), sgn = i % 2 ? 1 : -1; pts.push([a[0] + ux * d + nx * 7 * sgn, a[1] + uy * d + ny * 7 * sgn]); } pts.push([a[0] + ux * (m0 + 2 * z), a[1] + uy * (m0 + 2 * z)], b);
+  line(ctx, pts, col || W1, 2.2); if (lab) T(ctx, lab, (a[0] + b[0]) / 2 + nx * 20, (a[1] + b[1]) / 2 + ny * 20, { color: col || W1, size: 12, bold: true }); }
+function battery(ctx, a, b, lab, col, side){   // a → b 방향으로 +극이 b 쪽
+  const L = Math.hypot(b[0] - a[0], b[1] - a[1]), ux = (b[0] - a[0]) / L, uy = (b[1] - a[1]) / L, nx = -uy, ny = ux, m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+  const p1 = [m[0] - ux * 4, m[1] - uy * 4], p2 = [m[0] + ux * 4, m[1] + uy * 4];
+  line(ctx, [a, p1], col || W1, 2.2); line(ctx, [p2, b], col || W1, 2.2);
+  line(ctx, [[p1[0] - nx * 8, p1[1] - ny * 8], [p1[0] + nx * 8, p1[1] + ny * 8]], col || W1, 4);   // 짧은 판(−)
+  line(ctx, [[p2[0] - nx * 15, p2[1] - ny * 15], [p2[0] + nx * 15, p2[1] + ny * 15]], col || W1, 2);   // 긴 판(+)
+  T(ctx, '+', p2[0] + nx * 22 + ux * 6, p2[1] + ny * 22 + uy * 6, { size: 12, bold: true, color: col || W1 }); if (lab) T(ctx, lab, m[0] - nx * 26 * (side || 1), m[1] - ny * 26 * (side || 1), { color: col || W1, size: 12, bold: true }); }
+function dots(ctx, key, pts, I, dt){   // 전류 방향으로 움직이는 점 (pts: 꺾인 선, I > 0이면 pts 순서대로)
+  flow[key] = ((flow[key] || 0) + I * dt * 40) % 18; let acc = 0;
+  for (let i = 1; i < pts.length; i++){ const a = pts[i - 1], b = pts[i], L = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    for (let d = ((flow[key] - acc) % 18 + 18) % 18; d < L; d += 18){ const x = a[0] + (b[0] - a[0]) * d / L, y = a[1] + (b[1] - a[1]) * d / L; ctx.fillStyle = '#f0b429'; ctx.beginPath(); ctx.arc(x, y, 3.2, 0, 7); ctx.fill(); }
+    acc += L; }
+}
+function amp(ctx, x, y, I, dir, col){   // 전류 값과 화살표 (dir: 'up'/'down'/'left'/'right' 는 I > 0 일 때의 방향)
+  const d = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] }[dir], sg = I >= 0 ? 1 : -1;
+  arrow(ctx, x - d[0] * 9 * sg, y - d[1] * 9 * sg, x + d[0] * 9 * sg, y + d[1] * 9 * sg, col, 2.5, 8);
+  T(ctx, fmt(Math.abs(I), 2) + ' A', x + (d[0] ? 0 : 30), y + (d[0] ? -14 : 0), { color: col, size: 12, bold: true }); }
+
+// ── 1. 고리 두 개 ──
+function drawTwo(dt){
+  const { ctx, W, H } = s, E1 = +$('e1S').value, E2 = +$('e2S').value, R1 = +$('r1S').value, R2 = +$('r2S').value, R3 = +$('r3S').value;
+  const V = (E1 / R1 + E2 / R2) / (1 / R1 + 1 / R2 + 1 / R3), I1 = (E1 - V) / R1, I2 = (E2 - V) / R2, I3 = V / R3, lp = +$('loopS').value;
+  const xL = 46, xM = W / 2, xR = W - 46, y0 = 42, y1 = H - 46, ym = (y0 + y1) / 2;
+  const c1 = lp === 1 || lp === 3 ? HI : W1, c2 = lp === 2 || lp === 3 ? HI : W1, c3 = lp === 1 || lp === 2 ? HI : W1;
+  // 전선
+  line(ctx, [[xL, y0], [xM, y0]], lp === 1 || lp === 3 ? HI : W1, 2.2); line(ctx, [[xM, y0], [xR, y0]], lp === 2 || lp === 3 ? HI : W1, 2.2);
+  line(ctx, [[xL, y1], [xM, y1]], lp === 1 || lp === 3 ? HI : W1, 2.2); line(ctx, [[xM, y1], [xR, y1]], lp === 2 || lp === 3 ? HI : W1, 2.2);
+  // 왼쪽 가지: 아래 E₁(+극 위), 위 R₁
+  battery(ctx, [xL, y1], [xL, ym + 10], 'E₁', c1); resistor(ctx, [xL, ym + 10], [xL, y0], 'R₁', c1);
+  battery(ctx, [xR, y1], [xR, ym + 10], 'E₂', c2); resistor(ctx, [xR, ym + 10], [xR, y0], 'R₂', c2);
+  resistor(ctx, [xM, y0], [xM, y1], 'R₃', c3);
+  [[xM, y0], [xM, y1]].forEach(p => { ctx.fillStyle = W1; ctx.beginPath(); ctx.arc(p[0], p[1], 5, 0, 7); ctx.fill(); });
+  T(ctx, 'P', xM, y0 - 14, { size: 12, bold: true }); T(ctx, 'Q', xM, y1 + 14, { size: 12, bold: true });
+  // 전류의 흐름
+  dots(ctx, 'l', [[xM, y1], [xL, y1], [xL, y0], [xM, y0]], I1, dt); dots(ctx, 'r', [[xM, y1], [xR, y1], [xR, y0], [xM, y0]], I2, dt); dots(ctx, 'm', [[xM, y0], [xM, y1]], I3, dt);
+  amp(ctx, (xL + xM) / 2, y0, I1, 'right', '#d64541'); amp(ctx, (xM + xR) / 2, y0, I2, 'left', '#2f6fdf'); amp(ctx, xM, y0 + 34, I3, 'down', '#2e9e6a');
+  if (lp){ const rows = { 1: ['E₁ − I₁R₁ − I₃R₃', E1, -I1 * R1, -I3 * R3], 2: ['E₂ − I₂R₂ − I₃R₃', E2, -I2 * R2, -I3 * R3], 3: ['E₁ − I₁R₁ + I₂R₂ − E₂', E1 - E2, -I1 * R1, I2 * R2] }[lp];
+    const sum = rows[1] + rows[2] + rows[3]; T(ctx, rows[0] + ' = ' + fmt(rows[1], 1) + ' ' + (rows[2] < 0 ? '− ' : '+ ') + fmt(Math.abs(rows[2]), 2) + ' ' + (rows[3] < 0 ? '− ' : '+ ') + fmt(Math.abs(rows[3]), 2) + ' = ' + fmt(Math.abs(sum) < 0.005 ? 0 : sum, 2) + ' V', W / 2, H - 14, { color: HI, size: 11, bold: true }); }
+  T(ctx, '노란 점: 전류의 방향과 빠르기', 8, 14, { color: '#5b6475', size: 11, align: 'left' });
+  setStats([['I₁ (왼쪽, R₁)', fmt(I1, 2) + ' A' + (I1 < 0 ? ' (반대 방향)' : ''), RED], ['I₂ (오른쪽, R₂)', fmt(I2, 2) + ' A' + (I2 < 0 ? ' (반대 방향)' : ''), BLUE], ['I₃ (가운데, R₃)', fmt(I3, 2) + ' A', GREEN],
+    ['접점 P: 들어온 전류 = 나간 전류', fmt(I1 + I2, 2) + ' = ' + fmt(I3, 2) + ' A', ORANGE], ['P와 Q 사이의 전압', fmt(V, 2) + ' V']]);
+}
+
+// ── 2. 휘트스톤 브리지 ──
+const EB = 6, RG = 20;
+function drawBridge(dt){
+  const { ctx, W, H } = s, p = +$('pS').value, R1 = 10 * Math.sqrt(p), R2 = 10 / Math.sqrt(p), R3 = +$('r3bS').value, Rx = +$('rxS').value;
+  // 절점 전위: T = EB, B = 0, C(R₁·R₂ 사이), D(R₃·Rx 사이)
+  const a11 = 1 / R1 + 1 / R2 + 1 / RG, a12 = -1 / RG, b1 = EB / R1, a21 = -1 / RG, a22 = 1 / R3 + 1 / Rx + 1 / RG, b2 = EB / R3, det = a11 * a22 - a12 * a21;
+  const Vc = (b1 * a22 - a12 * b2) / det, Vd = (a11 * b2 - a21 * b1) / det, Ig = (Vc - Vd) / RG, bal = Math.abs(Ig) < 0.0015;
+  const cx = W / 2 + 14, Tn = [cx, 34], Bn = [cx, H - 40], Cn = [cx - W * 0.3, H / 2 - 3], Dn = [cx + W * 0.3, H / 2 - 3];
+  resistor(ctx, Tn, Cn, 'R₁'); resistor(ctx, Cn, Bn, 'R₂'); resistor(ctx, Tn, Dn, 'R₃'); resistor(ctx, Dn, Bn, $('cShow').checked ? 'Rx = ' + Rx + ' Ω' : 'Rx = ?', '#8e44ad');
+  // 검류계
+  const gm = [cx, H / 2 - 3]; line(ctx, [Cn, [gm[0] - 26, gm[1]]], W1, 2); line(ctx, [[gm[0] + 26, gm[1]], Dn], W1, 2);
+  ctx.fillStyle = '#fff'; ctx.strokeStyle = W1; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(gm[0], gm[1], 26, 0, 7); ctx.fill(); ctx.stroke();
+  const ang = Math.max(-1.1, Math.min(1.1, Ig * 30)); line(ctx, [[gm[0], gm[1] + 14], [gm[0] + 20 * Math.sin(ang), gm[1] + 14 - 20 * Math.cos(ang)]], bal ? '#2e9e6a' : '#d64541', 2.5); T(ctx, 'G', gm[0], gm[1] + 18, { size: 10, bold: true });
+  // 전원: T와 B를 왼쪽 바깥으로 이음
+  const xs = 18; line(ctx, [Tn, [xs, Tn[1]], [xs, H / 2 - 30]], W1, 2); battery(ctx, [xs, H / 2 + 30], [xs, H / 2 - 30]); T(ctx, EB + ' V', xs + 8, H / 2 + 24, { size: 12, bold: true, align: 'left', color: W1 }); line(ctx, [[xs, H / 2 + 30], [xs, Bn[1]], Bn], W1, 2);
+  [Tn, Bn, Cn, Dn].forEach(q => { ctx.fillStyle = W1; ctx.beginPath(); ctx.arc(q[0], q[1], 4.5, 0, 7); ctx.fill(); });
+  T(ctx, 'C', Cn[0] - 14, Cn[1] - 12, { size: 12, bold: true }); T(ctx, 'D', Dn[0] + 14, Dn[1] - 12, { size: 12, bold: true });
+  if (bal) T(ctx, '균형! 검류계에 전류가 흐르지 않음', W / 2, H - 14, { color: '#2e9e6a', size: 12, bold: true });
+  setStats([['검류계 전류 I_G', fmt(Ig * 1000, 1) + ' mA', bal ? GREEN : RED], ['C와 D의 전위차', fmt(Vc - Vd, 3) + ' V'], ['R₁/R₂ 와 R₃/Rx', fmt(R1 / R2, 2) + ' / ' + ($('cShow').checked ? fmt(R3 / Rx, 2) : '?'), BLUE],
+    ['균형일 때 Rx = R₂R₃/R₁', bal ? fmt(R2 * R3 / R1, 1) + ' Ω' : '균형을 맞춰 보세요', ORANGE]]);
+}
+
+function draw(dt){ const { ctx, W, H } = s; ctx.clearRect(0, 0, W, H); if (mode === 'two') drawTwo(dt); else drawBridge(dt); }
+const TEXT = {
+  two: ['전지 두 개와 저항 세 개로 된 회로입니다. 전지의 전압과 저항을 바꾸며 각 가지의 전류를 보고, 아래 선택 상자로 고리마다 전압의 합을 확인하세요.',
+    '여러 개의 고리로 된 회로는 키르히호프 법칙으로 풉니다. 제1법칙(전류 법칙): 한 접점으로 들어오는 전류의 합은 나가는 전류의 합과 같습니다(전하량 보존). 제2법칙(전압 법칙): 닫힌 고리를 한 바퀴 돌 때 전지의 기전력의 합은 저항에서의 전압 강하의 합과 같습니다(에너지 보존). 이 회로에서는 I₁ + I₂ = I₃, E₁ = I₁R₁ + I₃R₃, E₂ = I₂R₂ + I₃R₃의 세 식으로 세 전류를 구할 수 있습니다. 계산한 전류가 음수이면 처음에 정한 방향과 반대로 흐른다는 뜻입니다(E₂가 작으면 오른쪽 전지로 전류가 거꾸로 들어가 충전됩니다).'],
+  bridge: ['미지 저항 Rx의 값을 모릅니다. 가변 저항 R₃을 조절하여 검류계 바늘이 0을 가리키는(균형) 곳을 찾고, 그때의 값으로 Rx를 구해 보세요. 비율용 저항 R₁ : R₂를 바꿔서도 해 보세요.',
+    '휘트스톤 브리지에서 검류계에 전류가 흐르지 않으면 C와 D의 전위가 같습니다. 이때 R₁과 R₃에 걸리는 전압이 같고 R₂와 Rx에 걸리는 전압이 같으므로 R₁/R₂ = R₃/Rx, 곧 Rx = R₂R₃/R₁입니다. 균형 조건은 전지의 전압이나 검류계의 저항과 관계없으므로 저항을 정밀하게 잴 수 있으며, 저항 변화를 이용하는 온도·변형 센서에도 쓰입니다.'] };
+setupTabs(m => { mode = m; $('hintTxt').textContent = TEXT[m][0]; $('noteTxt').textContent = TEXT[m][1]; rs(); });
+loop(draw);

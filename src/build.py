@@ -2,6 +2,7 @@ import sys, os, re
 src_dir = os.path.dirname(os.path.abspath(__file__))
 css = open(os.path.join(src_dir, 'common.css')).read()
 js = open(os.path.join(src_dir, 'common.js')).read()
+theme = open(os.path.join(src_dir, 'theme.html')).read().strip()
 def build(name):
     s = open(os.path.join(src_dir, name + '.src')).read()
     title, rest = s.split('\n', 1)
@@ -32,7 +33,8 @@ def build(name):
 {script.strip()}
 }})();
 </script>
-<script src="../../practice/panel.js?v=202611271" defer></script>
+<script src="../../practice/panel.js?v=202612111" defer></script>
+{theme}
 </body>
 </html>
 '''

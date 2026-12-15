@@ -79,7 +79,8 @@ if __name__ == '__main__':
             if t not in KNOWN: sys.exit('없는 주제입니다: ' + k + ' ' + t)
             info = json.load(open(os.path.join(cut, k[:10], 'info.json'), encoding='utf-8'))
             e = entry(k[:10], int(k[-2:]), t, memo, info); MAP[k[:10]][int(k[-2:]) - 1] = e.pop('sim')
-            old = MOCK.get(k, {}); e['배점'] = old.get('배점', e['배점']); MOCK[k] = e
+            old = MOCK.get(k, {}); e['배점'] = old.get('배점', e['배점'])
+            e.update({x: old[x] for x in ('정답률', '난이도', '난이도(메가)') if x in old}); MOCK[k] = e   # 메가스터디 정답률은 유지
         save(); sys.exit()
     show = args[:1] == ['--show']; args = args[1:] if show else args
     cut, exams = args[0], args[1:]

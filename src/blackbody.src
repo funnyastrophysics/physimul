@@ -1,0 +1,102 @@
+흑체복사와 콤프턴 산란
+  <h1>흑체복사와 콤프턴 산란</h1>
+  <p class="hint" id="hintTxt"></p>
+  <div class="card">
+    <div class="tabs" id="tabs">
+      <button data-m="bb">흑체복사</button>
+      <button data-m="cp">콤프턴 산란</button>
+    </div>
+    <canvas id="sim" style="height:340px;border-radius:8px;background:#fafbfd;border:1px solid var(--line)"></canvas>
+    <div class="row m-bb" id="pre"></div>
+    <div class="row m-bb"><label class="chk"><input type="checkbox" id="cRJ"> 고전 이론 (레일리-진스)</label><label class="chk"><input type="checkbox" id="cSun" checked> 태양(5800 K)과 비교</label></div>
+    <div class="row m-cp"><button class="b primary" id="shootB">광자 쏘기</button></div>
+    <div class="stats" id="stats"></div>
+  </div>
+  <div class="card">
+    <div class="sl m-bb"><div class="top"><span>온도 T</span><b id="TV"></b></div>
+      <input type="range" id="TS" min="1000" max="12000" step="50" value="5800"><div class="range"><span>1000 K</span><span>12000 K</span></div></div>
+    <div class="sl m-cp"><div class="top"><span>들어오는 X선의 파장 λ</span><b id="lV"></b></div>
+      <input type="range" id="lS" min="2" max="100" step="1" value="20"><div class="range"><span>2 pm</span><span>100 pm</span></div></div>
+    <div class="sl m-cp"><div class="top"><span>광자가 튕겨 나가는 각 θ</span><b id="thV"></b></div>
+      <input type="range" id="thS" min="0" max="180" step="5" value="90"><div class="range"><span>0°</span><span>180°</span></div></div>
+    <p class="note" id="noteTxt"></p>
+  </div>
+---SCRIPT---
+const S = $('sim'); let s; const rs = () => { s = fitCanvas(S); }; window.addEventListener('resize', rs);
+const h = 6.626e-34, c = 2.998e8, kB = 1.381e-23, WIEN = 2.898e-3, SIG = 5.67e-8;
+let mode, shot = null;
+bindLabels({ TS: ['TV', v => v + ' K'], lS: ['lV', v => v + ' pm'], thS: ['thV', v => v + '°'] });
+[['전구 필라멘트', 2800], ['태양 표면', 5800], ['시리우스', 9900], ['붉은 별', 3300]].forEach(([n, T]) => { const b = document.createElement('button'); b.className = 'b'; b.textContent = n; b.addEventListener('click', () => { $('TS').value = T; $('TS').dispatchEvent(new Event('input')); }); $('pre').appendChild(b); });
+const planck = (lm, T) => 2 * h * c * c / Math.pow(lm, 5) / (Math.exp(h * c / (lm * kB * T)) - 1);
+const rj = (lm, T) => 2 * c * kB * T / Math.pow(lm, 4);
+function tempRGB(T){   // 흑체의 대략적인 색 (Tanner Helland 근사)
+  const t = T / 100; let r, g, b;
+  r = t <= 66 ? 255 : 329.7 * Math.pow(t - 60, -0.1332); g = t <= 66 ? 99.47 * Math.log(t) - 161.1 : 288.1 * Math.pow(t - 60, -0.0755); b = t >= 66 ? 255 : t <= 19 ? 0 : 138.5 * Math.log(t - 10) - 305.0;
+  const cl = v => Math.max(0, Math.min(255, Math.round(v))); return 'rgb(' + cl(r) + ',' + cl(g) + ',' + cl(b) + ')';
+}
+
+// ── 흑체복사 ──
+function drawBB(){
+  const { ctx, W, H } = s, Tk = +$('TS').value, A = axes(ctx, W, H, { x0: 0, x1: 3000, y0: 0, y1: 1.1, xt: [0, 500, 1000, 1500, 2000, 2500, 3000], yt: [], xl: '파장 λ (nm)', yl: '복사 세기', top: 30, L: 36 });
+  // 가시광선 띠
+  for (let nm = 380; nm < 750; nm += 2){ ctx.fillStyle = rgbCss(lamRGB(nm), 1, 0.18); ctx.fillRect(A.X(nm), A.top, A.X(nm + 2) - A.X(nm) + 0.5, A.h); }
+  T_(ctx, '가시광선', A.X(565), A.top + A.h - 10, '#5b6475');
+  const lmax = WIEN / Tk, peak = planck(lmax, Tk), sunPk = planck(WIEN / 5800, 5800), sc = Math.max(peak, $('cSun').checked ? sunPk : 0) * 1.0;
+  const curve = (f, col, lw, dash) => { const pts = []; for (let nm = 20; nm <= 3000; nm += 5){ const v = f(nm * 1e-9) / sc; if (v > 1.12) { if (pts.length) break; continue; } pts.push([A.X(nm), A.Y(v)]); } line(ctx, pts, col, lw, dash); };
+  if ($('cSun').checked && Tk !== 5800) curve(lm => planck(lm, 5800), '#9aa3b2', 1.5, true);
+  if ($('cRJ').checked) curve(lm => rj(lm, Tk), '#8e44ad', 2, true);
+  // 곡선 아래 칠하기
+  const pts = []; for (let nm = 20; nm <= 3000; nm += 5) pts.push([A.X(nm), A.Y(planck(nm * 1e-9, Tk) / sc)]);
+  ctx.fillStyle = 'rgba(214,69,65,0.12)'; ctx.beginPath(); ctx.moveTo(A.X(20), A.Y(0)); pts.forEach(p => ctx.lineTo(p[0], p[1])); ctx.lineTo(A.X(3000), A.Y(0)); ctx.fill(); line(ctx, pts, '#d64541', 2.5);
+  if (lmax * 1e9 < 3000){ const x = A.X(lmax * 1e9); line(ctx, [[x, A.Y(peak / sc)], [x, A.Y(0)]], '#d64541', 1, true); T(ctx, 'λmax = ' + fmt(lmax * 1e9, 0) + ' nm', x + 6, A.Y(peak / sc) - 8, { color: '#d64541', size: 11, align: 'left', bold: true }); }
+  // 흑체 색 원
+  const cx = W - 40, cy = 56; ctx.fillStyle = '#1d2330'; ctx.fillRect(cx - 30, cy - 30, 60, 60); const g = ctx.createRadialGradient(cx, cy, 2, cx, cy, 24); g.addColorStop(0, '#fff'); g.addColorStop(0.35, tempRGB(Tk)); g.addColorStop(1, 'rgba(255,255,255,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, 24, 0, 7); ctx.fill();
+  T_(ctx, '보이는 색', cx, cy + 40, '#5b6475');
+  if ($('cRJ').checked) T_(ctx, '고전 이론: 짧은 파장에서 무한대 (자외선 파탄)', A.L + A.pw / 2 + 20, 16, '#8e44ad');
+  setStats([['가장 센 파장 λmax = b/T', fmt(lmax * 1e9, 0) + ' nm', RED], ['단위 넓이당 복사 출력 σT⁴', sci(SIG * Tk ** 4) + ' W/m²', ORANGE], ['태양(5800 K)과 비교', fmt(Math.pow(Tk / 5800, 4), 2) + '배', BLUE]]);
+}
+function T_(ctx, t, x, y, col){ T(ctx, t, x, y, { color: col, size: 11 }); }
+function sci(v){ const e = Math.floor(Math.log10(v)); return fmt(v / Math.pow(10, e), 2) + ' × 10' + String(e).split('').map(ch => '⁰¹²³⁴⁵⁶⁷⁸⁹'[+ch] || ch).join(''); }
+
+// ── 콤프턴 산란 ──
+const LC = 2.426;   // h/(m_e c), pm
+function drawCP(dt){
+  const { ctx, W, H } = s, lam = +$('lS').value, th = +$('thS').value * Math.PI / 180, dl = LC * (1 - Math.cos(th)), lam2 = lam + dl;
+  const E = 1239.84 / (lam * 1e-3) / 1000, E2 = 1239.84 / (lam2 * 1e-3) / 1000, Ke = E - E2;   // keV (λ는 pm)
+  const phi = th < 1e-6 ? Math.PI / 2 : Math.atan(1 / ((1 + E / 511) * Math.tan(th / 2)));   // 전자가 튀어 나가는 각
+  const cx = W * 0.5, cy = H * 0.4, L = Math.min(W * 0.42, 150);
+  if (shot) shot.t += dt * 0.9;
+  const tt = shot ? shot.t : 2;
+  // 들어오는 광자
+  const packet = (x0, y0, ang, lm, prog, col) => { const pts = [], wl = 6 + lm * 0.25, n = 70; for (let i = 0; i <= n; i++){ const d = prog - (n - i) * 1.2; if (d < 0) continue; const env = Math.sin(Math.PI * i / n); pts.push([x0 + Math.cos(ang) * d - Math.sin(ang) * 9 * env * Math.sin(d / wl * 2 * Math.PI), y0 - Math.sin(ang) * d - Math.cos(ang) * 9 * env * Math.sin(d / wl * 2 * Math.PI)]); } line(ctx, pts, col, 2.2); };
+  line(ctx, [[cx - L, cy], [cx, cy]], 'rgba(214,69,65,0.25)', 1, true);
+  line(ctx, [[cx, cy], [cx + L * Math.cos(th), cy - L * Math.sin(th)]], 'rgba(47,111,223,0.3)', 1, true);
+  line(ctx, [[cx, cy], [cx + L * 0.8 * Math.cos(phi), cy + L * 0.8 * Math.sin(phi)]], 'rgba(46,158,106,0.3)', 1, true);
+  if (tt < 1) packet(cx - L - 10, cy, 0, lam, tt * (L + 10), '#d64541');
+  else { packet(cx, cy, th, lam2, Math.min(1, tt - 1) * L, '#2f6fdf');
+    const ep = Math.min(1, tt - 1) * L * 0.8 * Math.min(1, Ke / E * 3 + 0.3); ctx.fillStyle = '#2e9e6a'; ctx.beginPath(); ctx.arc(cx + ep * Math.cos(phi), cy + ep * Math.sin(phi), 7, 0, 7); ctx.fill(); }
+  if (tt < 1){ ctx.fillStyle = '#2e9e6a'; ctx.beginPath(); ctx.arc(cx, cy, 7, 0, 7); ctx.fill(); }
+  T(ctx, 'e⁻', cx + 12, cy - 12, { color: '#2e9e6a', size: 12, bold: true });
+  ctx.strokeStyle = '#5b6475'; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(cx, cy, 30, -th, 0); ctx.stroke(); T(ctx, 'θ', cx + 40 * Math.cos(th / 2), cy - 40 * Math.sin(th / 2), { size: 12, bold: true });
+  T(ctx, '들어오는 X선 λ', cx - L / 2 - 6, cy - 22, { color: '#d64541', size: 11 }); T(ctx, "튕겨 나간 X선 λ'", cx + L * 0.75 * Math.cos(th), cy - L * 0.75 * Math.sin(th) - 16, { color: '#2f6fdf', size: 11 });
+  T(ctx, '튀어 나간 전자', cx + L * 0.7 * Math.cos(phi), cy + L * 0.7 * Math.sin(phi) + 16, { color: '#2e9e6a', size: 11 });
+  // 아래: Δλ–θ 그래프
+  const gx = 46, gy = H * 0.72, gw = W - 62, gh = H * 0.22;
+  ctx.strokeStyle = '#d9dde4'; ctx.strokeRect(gx, gy, gw, gh);
+  const pts = []; for (let a = 0; a <= 180; a += 2) pts.push([gx + a / 180 * gw, gy + gh - (1 - Math.cos(a * Math.PI / 180)) / 2 * gh]); line(ctx, pts, '#1d2330', 1.8);
+  ctx.fillStyle = '#2f6fdf'; ctx.beginPath(); ctx.arc(gx + th / Math.PI * gw, gy + gh - (1 - Math.cos(th)) / 2 * gh, 5, 0, 7); ctx.fill();
+  T(ctx, 'Δλ', gx - 16, gy + gh / 2, { size: 11 }); T(ctx, '0°', gx, gy + gh + 11, { size: 10 }); T(ctx, '90°', gx + gw / 2, gy + gh + 11, { size: 10 }); T(ctx, '180°', gx + gw, gy + gh + 11, { size: 10, align: 'right' });
+  T(ctx, '4.85 pm', gx + 4, gy + 8, { size: 10, align: 'left', color: '#9aa3b2' });
+  setStats([["파장 변화 Δλ = (h/mc)(1 − cosθ)", fmt(dl, 2) + ' pm', BLUE], ["튕겨 나간 X선의 파장 λ'", fmt(lam2, 2) + ' pm'], ['광자 에너지 (전 → 후)', fmt(E, 1) + ' → ' + fmt(E2, 1) + ' keV', ORANGE], ['전자가 얻은 운동 에너지', fmt(Ke, 2) + ' keV', GREEN]]);
+}
+$('shootB').addEventListener('click', () => { shot = { t: 0 }; });
+['lS', 'thS'].forEach(id => $(id).addEventListener('input', () => { shot = null; }));
+
+function draw(dt){ const { ctx, W, H } = s; ctx.clearRect(0, 0, W, H); if (mode === 'bb') drawBB(); else drawCP(dt); }
+const TEXT = {
+  bb: ['온도를 바꾸며 흑체가 내는 빛의 세기 분포가 어떻게 달라지는지 보세요. 위의 버튼으로 여러 물체의 온도를 골라 보고, 고전 이론의 예측과도 비교하세요.',
+    '흑체는 들어오는 모든 빛을 흡수하고, 온도에 따라 정해진 분포로 빛을 내는 이상적인 물체입니다. 온도가 높을수록 모든 파장에서 세기가 커지고(전체 복사 출력은 T⁴에 비례: 슈테판-볼츠만 법칙), 가장 센 빛의 파장은 짧아집니다(λmax = b/T, b = 2.898 × 10⁻³ m·K: 빈 법칙). 그래서 온도가 낮은 별은 붉게, 높은 별은 푸르스름하게 보입니다. 빛을 연속적인 파동으로 본 고전 이론(레일리-진스)은 짧은 파장에서 세기가 무한히 커진다고 예측해 실험과 맞지 않았습니다(자외선 파탄). 플랑크는 빛의 에너지가 hf의 정수배로만 주고받아진다고 가정하여 실험과 맞는 식을 얻었고, 이것이 양자론의 출발점이 되었습니다.'],
+  cp: ['X선 광자가 정지한 전자와 충돌하여 튕겨 나갑니다. 튕겨 나가는 각을 바꾸고 광자 쏘기를 눌러, 튕겨 나간 X선의 파장이 어떻게 달라지는지 보세요.',
+    '콤프턴은 X선을 물질에 쪼였을 때 산란된 X선의 파장이 처음보다 길어지는 것을 발견했습니다. 빛을 파동으로만 보면 산란된 빛의 파장은 같아야 하지만, 빛을 에너지 hf와 운동량 h/λ를 가진 입자(광자)로 보고 전자와의 충돌에 에너지 보존과 운동량 보존을 적용하면 Δλ = λ\' − λ = (h/mₑc)(1 − cosθ)를 얻으며, 이는 실험과 잘 맞습니다. 광자는 전자에게 에너지를 일부 주므로 에너지가 줄어들어 파장이 길어집니다. h/mₑc = 2.43 pm(콤프턴 파장)으로 매우 작기 때문에, 파장이 짧은 X선이나 감마선에서만 효과가 뚜렷합니다. 콤프턴 효과는 광전 효과와 함께 빛의 입자성을 보여 주는 증거입니다.'] };
+setupTabs(m => { mode = m; $('hintTxt').textContent = TEXT[m][0]; $('noteTxt').textContent = TEXT[m][1]; rs(); });
+loop(draw);

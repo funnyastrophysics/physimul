@@ -28,7 +28,7 @@
 </head>
 <body>
 <div class="wrap">
-  <a class="back" href="../">← 처음으로</a>
+  <a class="back" href="../#practice">← 처음으로</a>
   <h1>단원별 기출문제</h1>
   <p class="hint">평가원(수능, 6월·9월 모의평가)과 교육청(학력평가) 기출문제를 2022 개정 교육과정의 과목과 단원에 맞추어 모았어요. 어느 성취기준에도 맞지 않는 문항은 「미분류」에 있어요. 단원을 고르면 아래에 문제가 나옵니다. 수업 코드가 필요해요.</p>
   <div id="subjects"></div>
@@ -36,12 +36,12 @@
   <section id="panel" style="display:none"></section>
   <footer>수업용 비영리 자료입니다.<br>© 2026 이정태. All Rights Reserved.</footer>
 </div>
-<script src="panel.js?v=202611271"></script>
+<script src="panel.js?v=202612111"></script>
 <script>
 (function(){
   var UNITS = {"p1": ["물리학", "힘과 에너지"], "p2": ["물리학", "전기와 자기"], "p3": ["물리학", "빛과 물질"], "m1": ["역학과 에너지", "시공간과 운동"], "m2": ["역학과 에너지", "열과 에너지"], "m3": ["역학과 에너지", "탄성파와 소리"], "e1": ["전자기와 양자", "전자기적 상호작용"], "e2": ["전자기와 양자", "빛과 정보 통신"], "e3": ["전자기와 양자", "양자와 미시세계"], "x": ["미분류", "미분류 문항"]}, NAMES = {"accel": "등가속도 운동과 정지 거리", "forces": "힘의 합성과 빗면", "torque": "돌림힘과 평형", "projectile": "포물선 운동", "circular": "등속 원운동", "orbit": "인공위성과 탈출 속도", "collision": "일차원 충돌과 운동량 보존", "energy": "역학적 에너지 보존", "shm": "용수철 진자의 단진동", "heating": "비열과 잠열", "gas": "기체 분자 상자", "engine": "열기관의 순환 과정", "charging": "정전기 유도와 유전 분극", "efield": "전기장과 전기력선", "circuit": "저항의 직렬·병렬 회로", "capacitor": "축전기와 인덕터 회로", "magnet": "자성체와 자기 구역", "bfield": "전류에 의한 자기장", "lorentz": "로런츠 힘", "motor": "전동기와 스피커", "induction": "전자기 유도", "wave": "탄성파의 진행, 반사, 투과", "standing": "현과 관의 정상파", "doppler": "도플러 효과", "soundinterf": "음파의 간섭", "optics": "빛의 굴절과 렌즈·거울", "slit": "이중 슬릿과 회절", "polarization": "빛의 편광", "photoelectric": "광전 효과", "laser": "레이저와 유도 방출", "spectrum": "원자의 에너지 준위와 스펙트럼", "atom": "현대의 원자 모형", "diode": "반도체와 다이오드 회로", "qubit": "큐비트의 중첩과 측정", "tunnel": "터널 효과", "relativity": "빛 시계와 시간 팽창", "equivalence": "등가 원리와 블랙홀"}, CODES = {"12물리01-01": "평형과 돌림힘", "12물리01-02": "뉴턴 운동 법칙과 등가속도 운동", "12물리01-03": "작용 반작용과 운동량 보존", "12물리01-04": "일과 역학적 에너지 보존", "12물리01-05": "역학적 에너지와 열", "12물리01-06": "열효율과 영구 기관", "12물리02-01": "전기장과 전위차", "12물리02-02": "저항의 연결과 소비 전력", "12물리02-03": "축전기", "12물리02-04": "자성체", "12물리02-05": "전류의 자기 작용", "12물리02-06": "전자기 유도 기술", "12물리03-01": "빛의 간섭", "12물리03-02": "빛의 굴절과 볼록 렌즈의 상", "12물리03-03": "빛과 물질의 이중성", "12물리03-04": "에너지 준위와 스펙트럼", "12물리03-05": "에너지띠와 반도체", "12물리03-06": "특수 상대성 이론", "12역학01-01": "힘의 합력과 운동 예측", "12역학01-02": "포물선 운동과 역학적 에너지", "12역학01-03": "힘의 방향과 운동 방향 변화(원운동)", "12역학01-04": "케플러 법칙과 중력", "12역학01-05": "탈출 속도와 우주선 발사", "12역학01-06": "등가 원리와 블랙홀", "12역학02-01": "열전달과 단열", "12역학02-02": "상태 변화와 이상 기체", "12역학02-03": "열역학 제1법칙", "12역학02-04": "열기관과 열효율", "12역학02-05": "비가역 현상과 엔트로피", "12역학03-01": "단진동", "12역학03-02": "탄성파의 진행·반사·투과", "12역학03-03": "도플러 효과", "12역학03-04": "음파의 간섭", "12역학03-05": "정상파와 악기", "12전자01-01": "전기장과 전기력선·등전위면", "12전자01-02": "정전기 유도와 유전 분극", "12전자01-03": "전류에 의한 자기장", "12전자01-04": "로런츠 힘", "12전자01-05": "자기선속과 전자기 유도", "12전자01-06": "저항·축전기·인덕터", "12전자01-07": "반도체 소자 회로", "12전자02-01": "빛의 간섭과 회절", "12전자02-02": "렌즈와 거울, 광학 기기", "12전자02-03": "편광", "12전자02-04": "광전 효과", "12전자02-05": "레이저", "12전자03-01": "입자-파동 이중성", "12전자03-02": "중첩과 측정, 양자 기술", "12전자03-03": "터널 효과", "12전자03-04": "현대의 원자 모형", "12전자03-05": "핵융합과 별의 스펙트럼", "미분류": "미분류"};
   var msg = document.getElementById('msg'), host = document.getElementById('subjects'), panel = document.getElementById('panel'), btns = {};
-  if (!window.PQ) { msg.textContent = location.protocol.indexOf('http') === 0 ? '이 브라우저에서는 문제를 열 수 없습니다. 크롬이나 사파리에서 열어 주세요.' : '이 화면은 사이트 주소로 열었을 때만 동작합니다.'; return; }
+  if (!window.PQ) { if (location.protocol === 'http:' && !/^(localhost|127\.)/.test(location.hostname)) { var hs = 'https://' + location.host + location.pathname + location.search + location.hash; msg.innerHTML = '보안 연결(https)이 아니라서 문제를 열 수 없어요. <a href="' + hs + '">https 주소로 열기</a>'; } else msg.textContent = location.protocol.indexOf('http') === 0 ? '이 브라우저에서는 문제를 열 수 없습니다. 크롬이나 사파리에서 열어 주세요.' : '이 화면은 사이트 주소로 열었을 때만 동작합니다.'; return; }
   PQ.ready('data/').then(function (d) {
     if (!d || !d.units) { msg.textContent = '아직 준비된 문제가 없습니다.'; return; }
     msg.style.display = 'none';
@@ -65,5 +65,49 @@
   }
 })();
 </script>
+<!--JET-THEME 모든 하위 화면의 위쪽을 jetphysics.kr과 같은 밤하늘 띠로 바꿈. 고칠 때는 src/theme.html을 고치고 python3 src/theme.py-->
+<style>
+body{word-break:keep-all}
+.jt{position:relative;overflow:hidden;background:radial-gradient(120% 160% at 85% 0%,#1d3270 0%,#11204a 50%,#0b1020 100%);color:#fff}
+.jt::before{content:"";position:absolute;width:420px;height:420px;border-radius:50%;right:-120px;top:-220px;background:radial-gradient(circle,rgba(120,170,255,.28),rgba(120,170,255,0) 70%);animation:jtGlow 14s ease-in-out infinite alternate;pointer-events:none}
+.jt::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:22px;background:linear-gradient(to bottom,rgba(244,246,249,0),var(--bg,#f4f6f9));pointer-events:none}
+.jt canvas{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
+.jt-in{position:relative;max-width:1000px;margin:0 auto;padding:12px 16px 30px}
+.jt .jt-back{display:inline-flex!important;align-items:center;gap:4px;color:#cfe0ff!important;text-decoration:none;font-size:13px!important;font-weight:700;padding:6px 12px!important;border-radius:999px;background:rgba(120,160,255,.14);border:1px solid rgba(140,175,255,.28);transition:background .2s}
+.jt .jt-back:hover{background:rgba(120,160,255,.26)}
+.jt h1{color:#fff;font-size:clamp(21px,5.2vw,28px);margin:14px 0 6px;letter-spacing:-.5px;font-weight:800;line-height:1.25}
+.jt h1,.jt .jt-hint{animation:jtUp .6s cubic-bezier(.2,.7,.2,1) both}
+.jt .jt-hint{color:#c8d3ea!important;margin:0!important;font-size:14px;line-height:1.6;max-width:62em;animation-delay:.08s}
+.jt .jt-hint b,.jt .jt-hint strong{color:#fff}
+.jt .jt-hint a{color:#9fc0ff}
+@keyframes jtUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes jtGlow{to{transform:translate(-160px,60px)}}
+@media (prefers-reduced-motion:reduce){ .jt::before,.jt h1,.jt .jt-hint{animation:none} }
+</style>
+<script>
+(function(){
+  if (document.querySelector('.jt, .hero')) return;
+  var w = document.querySelector('.wrap'); if (!w) return;
+  var src = w.querySelector(':scope > header') || w, h1 = src.querySelector(':scope > h1'); if (!h1) return;
+  var back = null, el = h1.previousElementSibling; while (el){ if (el.tagName === 'A'){ back = el; break; } el = el.previousElementSibling; }
+  var hint = h1.nextElementSibling; if (!(hint && hint.tagName === 'P')) hint = null;
+  var hd = document.createElement('header'); hd.className = 'jt'; hd.innerHTML = '<canvas aria-hidden="true"></canvas><div class="jt-in"></div>';
+  var inn = hd.lastChild;
+  if (back){ back.removeAttribute('style'); back.classList.add('jt-back'); inn.appendChild(back); }
+  inn.appendChild(h1); if (hint){ hint.classList.add('jt-hint'); inn.appendChild(hint); }
+  if (src !== w && !src.children.length) src.remove();
+  document.body.insertBefore(hd, document.body.firstChild);
+  // 별: 한 번만 그림(시뮬레이션 계산을 방해하지 않게)
+  var cv = hd.firstChild, seed = 7;
+  function rnd(){ seed = (seed * 16807) % 2147483647; return seed / 2147483647; }
+  function draw(){ var r = hd.getBoundingClientRect(), d = Math.min(2, window.devicePixelRatio || 1); if (!r.width) return;
+    cv.width = r.width * d; cv.height = r.height * d; var c = cv.getContext('2d'); c.setTransform(d, 0, 0, d, 0, 0); seed = 7;
+    for (var i = 0, n = Math.round(r.width * r.height / 1500); i < n; i++){ var x = rnd() * r.width, y = rnd() * r.height, z = rnd();
+      c.fillStyle = 'rgba(220,232,255,' + (.25 + z * .6).toFixed(2) + ')'; var s = z > .9 ? 1.8 : 1.1; c.fillRect(x, y, s, s); } }
+  draw(); window.addEventListener('resize', draw);
+  if (window.ResizeObserver) new ResizeObserver(draw).observe(hd);
+})();
+</script>
+<!--/JET-THEME-->
 </body>
 </html>
