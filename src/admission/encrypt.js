@@ -5,6 +5,7 @@
 //   data/meta.json   : { salt, iter }                       (암호화하지 않음)
 //   data/index.bin   : { fields, univ: [{ id, n, g, rows, years, units }] }   (암호화)
 //   data/u/<id>.bin  : { name, tabs, rows }                  (암호화)
+//   data/cuts.bin    : 모집단위·전형별 최근 컷(results.py의 cuts.json) (암호화)
 // 암호화: PBKDF2-SHA256으로 만든 키, AES-256-GCM. 파일 = iv(12바이트) + 암호문 + 태그.
 const fs = require('fs'), path = require('path'), crypto = require('crypto');
 const root = path.join(__dirname, '..', '..'), outDir = path.join(root, 'site', 'admission', 'data');
@@ -35,6 +36,7 @@ fs.mkdirSync(path.join(outDir, 'u'), { recursive: true });
 put(path.join(outDir, 'meta.json'), Buffer.from(JSON.stringify({ salt: meta.salt, iter: ITER }) + '\n'));
 const index = JSON.parse(fs.readFileSync(path.join(inDir, 'index.json'), 'utf8'));
 put(path.join(outDir, 'index.bin'), seal(Buffer.from(JSON.stringify(index))));
+put(path.join(outDir, 'cuts.bin'), seal(fs.readFileSync(path.join(inDir, 'cuts.json'))));   // '내 등급으로 찾기'용 최근 컷
 const keep = new Set();
 for (const u of index.univ) {
   const plain = fs.readFileSync(path.join(inDir, 'u', u.id + '.json'));

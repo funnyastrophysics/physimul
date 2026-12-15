@@ -159,5 +159,24 @@ for i, (name, rows) in enumerate(univ.items(), 1):
     index['univ'].append({'id': fid, 'n': name, 'g': sorted({x['g'] for x in rows}), 'rows': len(rows),
                           'years': {str(y): years[y] for y in sorted(years)}, 'units': sorted({x['m'] for x in rows})})
 json.dump(index, open(os.path.join(out, 'index.json'), 'w'), ensure_ascii=False, separators=(',', ':'))
+
+# '내 등급으로 찾기'용: 대학·모집단위·캠퍼스·전형(묶음 j)마다 등급 숫자가 있는 가장 최근 해의 컷 하나
+#   기준 순서: 70%컷 → 50%컷 → 평균. cuts.json = { u: [대학 이름], g: [구분], l: [전형 이름], rows: [[대학, 구분, 유형, 전형이름, 모집단위, 캠퍼스, 학년도, 기준(0=70,1=50,2=평균), 값]] }
+SPECIAL = re.compile(r'농어촌|기회균형|기초|차상위|수급|특성화|특수교육|장애|재직|위탁|북한|이탈|서해|만학|보훈|사회배려|고른기회|저소득|다문화|군인|정원외|평생|선취업|조기취업|계약학과|재외|외국인|특기자|한부모|다자녀|자립|순직|소년소녀|아동복지|성인학습|자녀')
+cut = {'u': [], 'g': ['서울', '경기인천', '지거국'], 'l': [], 'rows': []}; lpos = {}
+for ui, (name, rows) in enumerate(univ.items()):
+    cut['u'].append(name); best = {}
+    for x in rows:
+        if x['t'] > 2 or SPECIAL.search(x['n']): continue   # 교과·종합·논술의 일반 전형만
+        for b, f in enumerate(('s', 'h', 'p')):
+            v = x[f]
+            if isinstance(v, float) and 1 <= v <= 9: break
+        else: continue
+        k = (x['t'], x['j'], x['m'], x['c'])
+        if k not in best or (x['y'], -b) > (best[k][0]['y'], -best[k][1]): best[k] = (x, b, v)
+    for (t, j, m, c), (x, b, v) in best.items():
+        if x['n'] not in lpos: lpos[x['n']] = len(cut['l']); cut['l'].append(x['n'])
+        cut['rows'].append([ui, cut['g'].index(x['g']) if x['g'] in cut['g'] else 0, t, lpos[x['n']], m, c, x['y'], b, round(v, 2)])
+json.dump(cut, open(os.path.join(out, 'cuts.json'), 'w'), ensure_ascii=False, separators=(',', ':'))
 open(os.path.join(out, 'fixes.txt'), 'w').write('\n'.join(fixes) + '\n')
 print(f'대학 {len(univ)}곳, 행 {sum(len(v) for v in univ.values())} (뺀 줄 {dropped}), 바로잡음 {len(fixes)}건')
