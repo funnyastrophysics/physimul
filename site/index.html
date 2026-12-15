@@ -43,15 +43,52 @@
   .js #byTopic,.js #subj{display:none}.js #byTopic.show,.js #subj.show{display:flex}
   .grid .item h3 small{font-size:12px;color:var(--sub);font-weight:400}
   footer{color:var(--sub);font-size:12px;text-align:center;margin-top:20px;line-height:1.7}
+
+  /* ---------- JET Physics 테마 (jetphysics.kr 첫 화면과 같은 색·밤하늘) ---------- */
+  body{font-family:"Pretendard","Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;word-break:keep-all}
+  .hero{position:relative;overflow:hidden;background:radial-gradient(120% 100% at 80% 20%,#1d3270 0%,#11204a 45%,#0b1020 100%);color:#fff}
+  .hero canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+  .hero .hin{position:relative;max-width:900px;margin:0 auto;padding:16px 16px 54px;pointer-events:none}
+  .hero .hin a{pointer-events:auto}
+  .hero .home{display:inline-flex;align-items:center;gap:6px;color:#cfe0ff;text-decoration:none;font-size:14px;font-weight:700;padding:7px 12px;border-radius:999px;background:rgba(120,160,255,.14);border:1px solid rgba(140,175,255,.28)}
+  .hero .home:hover{background:rgba(120,160,255,.24)}
+  .hero h1{font-size:clamp(30px,7vw,44px);margin:22px 0 8px;letter-spacing:-1px;font-weight:800;background:linear-gradient(90deg,#fff 0%,#cfe0ff 60%,#8ab8ff 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .hero p{color:#c8d3ea;margin:0;font-size:15px;line-height:1.6}
+  .nums{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:16px;font-size:13px;color:#9fb3da}
+  .nums b{display:block;font-size:24px;color:#fff;font-weight:800;letter-spacing:-.5px;font-variant-numeric:tabular-nums}
+  .hero::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:40px;background:linear-gradient(to bottom,rgba(244,246,249,0),var(--bg))}
+  .fade{opacity:0;transform:translateY(12px);animation:up .7s cubic-bezier(.2,.7,.2,1) forwards}
+  .d1{animation-delay:.05s}.d2{animation-delay:.18s}.d3{animation-delay:.3s}
+  @keyframes up{to{opacity:1;transform:none}}
+  .wrap{position:relative;z-index:1;padding-top:6px}
+  @media (max-width:700px){ .hero .hin{padding-bottom:70px} }
+  nav.tabs{background:rgba(244,246,249,.85);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+  nav.tabs a{border-radius:12px;box-shadow:0 1px 2px rgba(16,24,40,.05);transition:background .2s,transform .15s}
+  nav.tabs a.on{box-shadow:0 6px 16px -6px rgba(47,111,223,.6)}
+  .item{position:relative;border-radius:14px;box-shadow:0 1px 2px rgba(16,24,40,.04),0 6px 18px -12px rgba(16,24,40,.18);transition:transform .22s,box-shadow .22s,border-color .22s;overflow:hidden}
+  .item::after{content:"→";position:absolute;right:14px;top:12px;color:var(--accent);font-weight:700;opacity:0;transform:translateX(-6px);transition:opacity .2s,transform .2s}
+  .item::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:linear-gradient(#5b8cff,#2f6fdf);opacity:0;transition:opacity .2s}
+  @media (hover:hover){ a.item:hover{transform:translateY(-3px);border-color:#c5d5f5;box-shadow:0 2px 4px rgba(16,24,40,.05),0 16px 30px -14px rgba(47,111,223,.4)} a.item:hover::after{opacity:1;transform:none} a.item:hover::before{opacity:1} }
+  .item h3{padding-right:18px}
+  .show .item,.part.show .item{animation:pop .45s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--i,0) * 30ms)}
+  @keyframes pop{from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:none}}
+  .ph{border-left:0;padding-left:0;display:flex;align-items:center;gap:8px}
+  .ph::before{content:"";width:10px;height:10px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#9cc2ff,#2f6fdf);box-shadow:0 0 0 4px rgba(47,111,223,.15)}
+  .chips a{transition:background .2s,transform .15s}
+  @media (prefers-reduced-motion:reduce){ .fade,.show .item,.part.show .item{animation:none;opacity:1;transform:none} }
 </style>
 </head>
 <body>
-<div class="wrap">
-  <header>
+<header class="hero">
+  <canvas id="sky" aria-hidden="true"></canvas>
+  <div class="hin">
     <a class="home" href="/">← JET Physics 처음 화면</a>
-    <h1>물리 수업 실험실</h1>
-    <p>시뮬레이션으로 보고, 휴대폰 센서로 재고, 문제로 확인해요.</p>
-  </header>
+    <h1 class="fade d1">물리 수업 실험실</h1>
+    <p class="fade d2">시뮬레이션으로 보고, 휴대폰 센서로 재고, 문제로 확인해요.</p>
+    <div class="nums fade d3"><span><b data-n="55">55</b>시뮬레이션</span><span><b data-n="8">8</b>측정 도구</span><span><b data-n="5039">5,039</b>기출문제</span></div>
+  </div>
+</header>
+<div class="wrap">
 
   <nav class="tabs">
     <a href="#sim">시뮬레이션</a>
@@ -426,6 +463,36 @@
   document.querySelectorAll('#viewMode button').forEach(function (b) { b.addEventListener('click', function () { show(last[b.dataset.v]); }); });
   window.addEventListener('hashchange', function () { show(location.hash.slice(1), true); });
   show(location.hash.slice(1), true); if (location.hash) window.scrollTo(0, 0);
+  document.querySelectorAll('.grid').forEach(function (g) { Array.prototype.forEach.call(g.children, function (c, i) { c.style.setProperty('--i', Math.min(i, 16)); }); });
+})();
+// 위쪽 밤하늘: 반짝이는 별 + 흐르는 전자기파(전기장·자기장) + 가끔 지나가는 별똥별
+(function () {
+  var cv = document.getElementById('sky'); if (!cv || !cv.getContext) return;
+  var ctx = cv.getContext('2d'), still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches, W = 0, H = 0, stars = [], shoot = null;
+  function resize() { var d = Math.min(2, window.devicePixelRatio || 1), r = cv.getBoundingClientRect(); W = r.width; H = r.height; cv.width = W * d; cv.height = H * d; ctx.setTransform(d, 0, 0, d, 0, 0);
+    stars = []; for (var i = 0, n = Math.round(W * H / 2400); i < n; i++) stars.push([Math.random(), Math.random(), Math.random(), Math.random() * 6.28]); }
+  window.addEventListener('resize', resize); resize();
+  // 숫자가 0부터 올라가기
+  document.querySelectorAll('.nums b').forEach(function (b) { var n = +b.dataset.n, t0 = performance.now() + 300;
+    if (still) return; (function f(now) { var k = Math.min(1, Math.max(0, (now - t0) / 1100)); k = 1 - Math.pow(1 - k, 3); b.textContent = Math.round(n * k).toLocaleString('ko-KR'); if (k < 1) requestAnimationFrame(f); })(t0); });
+  function frame(now) {
+    var t = now / 1000; ctx.clearRect(0, 0, W, H);
+    for (var i = 0; i < stars.length; i++) { var s = stars[i], a = .2 + .6 * (.5 + .5 * Math.sin(t * (.6 + s[2]) + s[3])) * (.4 + .6 * s[2]);
+      ctx.fillStyle = 'rgba(220,232,255,' + a.toFixed(3) + ')'; var z = s[2] > .88 ? 1.8 : 1.1; ctx.fillRect(s[0] * W, s[1] * H, z, z); }
+    // 전자기파: 진행 방향은 오른쪽, E(파랑)와 B(하늘색, 비스듬히)가 서로 수직
+    var wide = W > 700, left = Math.max(0, (W - 900) / 2 + 16), y0 = wide ? H * .45 : H - 34, A = wide ? Math.min(34, H * .14) : 11, k = 2 * Math.PI / Math.max(wide ? 220 : 120, W * .28), x0 = wide ? Math.min(W * .62, left + 480) : 0;
+    function wave(col, amp, tilt, lw) { ctx.beginPath(); for (var x = x0; x <= W + 4; x += 4) { var ph = k * x - t * 2.2, y = y0 - amp * Math.sin(ph) * (1 - tilt) , xx = x + amp * Math.sin(ph) * tilt * .6;
+        var fadeIn = Math.min(1, (x - x0) / 120); y = y0 + (y - y0) * fadeIn; x === x0 ? ctx.moveTo(xx, y) : ctx.lineTo(xx, y); } ctx.strokeStyle = col; ctx.lineWidth = lw; ctx.stroke(); }
+    ctx.strokeStyle = 'rgba(160,190,255,.18)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(W, y0); ctx.stroke();
+    wave('rgba(122,170,255,.55)', A * .7, .55, 1.6);
+    wave('rgba(170,205,255,.9)', A, 0, 2.2);
+    // 별똥별
+    if (!shoot && Math.random() < .004) shoot = { x: Math.random() * W * .7 + W * .2, y: Math.random() * H * .3, t: t };
+    if (shoot) { var u = (t - shoot.t) / .9; if (u > 1) shoot = null; else { var sx = shoot.x - u * 160, sy = shoot.y + u * 70, g = ctx.createLinearGradient(sx, sy, sx + 60, sy - 26);
+      g.addColorStop(0, 'rgba(255,255,255,' + (1 - u) + ')'); g.addColorStop(1, 'rgba(255,255,255,0)'); ctx.strokeStyle = g; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(sx + 60, sy - 26); ctx.stroke(); } }
+    if (!still) requestAnimationFrame(frame);
+  }
+  if (still) frame(3000); else requestAnimationFrame(frame);
 })();
 </script>
 </body>
