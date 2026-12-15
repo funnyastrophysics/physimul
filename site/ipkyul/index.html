@@ -83,6 +83,13 @@
   .rgrp h4 span{display:block;margin-top:3px;font-size:12.5px;color:var(--sub);font-weight:400}
   .rgrp .rold{margin:8px 12px 2px;padding:7px 10px;border-radius:8px;background:#fff6ea;color:#8a4b00;font-size:13px;font-weight:700}
   .rgrp .rold small{font-weight:400}
+  .rinfo{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:10px;font-size:13.5px}
+  .rinfo summary{cursor:pointer;font-weight:700;color:var(--accent)}
+  .rinfo table{font-size:12.5px}
+  .rinfo td{white-space:normal;text-align:left;vertical-align:top;min-width:70px}
+  .rinfo td small,.rinfo li small{color:var(--sub)}
+  .rinfo ul{margin:0;padding-left:18px}
+  .rinfo li{margin:4px 0}
   .rgrp .tw{border:0;border-radius:0;margin:0}
   .rgrp table{font-size:13px}
   .rgrp th,.rgrp td{padding:6px 5px}
@@ -325,11 +332,21 @@ var R = (function(){
     load('u/'+u.id+'.bin', key).then(function(d){ cache[u.id] = d; if (st.u===u.n) draw(); })
       .catch(function(){ out.innerHTML = '<p class="rerr">자료를 불러오지 못했어요. 다시 골라 주세요.</p>'; });
   }
+  // 지거국 캠퍼스 안내·통합 연혁(선생님 보충 자료 '지거국 캠퍼스 전수조사', 2026-12-16 기준)
+  function campusInfo(n){
+    var c = (idx.campus || {})[n], hi = (idx.history || {})[n]; if (!c && !hi) return '';
+    var h = '<details class="rinfo"><summary>캠퍼스·통합 안내</summary>';
+    if (c) h += '<div class="tw"><table><tr><th>캠퍼스</th><th>소재지</th><th>신입생 모집</th></tr>'+c.map(function(x){
+      return '<tr><td><b>'+esc(x[0])+'</b>'+(x[2]?'<br><small>'+esc(x[2])+'</small>':'')+'</td><td>'+esc(x[1])+'</td><td>'+esc(x[3])+(x[4]?'<br><small>'+esc(x[4])+'</small>':'')+'</td></tr>'; }).join('')+'</table></div>';
+    if (hi) h += '<p class="desc" style="margin:8px 0 4px"><b>통합·편입</b></p><ul>'+hi.map(function(x){ return '<li><b>'+esc(x[0])+'</b> · '+esc(x[1])+' <small>('+esc(x[2])+')</small><br>'+esc(x[3])+'</li>'; }).join('')+'</ul>';
+    return h + '<p class="src" style="margin:6px 0 0">2026년 12월 기준, 선생님이 대학 홈페이지·보도자료로 조사한 내용이에요.</p></details>';
+  }
   function fmt(v){ return v==null || v==='' ? '-' : (typeof v==='number' ? String(Math.round(v*100)/100) : esc(v)); }
   function draw(){
     var out = $('rout'), u = info(st.u), d = u && cache[u.id]; if (!d) return;
     var F = idx.fields, T = d.tabs, I = {}; F.forEach(function(f,i){ I[f]=i; });
-    var camps = T.c.filter(function(x){ return x; }), rc = $('rc');
+    var cn = {}; d.rows.forEach(function(r){ cn[r[I.c]] = (cn[r[I.c]]||0)+1; });   // 캠퍼스는 줄이 많은 곳부터
+    var camps = T.c.filter(function(x){ return x; }).sort(function(a,b){ return (cn[T.c.indexOf(b)]||0)-(cn[T.c.indexOf(a)]||0); }), rc = $('rc');
     if (camps.length > 1){ rc.style.display = ''; rc.innerHTML = opt('', '모든 캠퍼스') + camps.map(function(c){ return opt(c, c+' 캠퍼스', c===st.c); }).join(''); }
     else { rc.style.display = 'none'; st.c = ''; }
     var q = st.q.replace(/\s/g,'');
@@ -346,7 +363,7 @@ var R = (function(){
     (d.links || []).forEach(function(l){ var a = uk(l[0], l[1]), b = uk(l[0], l[2]); if (g[a] && g[b]) { (olds[b] = olds[b] || []).push(a); linked[a] = 1; } });
     var hit = function(k){ return !q || label[k].replace(/\s/g,'').indexOf(q)>=0 || (olds[k] || []).some(function(a){ return label[a].replace(/\s/g,'').indexOf(q)>=0; }); };
     order = order.filter(function(k){ return !linked[k] && hit(k); });
-    var lim = 25*st.more, h = '<p class="count">'+esc(u.n)+' · 학과(모집단위) '+order.length+'개'+(st.sp?'':' (특별전형 빼고)')+'</p>';
+    var lim = 25*st.more, h = campusInfo(u.n) + '<p class="count">'+esc(u.n)+' · 학과(모집단위) '+order.length+'개'+(st.sp?'':' (특별전형 빼고)')+'</p>';
     var YEARS = [2023, 2024, 2025, 2026];
     var ROWS = [['경쟁률', I.k], ['모집', I.a], ['충원', I.f], ['평균', I.p], ['50%컷', I.h], ['70%컷', I.s]];
     // 해마다 표기만 다른 같은 전형은 한 묶음(j): src/admission/results.py에서 규칙·전수 검사로 정함

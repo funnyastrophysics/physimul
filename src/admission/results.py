@@ -1,11 +1,12 @@
 # 선생님이 모은 수시 입결 엑셀(전체데이터 시트)을 정리해서 대학별 JSON으로 만듭니다.
-# 사용:  python3 -I src/admission/results.py <입결.xlsx> <출력 폴더>
+# 사용:  python3 -I src/admission/results.py <입결.xlsx> <출력 폴더> [지거국 캠퍼스 보충.xlsx]
 #   출력 폴더(작업 공간, GitHub에 올리지 않음)에 index.json, u/<번호>.json, fixes.txt 를 만듭니다.
 #   그다음 PRACTICE_CODE=수업코드 node src/admission/encrypt.js <출력 폴더> 로 암호화합니다.
 # 원본 엑셀은 저장소에 올리지 않습니다(선생님 수집 자료, 수업 코드로만 제공).
 import sys, os, re, json, collections, openpyxl
 
 src, out = sys.argv[1], sys.argv[2]
+extra = sys.argv[3] if len(sys.argv) > 3 else None   # 지거국_캠퍼스_전수조사.xlsx (2026-12-16, 강원대 강릉·원주, 부산교대 연제, 캠퍼스 안내)
 os.makedirs(os.path.join(out, 'u'), exist_ok=True)
 wb = openpyxl.load_workbook(src, read_only=True, data_only=True)
 ws = wb['전체데이터']; it = ws.iter_rows(values_only=True)
@@ -55,30 +56,66 @@ def bad_row(r):
             or unit == '전형명' or bool(re.match(r'^\d+\.\s*학생부', unit)))   # 원본 표 머리글이 한 줄로 들어간 경우
 
 TYPES = ['학생부교과', '학생부종합', '논술', '실기/실적', '기타']
+TYPE_ALIAS = {'실기': '실기/실적', '실적': '실기/실적'}
 univ = collections.OrderedDict(); dropped = 0
-for r in it:
-    if not any(r): continue
-    if bad_row(r): dropped += 1; log('삭제', r, '원본 각주·저작권 문구 줄이라 뺌'); continue
-    notes = set()
-    unit = s(r[ix['모집단위']])
-    yagan = None
-    rec = {
-        'g': s(r[ix['구분']]), 'c': s(r[ix['캠퍼스']]), 'y': int(r[ix['학년도']]),
-        't': TYPES.index(s(r[ix['전형유형']])) if s(r[ix['전형유형']]) in TYPES else 4,
-        'n': s(r[ix['전형명']]), 'd': s(r[ix['단과대학']]),
-        'a': count(r[ix['모집인원']], r, '모집인원', notes), 'b': count(r[ix['지원인원']], r, '지원인원', notes),
-        'k': count(r[ix['경쟁률']], r, '경쟁률', notes), 'e': count(r[ix['등록인원']], r, '등록인원', notes),
-        'f': s(r[ix['충원']]),
-        'p': grade(r[ix['등급평균']], r, '등급평균', notes), 'h': grade(r[ix['등급50컷']], r, '등급50컷', notes),
-        's': grade(r[ix['등급70컷']], r, '등급70컷', notes),
-        'x': s(r[ix['기타컷']]), 'q': s(r[ix['성적기준']]),
-        'o': re.sub(r'\(경남대입정보센터[^)]*\)|경남대입정보센터\s*', '', s(r[ix['출처']])).strip(),   # 출처는 각 대학 자료(선생님 말씀): 받은 곳 이름은 뺌
-    }
-    if '야간' in notes:   # 안양대: 원본 표가 갈라져 '(야' 가 모집단위 끝에 붙은 경우
-        unit = re.sub(r'\s*\(\s*(야)?\s*$', '', unit).strip() + ' (야간)'; notes.discard('야간')
-    rec['m'] = unit
-    if notes: rec['x'] = '; '.join([rec['x']] * bool(rec['x']) + sorted(notes))
-    univ.setdefault(s(r[ix['대학']]), []).append(rec)
+def read(it, uname=None, camp=None):
+  global dropped
+  for r in it:
+      if not any(r): continue
+      if bad_row(r): dropped += 1; log('삭제', r, '원본 각주·저작권 문구 줄이라 뺌'); continue
+      notes = set()
+      unit = s(r[ix['모집단위']])
+      yagan = None
+      rec = {
+          'g': s(r[ix['구분']]), 'c': s(r[ix['캠퍼스']]), 'y': int(r[ix['학년도']]),
+          't': TYPES.index(TYPE_ALIAS.get(s(r[ix['전형유형']]), s(r[ix['전형유형']]))) if TYPE_ALIAS.get(s(r[ix['전형유형']]), s(r[ix['전형유형']])) in TYPES else 4,
+          'n': s(r[ix['전형명']]), 'd': s(r[ix['단과대학']]),
+          'a': count(r[ix['모집인원']], r, '모집인원', notes), 'b': count(r[ix['지원인원']], r, '지원인원', notes),
+          'k': count(r[ix['경쟁률']], r, '경쟁률', notes), 'e': count(r[ix['등록인원']], r, '등록인원', notes),
+          'f': s(r[ix['충원']]),
+          'p': grade(r[ix['등급평균']], r, '등급평균', notes), 'h': grade(r[ix['등급50컷']], r, '등급50컷', notes),
+          's': grade(r[ix['등급70컷']], r, '등급70컷', notes),
+          'x': s(r[ix['기타컷']]), 'q': s(r[ix['성적기준']]),
+          'o': re.sub(r'\(경남대입정보센터[^)]*\)|경남대입정보센터\s*', '', s(r[ix['출처']])).strip(),   # 출처는 각 대학 자료(선생님 말씀): 받은 곳 이름은 뺌
+      }
+      if '야간' in notes:   # 안양대: 원본 표가 갈라져 '(야' 가 모집단위 끝에 붙은 경우
+          unit = re.sub(r'\s*\(\s*(야)?\s*$', '', unit).strip() + ' (야간)'; notes.discard('야간')
+      rec['m'] = unit
+      if notes: rec['x'] = '; '.join([rec['x']] * bool(rec['x']) + sorted(notes))
+      if camp: rec['c'] = camp
+      univ.setdefault(uname or s(r[ix['대학']]), []).append(rec)
+read(it)
+
+# ── 보충 자료: 통합된 캠퍼스 입결(강원대 강릉·원주 = 구 강릉원주대, 부산대 연제 = 구 부산교대, 2027 편입 예정) ──
+campus_info = {}; history = {}
+if extra:
+    wx = openpyxl.load_workbook(extra, read_only=True, data_only=True)
+    for sheet, uname, camp in (('강원대_강릉원주캠_입결', '강원대학교', None), ('부산교대_연제캠_입결', '부산대학교', '연제(구 부산교대)')):
+        it2 = wx[sheet].iter_rows(values_only=True); h2 = next(it2)
+        if list(h2[:len(H)]) != list(H): sys.exit('보충 자료의 칸 순서가 다릅니다: ' + sheet)
+        read(it2, uname, camp)
+    # 캠퍼스 안내: [캠퍼스, 소재지, 유래, 신입생 모집, 비고] / 통합·편입 연혁: [상대 대학, 구분, 주요 일자, 내용]
+    it2 = wx['캠퍼스목록'].iter_rows(values_only=True); h2 = {h: k for k, h in enumerate(next(it2))}
+    for r in it2:
+        if r and r[0]: campus_info.setdefault(s(r[0]), []).append([s(r[h2['캠퍼스']]), s(r[h2['소재지']]), s(r[h2['유래']]), s(r[h2['신입생 모집']]), s(r[h2['비고']])])
+    it2 = wx['통합·편입 연혁'].iter_rows(values_only=True); h2 = {h: k for k, h in enumerate(next(it2))}
+    for r in it2:
+        if r and r[0]: history.setdefault(s(r[0]), []).append([s(r[h2['상대 대학']]), s(r[h2['구분']]), s(r[h2['주요 일자']]), s(r[h2['내용 요약']])])
+
+# ── 캠퍼스 칸이 빈 지거국: 단과대학으로 캠퍼스를 정함(보충 자료의 '캠퍼스추정규칙'과 같음) ──
+CAMPUS_RULES = {
+    '부산대학교': ([('생명자원과학대학', '나노과학기술대학'), '밀양'], [('의과대학', '치과대학', '한의학', '치의학', '간호대학'), '양산'], [(), '장전']),
+    '경북대학교': ([('생태환경대학', '과학기술대학', '자율미래인재'), '상주'], [(), '대구']),
+    '전북대학교': ([('수의과대학', '환경생명자원대학'), '익산'], [(), '전주']),
+    '제주대학교': ([('교육대학',), '사라'], [(), '아라']),
+    '경상국립대학교': ([('해양과학대학',), '통영'], [('의과대학', '간호대학', '건설환경공과대학'), '칠암'], [(), '가좌']),
+    '충남대학교': ([(), '대전'],),
+}
+for u, rules in CAMPUS_RULES.items():
+    for x in univ.get(u, []):
+        if x['c']: continue
+        for keys, c in rules:
+            if not keys or any(k in x['d'] for k in keys): x['c'] = c; break
 
 # ── 전형 이름 묶기: 해마다 표기만 다른 같은 전형을 한 이름(j)으로 ──
 # 1) 규칙: 띄어쓰기·기호, '전형'·'선발'·'수시'·'특별'·'유형' 글자, 유형 이름으로 감싼 것('학생부교과(KU지역균형)'),
@@ -194,7 +231,7 @@ open(os.path.join(out, 'links.txt'), 'w').write('\n'.join(link_log) + '\n')
 # 대학별 파일: 자주 반복되는 글(전형명·성적기준·출처·단과대학·캠퍼스)은 표로 빼서 크기를 줄임
 F = ['y', 'c', 't', 'n', 'd', 'm', 'a', 'b', 'k', 'e', 'f', 'p', 'h', 's', 'x', 'q', 'o', 'j']
 TAB = ['c', 'n', 'd', 'q', 'o', 'j']
-index = {'v': 1, 'fields': F, 'univ': []}
+index = {'v': 1, 'fields': F, 'univ': [], 'campus': campus_info, 'history': history}
 for i, (name, rows) in enumerate(univ.items(), 1):
     tabs = {k: [] for k in TAB}; pos = {k: {} for k in TAB}
     def tid(k, v):
