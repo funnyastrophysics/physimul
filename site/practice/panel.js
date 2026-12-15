@@ -28,7 +28,7 @@
     '.pq a.pq-link{font-size:13px;color:#5b6475;margin-left:auto}.pq a.pq-sim{display:block;font-size:15px;color:#2f6fdf;font-weight:700;text-decoration:none;text-align:center;border:1px solid #2f6fdf;border-radius:8px;padding:10px 12px;margin:0 0 10px;background:#f3f7ff}' +
     '.pq .pq-chk{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:6px;margin:0 0 12px}.pq .pq-chk label{display:flex;gap:8px;align-items:center;border:1px solid #d9dde4;border-radius:8px;padding:9px 10px;font-size:14px;cursor:pointer}.pq .pq-chk label.on{border-color:#2f6fdf;background:#f3f7ff}.pq .pq-chk input{flex:none;width:18px;height:18px;margin:0}.pq .pq-chk small{color:#5b6475;margin-left:auto}' +
     '.pq h3{font-size:15px;margin:14px 0 6px}.pq .pq-bar{position:sticky;bottom:0;background:#fff;border-top:1px solid #d9dde4;margin:14px -14px -14px;padding:10px 14px;border-radius:0 0 12px 12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;z-index:5}.pq .pq-bar span{font-size:14px;color:#5b6475;margin-right:auto}' +
-    '.pq .pq-score{font-size:22px;font-weight:800;margin:6px 0}.pq .pq-omr{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:4px;margin:8px 0 4px}.pq .pq-omr a{display:block;text-align:center;font-size:13px;padding:6px 2px;border-radius:6px;border:1px solid #d9dde4;color:#1d2330;text-decoration:none}.pq .pq-omr a.ok{border-color:#2e9e6a;background:#e3f4ec}.pq .pq-omr a.no{border-color:#d64541;background:#fbe9e8}.pq .pq-omr a.on{border-color:#2f6fdf;background:#e8eefb}';
+    '.pq .pq-score{font-size:22px;font-weight:800;margin:6px 0}.pq .pq-omr{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:4px;margin:8px 0 4px}.pq .pq-omr a{display:block;text-align:center;font-size:13px;padding:6px 2px;border-radius:6px;border:1px solid #d9dde4;color:#1d2330;text-decoration:none}.pq .pq-omr a.ok{border-color:#2e9e6a;background:#e3f4ec}.pq .pq-omr a.no{border-color:#d64541;background:#fbe9e8}.pq .pq-omr a.on{border-color:#2f6fdf;background:#e8eefb}' + '.pq .pq-desc{font-size:13px;color:#5b6475;margin:-4px 0 10px;line-height:1.55}.pq h3.pq-codeh{margin-top:26px;padding-top:14px;border-top:1px solid #d9dde4}.pq .pq-codebox{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;border:1px dashed #9fb6e6;background:#f3f7ff;border-radius:10px;padding:10px 12px;margin:0 0 12px;font-size:14px}.pq .pq-codebox b{font-size:21px;letter-spacing:2px;font-family:ui-monospace,Menlo,Consolas,monospace;color:#1f3a68}.pq .pq-codebox button{padding:6px 12px;font-size:14px}.pq .pq-codebox small{flex-basis:100%;color:#5b6475;font-size:12px}.pq .pq-bar span.pq-late{color:#d64541;font-weight:700}.pq .pq-sum{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:6px 0 10px}.pq .pq-sum div{background:#f4f6f9;border-radius:10px;padding:10px 6px;text-align:center}.pq .pq-sum b{display:block;font-size:21px}.pq .pq-sum small{color:#5b6475;font-size:12px}.pq .pq-legend{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:12px;color:#5b6475;margin:0 0 12px}.pq .pq-legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}.pq .pq-weak{border:1px solid #f0c7c5;background:#fdf3f2;border-radius:10px;padding:10px 12px;margin:0 0 14px}.pq .pq-weak > b{display:block;margin:0 0 2px}.pq a.pq-btn{display:inline-block;margin-top:8px;background:#2f6fdf;color:#fff;font-weight:700;text-decoration:none;border-radius:8px;padding:9px 14px;font-size:14px}.pq .pq-unit{border:1px solid #d9dde4;border-radius:10px;padding:4px 12px;margin:0 0 10px}.pq .pq-sr{display:grid;grid-template-columns:minmax(0,1fr) minmax(70px,110px);gap:2px 10px;align-items:center;font-size:14px;padding:7px 0}.pq .pq-sr .nm{word-break:keep-all;line-height:1.4}.pq .pq-sr .nb{grid-column:1/-1;font-size:12px;color:#5b6475}.pq .pq-ut .nm{font-weight:800;font-size:15px}.pq .pq-sbar{height:9px;border-radius:99px;background:#e9ecf1;overflow:hidden}.pq .pq-sbar i{display:block;height:100%;border-radius:99px}.pq details.pq-std{border-top:1px solid #eef0f4}.pq details.pq-std summary{list-style:none;cursor:pointer}.pq details.pq-std summary::-webkit-details-marker{display:none}.pq details.pq-std summary .nm::before{content:"▸ ";color:#5b6475}.pq details.pq-std[open] summary .nm::before{content:"▾ "}.pq .pq-tp{padding-left:12px;border-left:3px solid #eef0f4;margin:0 0 8px 4px}';
 
   // 그림 크게 보기: 화면 전체를 덮는 창. 처음에는 화면 폭에 맞추고, +/− 로 키우며 위아래·옆으로 밀어 본다.
   // 휴대폰의 '뒤로' 버튼을 누르면 창만 닫힌다.
@@ -267,11 +267,17 @@
     start();
   }
 
-  // 모의고사 만들기: 단원·출처·문제 수를 골라 무작위로 뽑은 문제를 한꺼번에 풀고 마지막에 채점한다.
+  // 모의고사 만들기: 만드는 방식은 세 가지. 다 푼 뒤 한꺼번에 채점한다.
+  //  · 단원 고르기: 단원·출처·문제 수를 골라 단원마다 고르게 무작위로 뽑음
+  //  · 약점 위주: 학습 기록에서 맞힌 비율이 낮은 성취기준을 골라, 틀렸던 문제 → 안 푼 문제 순으로 뽑음(사람마다 달라 시험지 코드 없음)
+  //  · 수능형 실전: 평가원 기출(수능·6월·9월)에서 문항 번호마다 하나씩 20문항, 3점 문항 10개로 50점, 제한 30분
+  // 시험지 코드(9자리): 방식·문제 수·출처·단원·뽑기 순서 번호(seed)·문항 수 확인값을 담음. 같은 코드면 어느 기기에서나 같은 문제가 같은 순서로 나온다.
   // o: { base, units: {단원 코드: [과목, 단원 이름]}, counts: {단원 코드: 문제 수}, codes }
   // 푸는 중인 시험(문항 id, 고른 답, 시작 시각)은 이 기기에 저장해서 새로 고침해도 이어서 풀 수 있다.
   function exam(box, o) {
     var marks = ['①', '②', '③', '④', '⑤'], key = null, urls = [], cache = {}, EKEY = 'pq-exam', SKEY = 'pq-exam-set', T = null;
+    var UK = Object.keys(o.units), NS = [10, 15, 20], ORG = ['kice', 'edu', 'both'], LIMIT = 30 * 60 * 1000;
+    var unitsWith = function () { return UK.filter(function (u) { return o.counts[u]; }); };
     box.className = 'pq';
     function freeUrls() { urls.forEach(function (u) { URL.revokeObjectURL(u); }); urls = []; }
     function pic(blob, alt) { var u = URL.createObjectURL(blob); urls.push(u); var w = el('div', 'pq-zoom'), im = el('img'); im.alt = alt; im.src = u; im.addEventListener('click', function () { zoomPop(u, alt); }); w.appendChild(im); return w; }
@@ -288,7 +294,7 @@
     function lists(us) { return Promise.all(us.map(function (u) { return load('u_' + u + '.bin', key).then(function (b) { return JSON.parse(new TextDecoder().decode(b)).map(function (x) { x.u = u; return x; }); }); })); }
     function rd(k, d) { try { return JSON.parse(localStorage.getItem(k) || 'null') || d; } catch (e) { return d; } }
     function wr(k, v) { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
-    function head(sub) { if (T) { clearInterval(T); T = null; } freeUrls(); box.innerHTML = ''; box.appendChild(el('h2', '', sub ? '모의고사' : '조건 고르기')); box.appendChild(el('p', 'pq-sub', sub ? sub + ' · 그림 속 번호는 원래 시험의 번호예요.' : '단원과 문제 수를 고르면 기출문제를 무작위로 뽑아 모의고사를 만들어요. 다 푼 뒤 한꺼번에 채점해요.')); }
+    function head(sub) { if (T) { clearInterval(T); T = null; } freeUrls(); box.innerHTML = ''; box.appendChild(el('h2', '', sub ? '모의고사' : '모의고사 만들기')); box.appendChild(el('p', 'pq-sub', sub ? sub + ' · 그림 속 번호는 원래 시험의 번호예요.' : '만드는 방식을 고르고 조건을 정하면 기출문제를 뽑아 한 회차 모의고사를 만들어요. 다 푼 뒤 한꺼번에 채점해요.')); }
     function gate(msg) {
       head();
       var row = el('div', 'pq-row'), inp = el('input'), go = el('button', 'pq-main', '시작하기');
@@ -300,45 +306,106 @@
       go.addEventListener('click', run); inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') run(); });
     }
     function open(code) {
-      var us = Object.keys(o.counts).filter(function (u) { return o.counts[u]; });
+      var us = unitsWith();
       makeKey(code).then(function (k) { return load('u_' + us[0] + '.bin', k).then(function () { key = k; setCode(code.trim()); var ex = rd(EKEY, null); if (ex && ex.items && ex.items.length) resume(ex); else settings(); }); })
         .catch(function (e) { if (e && e.message === 'key') { setCode(''); gate('수업 코드가 맞지 않습니다. 대문자와 소문자, 띄어쓰기를 확인하세요.'); } else gate('문제를 불러오지 못했습니다. 인터넷 연결을 확인하고 다시 눌러 주세요.'); });
     }
-    // 1단계: 조건 고르기
+
+    // ---------- 뽑기 순서 번호(seed)로 늘 같은 결과를 내는 난수 ----------
+    var rand = Math.random;
+    function seeded(seed) { var a = seed >>> 0; return function () { a = a + 0x6D2B79F5 | 0; var t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+    function newSeed() { return Math.floor(Math.random() * 1048576); }
+    // ---------- 시험지 코드: 45비트 = 판(2) 방식(2) 문제 수(2) 출처(2) 단원(12) seed(20) 확인값(5), 32글자로 9자리 ----------
+    var ABC = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
+    function maskOf(us) { var m = 0; us.forEach(function (u) { var i = UK.indexOf(u); if (i >= 0 && i < 12) m |= 1 << i; }); return m; }
+    function unitsOf(m) { return UK.filter(function (u, i) { return i < 12 && (m >> i) & 1; }); }
+    function chkOf(us) { return us.reduce(function (t, u) { return t + (o.counts[u] || 0); }, 0) % 32; }
+    function enc(f) { var bits = [], put = function (v, n) { for (var i = n - 1; i >= 0; i--) bits.push((v >>> i) & 1); };
+      put(1, 2); put(f.mode, 2); put(f.ni, 2); put(f.org, 2); put(f.mask, 12); put(f.seed, 20); put(f.chk, 5);
+      var s = ''; for (var i = 0; i < 45; i += 5) { var v = 0; for (var j = 0; j < 5; j++) v = v * 2 + bits[i + j]; s += ABC[v]; } return s.slice(0, 3) + '-' + s.slice(3, 6) + '-' + s.slice(6); }
+    function dec(str) { var s = String(str || '').toUpperCase().replace(/[^0-9A-Z]/g, '').replace(/O/g, '0').replace(/I/g, '1'); if (s.length !== 9) return null;
+      var bits = []; for (var i = 0; i < 9; i++) { var v = ABC.indexOf(s[i]); if (v < 0) return null; for (var j = 4; j >= 0; j--) bits.push((v >> j) & 1); }
+      var p = 0, get = function (n) { var v = 0; for (var i = 0; i < n; i++) v = v * 2 + bits[p++]; return v; };
+      if (get(2) !== 1) return null; var f = { mode: get(2), ni: get(2), org: get(2), mask: get(12), seed: get(20), chk: get(5) };
+      if (f.mode > 1 || f.ni > 2 || f.org > 2) return null; if (f.mode === 0 && !unitsOf(f.mask).length) return null; return f; }
+
+    // 1단계: 만드는 방식과 조건 고르기
     function settings(msg) {
       head();
-      var st = rd(SKEY, {}), sel = {}, n = st.n || 20, org = st.org || 'kice', fresh = !!st.fresh;
+      var st = rd(SKEY, {}), sel = {}, n = st.n || 20, org = st.org || 'kice', fresh = !!st.fresh, sub = st.sub === 'p2' ? 'p2' : 'p1';
+      var mode = /^#(weak|suneung)$/.test(location.hash) ? location.hash.slice(1) : (st.mode === 'weak' || st.mode === 'suneung' ? st.mode : 'unit');
       (st.units || []).forEach(function (u) { if (o.counts[u]) sel[u] = 1; });
-      box.appendChild(el('h3', '', '1. 문제 수'));
-      var seg = el('div', 'pq-seg'); [10, 15, 20].forEach(function (v) { var b = el('button', v === n ? 'on' : '', v + '문제'); b.type = 'button';
-        b.addEventListener('click', function () { n = v; [].forEach.call(seg.children, function (x) { x.classList.remove('on'); }); b.classList.add('on'); }); seg.appendChild(b); }); box.appendChild(seg);
-      box.appendChild(el('h3', '', '2. 단원 (여러 개 고를 수 있어요)'));
-      var subj = {}, order = []; Object.keys(o.units).forEach(function (u) { var s = o.units[u][0]; if (!subj[s]) { subj[s] = []; order.push(s); } subj[s].push(u); });
+      box.appendChild(el('h3', '', '만드는 방식'));
+      var mseg = el('div', 'pq-seg'), mdesc = el('p', 'pq-desc'), DESC = {
+        unit: '고른 단원에서 고르게 무작위로 뽑아요. 다 만들면 시험지 코드가 나와서 친구와 같은 문제를 풀 수 있어요.',
+        weak: '내 학습 기록에서 맞힌 비율이 낮은 성취기준을 골라, 틀렸던 문제와 안 푼 문제를 먼저 뽑아요. 단원을 고르지 않으면 모든 단원에서 찾아요.',
+        suneung: '평가원 기출(수능·6월·9월 모의평가)에서 문항 번호마다 한 문제씩 뽑아 실제 수능처럼 20문항(2점 10개, 3점 10개, 50점)을 만들어요. 제한 시간 30분이 지나면 저절로 채점해요.' };
+      var parts = {};
+      [['unit', '단원 고르기'], ['weak', '약점 위주'], ['suneung', '수능형 실전']].forEach(function (a) { var b = el('button', a[0] === mode ? 'on' : '', a[1]); b.type = 'button';
+        b.addEventListener('click', function () { mode = a[0]; [].forEach.call(mseg.children, function (x) { x.classList.remove('on'); }); b.classList.add('on'); sync(); }); mseg.appendChild(b); });
+      box.appendChild(mseg); box.appendChild(mdesc);
+      var sec = function (k) { var d = el('div'); parts[k] = d; box.appendChild(d); return d; };
+      // 문제 수
+      var sN = sec('n'); sN.appendChild(el('h3', '', '문제 수'));
+      var seg = el('div', 'pq-seg'); NS.forEach(function (v) { var b = el('button', v === n ? 'on' : '', v + '문제'); b.type = 'button';
+        b.addEventListener('click', function () { n = v; [].forEach.call(seg.children, function (x) { x.classList.remove('on'); }); b.classList.add('on'); }); seg.appendChild(b); }); sN.appendChild(seg);
+      // 수능형: 과목
+      var sS = sec('sub'); sS.appendChild(el('h3', '', '과목'));
+      var sg2 = el('div', 'pq-seg'); [['p1', '물리Ⅰ(물리학Ⅰ)'], ['p2', '물리Ⅱ(물리학Ⅱ)']].forEach(function (a) { var b = el('button', a[0] === sub ? 'on' : '', a[1]); b.type = 'button';
+        b.addEventListener('click', function () { sub = a[0]; [].forEach.call(sg2.children, function (x) { x.classList.remove('on'); }); b.classList.add('on'); }); sg2.appendChild(b); }); sS.appendChild(sg2);
+      // 단원
+      var sU = sec('units'), uh = el('h3', '', '단원 (여러 개 고를 수 있어요)'); sU.appendChild(uh);
+      var subj = {}, order = []; UK.forEach(function (u) { var s = o.units[u][0]; if (!subj[s]) { subj[s] = []; order.push(s); } subj[s].push(u); });
       var boxes = [];
       order.forEach(function (s) {
         var grid = el('div', 'pq-chk'), all = el('label'), ca = el('input'); ca.type = 'checkbox'; all.appendChild(ca); all.appendChild(el('b', '', s + ' 전체'));
         var mine = subj[s].filter(function (u) { return o.counts[u]; }); if (!mine.length) return;
-        var sync = function () { ca.checked = mine.every(function (u) { return sel[u]; }); all.classList.toggle('on', ca.checked); };
+        var syncAll = function () { ca.checked = mine.every(function (u) { return sel[u]; }); all.classList.toggle('on', ca.checked); };
         ca.addEventListener('change', function () { mine.forEach(function (u) { if (ca.checked) sel[u] = 1; else delete sel[u]; }); boxes.forEach(function (f) { f(); }); });
         grid.appendChild(all);
         mine.forEach(function (u) { var lb = el('label'), c = el('input'); c.type = 'checkbox'; lb.appendChild(c); lb.appendChild(document.createTextNode(o.units[u][1])); lb.appendChild(el('small', '', o.counts[u] + ''));
-          var f = function () { c.checked = !!sel[u]; lb.classList.toggle('on', c.checked); sync(); }; boxes.push(f);
+          var f = function () { c.checked = !!sel[u]; lb.classList.toggle('on', c.checked); syncAll(); }; boxes.push(f);
           c.addEventListener('change', function () { if (c.checked) sel[u] = 1; else delete sel[u]; f(); }); grid.appendChild(lb); });
-        box.appendChild(grid); });
+        sU.appendChild(grid); });
       boxes.forEach(function (f) { f(); });
-      box.appendChild(el('h3', '', '3. 출처'));
+      // 출처
+      var sO = sec('org'); sO.appendChild(el('h3', '', '출처'));
       var sg = el('div', 'pq-seg'); [['kice', '평가원'], ['edu', '교육청'], ['both', '모두']].forEach(function (a) { var b = el('button', a[0] === org ? 'on' : '', a[1]); b.type = 'button';
-        b.addEventListener('click', function () { org = a[0]; [].forEach.call(sg.children, function (x) { x.classList.remove('on'); }); b.classList.add('on'); }); sg.appendChild(b); }); box.appendChild(sg);
-      var fl = el('div', 'pq-chk'), flb = el('label', fresh ? 'on' : ''), fc = el('input'); fc.type = 'checkbox'; fc.checked = fresh; flb.appendChild(fc); flb.appendChild(document.createTextNode('아직 안 푼 문제를 먼저 뽑기'));
-      fc.addEventListener('change', function () { fresh = fc.checked; flb.classList.toggle('on', fresh); }); fl.appendChild(flb); box.appendChild(fl);
+        b.addEventListener('click', function () { org = a[0]; [].forEach.call(sg.children, function (x) { x.classList.remove('on'); }); b.classList.add('on'); }); sg.appendChild(b); }); sO.appendChild(sg);
+      // 안 푼 문제 먼저
+      var sF = sec('fresh'), fl = el('div', 'pq-chk'), flb = el('label', fresh ? 'on' : ''), fc = el('input'); fc.type = 'checkbox'; fc.checked = fresh; flb.appendChild(fc); flb.appendChild(document.createTextNode('아직 안 푼 문제를 먼저 뽑기 (이때는 시험지 코드가 없어요)'));
+      fc.addEventListener('change', function () { fresh = fc.checked; flb.classList.toggle('on', fresh); }); fl.appendChild(flb); sF.appendChild(fl);
+      function sync() { mdesc.textContent = DESC[mode]; parts.n.style.display = mode === 'suneung' ? 'none' : ''; parts.sub.style.display = mode === 'suneung' ? '' : 'none';
+        parts.units.style.display = mode === 'suneung' ? 'none' : ''; uh.textContent = mode === 'weak' ? '단원 (고르지 않으면 모든 단원)' : '단원 (여러 개 고를 수 있어요)';
+        parts.org.style.display = mode === 'suneung' ? 'none' : ''; parts.fresh.style.display = mode === 'unit' ? '' : 'none'; }
+      sync();
       var err = el('p', 'pq-err', msg || ''), row = el('div', 'pq-row'), go = el('button', 'pq-main', '모의고사 만들기'); row.appendChild(go); box.appendChild(row); box.appendChild(err);
+      var busy = function (on) { go.disabled = on; go.textContent = on ? '만드는 중…' : '모의고사 만들기'; };
       go.addEventListener('click', function () {
-        var us = Object.keys(sel); if (!us.length) { err.textContent = '단원을 하나 이상 고르세요.'; return; }
-        wr(SKEY, { n: n, units: us, org: org, fresh: fresh }); go.disabled = true; go.textContent = '만드는 중…';
-        lists(us).then(function (ls) { make(ls, n, org, fresh, us); }).catch(function () { go.disabled = false; go.textContent = '모의고사 만들기'; err.textContent = '문제를 불러오지 못했습니다. 인터넷 연결을 확인하고 다시 눌러 주세요.'; });
+        var us = UK.filter(function (u) { return sel[u]; });
+        if (mode === 'unit' && !us.length) { err.textContent = '단원을 하나 이상 고르세요.'; return; }
+        wr(SKEY, { n: n, units: us, org: org, fresh: fresh, mode: mode, sub: sub }); busy(true); err.textContent = '';
+        var fail = function () { busy(false); err.textContent = '문제를 불러오지 못했습니다. 인터넷 연결을 확인하고 다시 눌러 주세요.'; };
+        if (mode === 'suneung') lists(unitsWith()).then(function (ls) { makeSuneung(ls, sub, newSeed()); }).catch(fail);
+        else if (mode === 'weak') { var wu = us.length ? us : unitsWith(); lists(wu).then(function (ls) { makeWeak(ls, n, org, wu); }).catch(fail); }
+        else lists(us).then(function (ls) { make(ls, n, org, fresh, us, newSeed()); }).catch(fail);
       });
+      // 시험지 코드로 풀기
+      box.appendChild(el('h3', 'pq-codeh', '시험지 코드로 풀기'));
+      box.appendChild(el('p', 'pq-desc', '선생님이나 친구가 알려 준 9자리 코드를 넣으면 같은 문제를 같은 순서로 풀어요.'));
+      var crow = el('div', 'pq-row'), cin = el('input'), cgo = el('button', '', '코드로 시작'), cerr = el('p', 'pq-err');
+      cin.type = 'text'; cin.placeholder = '예: K7Q-2MX-A9P'; cin.autocomplete = 'off'; cin.autocapitalize = 'characters'; cin.spellcheck = false; cin.setAttribute('aria-label', '시험지 코드'); cin.maxLength = 13;
+      crow.appendChild(cin); crow.appendChild(cgo); box.appendChild(crow); box.appendChild(cerr);
+      var runCode = function () { var f = dec(cin.value); if (!f) { cerr.textContent = '코드를 다시 확인해 주세요. 숫자와 영어 대문자 9자리예요(0, 1, O, I는 쓰지 않아요).'; return; }
+        cgo.disabled = true; cgo.textContent = '만드는 중…'; cerr.textContent = '';
+        var back = function () { cgo.disabled = false; cgo.textContent = '코드로 시작'; cerr.textContent = '문제를 불러오지 못했습니다. 인터넷 연결을 확인하고 다시 눌러 주세요.'; };
+        if (f.mode === 1) { var all = unitsWith(); lists(all).then(function (ls) { makeSuneung(ls, f.mask & 1 ? 'p2' : 'p1', f.seed, f.chk !== chkOf(all)); }).catch(back); }
+        else { var us = unitsOf(f.mask).filter(function (u) { return o.counts[u]; }); if (!us.length) { cgo.disabled = false; cgo.textContent = '코드로 시작'; cerr.textContent = '이 코드의 단원을 찾지 못했어요.'; return; }
+          lists(us).then(function (ls) { make(ls, NS[f.ni], ORG[f.org], false, us, f.seed, f.chk !== chkOf(us)); }).catch(back); } };
+      cgo.addEventListener('click', runCode); cin.addEventListener('keydown', function (e) { if (e.key === 'Enter') runCode(); });
+      var mapA = el('p', 'pq-copy'), ma = el('a', '', '나의 실력 지도 보기 →'); ma.href = 'map.html'; mapA.appendChild(ma); box.appendChild(mapA);
     }
-    function shuffle(a) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+    function shuffle(a) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(rand() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
     // 같은 묶음(key)끼리 모은 뒤 묶음을 무작위 순서로 돌아가며 하나씩 꺼내 한 줄로 늘어놓는다.
     function spread(a, key, inner) {
       var gs = {}, ks = []; a.forEach(function (x) { var k = key(x); if (!gs[k]) { gs[k] = []; ks.push(k); } gs[k].push(x); });
@@ -348,28 +415,74 @@
     }
     // 단원 안: 성취기준(c)을 돌아가며, 같은 성취기준 안에서는 주제(t)를 돌아가며 늘어놓아 한쪽에 몰리지 않게 한다.
     function order(c) { return spread(c, function (x) { return x.c || ''; }, function (g) { return spread(g, function (x) { return x.t || ''; }); }); }
-    // 단원마다 고르게(돌아가며) 뽑는다. 쉬운 문제(2점, 정답률 높은 문제)가 앞에 오도록 늘어놓는다.
-    function make(ls, n, org, fresh, us) {
+    function slim(x) { return { id: x.id, src: x.src, a: x.a, c: x.c, t: x.t, p: x.p, r: x.r }; }
+    function easyFirst(pick) { var w = function (x) { return (x.p || 2) * 1000 - (x.r != null ? +x.r : 60); }; return pick.sort(function (a, b) { return w(a) - w(b) || (a.id < b.id ? -1 : 1); }); }
+    // 단원 고르기: 단원마다 고르게(돌아가며) 뽑는다. 쉬운 문제(2점, 정답률 높은 문제)가 앞에 오도록 늘어놓는다.
+    function make(ls, n, org, fresh, us, seed, changed) {
+      rand = seeded(seed);
       var seen = {}, g = getLog(), per = ls.map(function (l) {
-        var c = l.filter(function (x) { if (seen[x.id]) return false; seen[x.id] = 1; return org === 'both' || isEdu(x) === (org === 'edu'); });
+        var c = l.slice().sort(function (a, b) { return a.id < b.id ? -1 : 1; }).filter(function (x) { if (seen[x.id]) return false; seen[x.id] = 1; return org === 'both' || isEdu(x) === (org === 'edu'); });
         if (!fresh) return order(c);
         return order(c.filter(function (x) { return !g[x.id]; })).concat(order(c.filter(function (x) { return g[x.id]; }))); });
       var pick = [], k = 0; while (pick.length < n && per.some(function (c) { return c.length; })) { var c = per[k % per.length]; if (c.length) pick.push(c.shift()); k++; }
+      rand = Math.random;
       if (!pick.length) { settings('고른 조건에 맞는 문제가 없어요. 출처나 단원을 바꿔 보세요.'); return; }
-      var w = function (x) { return (x.p || 2) * 1000 - (x.r != null ? +x.r : 60); }; pick.sort(function (a, b) { return w(a) - w(b); });
-      var ex = { items: pick.map(function (x) { return { id: x.id, src: x.src, a: x.a, c: x.c, t: x.t, p: x.p, r: x.r }; }), ans: {}, t0: Date.now(), units: us, done: false };
+      var ex = { items: easyFirst(pick).map(slim), ans: {}, t0: Date.now(), units: us, done: false, mode: 'unit',
+        code: fresh ? null : enc({ mode: 0, ni: Math.max(0, NS.indexOf(n)), org: Math.max(0, ORG.indexOf(org)), mask: maskOf(us), seed: seed, chk: chkOf(us) }), changed: !!changed };
       wr(EKEY, ex); resume(ex);
     }
-    function mmss(ms) { var s = Math.floor(ms / 1000), m = Math.floor(s / 60); return m + '분 ' + ('0' + (s % 60)).slice(-2) + '초'; }
+    // 수능형 실전: 문항 번호(1~20)마다 평가원 기출에서 그 번호였던 문제를 하나씩. 3점 문항이 10개가 되도록 같은 번호 안에서 바꿔 맞춘다.
+    function makeSuneung(ls, sub, seed, changed) {
+      rand = seeded(seed);
+      var seen = {}, slot = {};
+      [].concat.apply([], ls).sort(function (a, b) { return a.id < b.id ? -1 : 1; }).forEach(function (x) {
+        if (seen[x.id] || x.id.indexOf(sub + '_') !== 0 || isEdu(x)) return; seen[x.id] = 1; var k = +x.id.slice(-2); if (k >= 1 && k <= 20) (slot[k] = slot[k] || []).push(x); });
+      var pick = {}, ks = []; for (var k = 1; k <= 20; k++) if (slot[k]) { ks.push(k); pick[k] = shuffle(slot[k].slice())[0]; }
+      var p3 = function () { return ks.filter(function (k) { return (pick[k].p || 2) === 3; }).length; };
+      for (var round = 0; round < 3 && p3() !== 10; round++) {
+        var from = p3() > 10 ? 3 : 2, to = 5 - from;
+        shuffle(ks.slice()).some(function (k) { if (p3() === 10) return true; if ((pick[k].p || 2) !== from) return false;
+          var alt = shuffle(slot[k].filter(function (x) { return (x.p || 2) === to; }))[0]; if (alt) pick[k] = alt; return false; });
+      }
+      rand = Math.random;
+      if (ks.length < 10) { settings('수능형 모의고사를 만들 문제가 부족해요.'); return; }
+      var all = unitsWith(), ex = { items: ks.map(function (k) { return slim(pick[k]); }), ans: {}, t0: Date.now(), units: [], done: false, mode: 'suneung', sub: sub, limit: LIMIT,
+        code: enc({ mode: 1, ni: 2, org: 0, mask: sub === 'p2' ? 1 : 0, seed: seed, chk: chkOf(all) }), changed: !!changed };
+      wr(EKEY, ex); resume(ex);
+    }
+    // 약점 위주: 성취기준마다 (맞힘+1)/(푼 문제+2)로 맞힌 비율을 어림해 낮은 순으로 최대 5개, 약할수록 많이 뽑는다.
+    function makeWeak(ls, n, org, us) {
+      var g = getLog(), seen = {}, by = {};
+      [].concat.apply([], ls).forEach(function (x) { if (seen[x.id] || !x.c || !(org === 'both' || isEdu(x) === (org === 'edu'))) return; seen[x.id] = 1; (by[x.c] = by[x.c] || []).push(x); });
+      var st = Object.keys(by).map(function (c) { var s = 0, k = 0; by[c].forEach(function (x) { var r = g[x.id]; if (r) { s++; if (r[0]) k++; } }); return { c: c, s: s, k: k, acc: (k + 1) / (s + 2) }; })
+        .filter(function (a) { return a.s > 0; }).sort(function (a, b) { return a.acc - b.acc || b.s - a.s; });
+      if (!st.length) { settings('아직 이 조건의 학습 기록이 없어요. 단원별 기출문제나 다른 모의고사를 먼저 풀어 보세요.'); return; }
+      var weak = st.slice(0, 5), wsum = weak.reduce(function (t, a) { return t + (1 - a.acc); }, 0), pick = [];
+      var queues = weak.map(function (a) { var l = by[a.c];
+        return shuffle(l.filter(function (x) { var r = g[x.id]; return r && !r[0]; })).concat(shuffle(l.filter(function (x) { return !g[x.id]; })), shuffle(l.filter(function (x) { var r = g[x.id]; return r && r[0]; }))); });
+      var quota = weak.map(function (a) { return Math.max(1, Math.round(n * (1 - a.acc) / wsum)); });
+      for (var k = 0; pick.length < n && queues.some(function (q) { return q.length; }); k++) { var i = k % queues.length; if ((quota[i] > 0 || k >= n * 4) && queues[i].length) { pick.push(queues[i].shift()); quota[i]--; } if (k > n * 20) break; }
+      var ex = { items: easyFirst(pick.slice(0, n)).map(slim), ans: {}, t0: Date.now(), units: us, done: false, mode: 'weak', code: null,
+        weak: weak.map(function (a) { return { c: a.c, s: a.s, k: a.k }; }) };
+      wr(EKEY, ex); resume(ex);
+    }
+    function mmss(ms) { var s = Math.max(0, Math.floor(ms / 1000)), m = Math.floor(s / 60); return m + '분 ' + ('0' + (s % 60)).slice(-2) + '초'; }
     // 2단계: 풀기, 3단계: 채점 결과
     function resume(ex) {
       var N = ex.items.length, total = ex.items.reduce(function (t, x) { return t + (x.p || 2); }, 0);
-      head(N + '문제 · 만점 ' + total + '점 · ' + ex.units.map(function (u) { return o.units[u][1]; }).join(', '));
+      head(ex.mode === 'suneung' ? '수능형 실전 · ' + (ex.sub === 'p2' ? '물리Ⅱ' : '물리Ⅰ') + ' · ' + N + '문제 · 만점 ' + total + '점 · 제한 30분'
+        : N + '문제 · 만점 ' + total + '점 · ' + (ex.mode === 'weak' ? '약점 위주' : ex.units.map(function (u) { return o.units[u] ? o.units[u][1] : u; }).join(', ')));
+      if (ex.code) { var cb = el('div', 'pq-codebox'); cb.appendChild(el('span', '', '시험지 코드')); cb.appendChild(el('b', '', ex.code));
+        var cp = el('button', '', '복사'); cp.type = 'button'; cp.addEventListener('click', function () { var done = function () { cp.textContent = '복사했어요'; setTimeout(function () { cp.textContent = '복사'; }, 1500); };
+          if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(ex.code).then(done, function () {}); }); cb.appendChild(cp);
+        cb.appendChild(el('small', '', '이 코드를 \'시험지 코드로 풀기\'에 넣으면 누구나 같은 문제를 같은 순서로 풀어요.')); box.appendChild(cb);
+        if (ex.changed) box.appendChild(el('p', 'pq-err', '코드를 만든 뒤 문제 자료가 바뀌어서, 코드를 만든 사람과 일부 문제가 다를 수 있어요.')); }
+      if (ex.weak) box.appendChild(el('p', 'pq-desc', '약한 성취기준: ' + ex.weak.map(function (a) { return (o.codes && o.codes[a.c] || a.c) + '(' + a.k + '/' + a.s + ')'; }).join(', ') + ' · 괄호는 맞힌 문제/푼 문제'));
       var omr = el('div', 'pq-omr'), cells = [], score = null;
       if (ex.done) {
         var ok = 0, pt = 0; ex.items.forEach(function (x) { if (ex.ans[x.id] === x.a) { ok++; pt += x.p || 2; } });
         score = el('div'); score.appendChild(el('p', 'pq-score', pt + '점 / ' + total + '점'));
-        score.appendChild(el('p', 'pq-rec', N + '문제 중 ' + ok + '문제 맞음 · 걸린 시간 ' + mmss(ex.t1 - ex.t0))); box.appendChild(score);
+        score.appendChild(el('p', 'pq-rec', N + '문제 중 ' + ok + '문제 맞음 · 걸린 시간 ' + mmss(ex.t1 - ex.t0) + (ex.limit ? ' (제한 30분' + (ex.auto ? ', 시간이 끝나 저절로 채점' : '') + ')' : ''))); box.appendChild(score);
       }
       box.appendChild(omr);
       var holder = el('div', 'pq-grid'); box.appendChild(holder);
@@ -395,24 +508,89 @@
       });
       cells.forEach(function (c) { omr.appendChild(c); });
       var bar = el('div', 'pq-bar'), info = el('span'); bar.appendChild(info);
-      function count() { var a = ex.items.filter(function (x) { return ex.ans[x.id]; }).length; info.textContent = ex.done ? '채점을 마쳤어요.' : '답한 문제 ' + a + ' / ' + N + ' · ' + mmss(Date.now() - ex.t0); }
+      function finish(auto) { if (ex.done) return; ex.done = true; ex.auto = !!auto; ex.t1 = auto ? ex.t0 + ex.limit : Date.now(); ex.items.forEach(function (x) { if (ex.ans[x.id]) mark(x.id, ex.ans[x.id] === x.a); }); wr(EKEY, ex); resume(ex); box.scrollIntoView({ block: 'start' });
+        if (auto) setTimeout(function () { window.alert('제한 시간 30분이 끝나서 채점했어요.'); }, 50); }
+      function count() { var a = ex.items.filter(function (x) { return ex.ans[x.id]; }).length;
+        if (ex.done) { info.textContent = '채점을 마쳤어요.'; return; }
+        if (ex.limit) { var left = ex.limit - (Date.now() - ex.t0); if (left <= 0) { finish(true); return; } info.textContent = '답한 문제 ' + a + ' / ' + N + ' · 남은 시간 ' + mmss(left); info.classList.toggle('pq-late', left < 5 * 60 * 1000); }
+        else info.textContent = '답한 문제 ' + a + ' / ' + N + ' · ' + mmss(Date.now() - ex.t0); }
       if (!ex.done) {
         var grade = el('button', 'pq-main', '채점하기'); grade.type = 'button'; bar.appendChild(grade);
         grade.addEventListener('click', function () {
           var left = ex.items.filter(function (x) { return !ex.ans[x.id]; }).length;
-          if (!window.confirm(left ? '아직 답하지 않은 문제가 ' + left + '개 있어요. 그래도 채점할까요?' : '채점할까요?')) return;
-          ex.done = true; ex.t1 = Date.now(); ex.items.forEach(function (x) { if (ex.ans[x.id]) mark(x.id, ex.ans[x.id] === x.a); }); wr(EKEY, ex); resume(ex); box.scrollIntoView({ block: 'start' }); });
+          if (!window.confirm(left ? '아직 답하지 않은 문제가 ' + left + '개 있어요. 그래도 채점할까요?' : '채점할까요?')) return; finish(false); });
         var quit = el('a', 'pq-link', '그만두기'); quit.href = '#'; bar.appendChild(quit);
         quit.addEventListener('click', function (e) { e.preventDefault(); if (window.confirm('이 모의고사를 그만둘까요? 고른 답은 저장되지 않아요.')) { wr(EKEY, null); settings(); } });
         T = setInterval(count, 1000);
       } else {
-        var again = el('button', 'pq-main', '같은 조건으로 새 모의고사'), ch2 = el('button', '', '조건 바꾸기'); again.type = ch2.type = 'button'; bar.appendChild(again); bar.appendChild(ch2);
-        again.addEventListener('click', function () { var st = rd(SKEY, null); wr(EKEY, null); if (!st) { settings(); return; } again.disabled = true; lists(st.units).then(function (ls) { make(ls, st.n, st.org, st.fresh, st.units); }).catch(function () { settings('문제를 불러오지 못했습니다.'); }); });
+        var again = el('button', 'pq-main', ex.mode === 'weak' ? '약점 모의고사 다시 만들기' : '같은 조건으로 새 모의고사'), ch2 = el('button', '', '조건 바꾸기'); again.type = ch2.type = 'button'; bar.appendChild(again); bar.appendChild(ch2);
+        again.addEventListener('click', function () { var st = rd(SKEY, null); wr(EKEY, null); again.disabled = true; var bad = function () { settings('문제를 불러오지 못했습니다.'); };
+          if (ex.mode === 'suneung') lists(unitsWith()).then(function (ls) { makeSuneung(ls, ex.sub, newSeed()); }).catch(bad);
+          else if (ex.mode === 'weak') lists(ex.units).then(function (ls) { makeWeak(ls, (st && st.n) || N, (st && st.org) || 'kice', ex.units); }).catch(bad);
+          else if (st && st.units && st.units.length) lists(st.units).then(function (ls) { make(ls, st.n, st.org, st.fresh, st.units, newSeed()); }).catch(bad);
+          else settings(); });
         ch2.addEventListener('click', function () { wr(EKEY, null); settings(); });
       }
       count(); box.appendChild(bar);
-      box.appendChild(el('p', 'pq-copy', '채점한 결과는 단원별 기출문제의 학습 기록(✓, ✗)에도 남아요. 학습 기록은 이 기기의 이 브라우저에만 저장돼요.'));
+      box.appendChild(el('p', 'pq-copy', '채점한 결과는 단원별 기출문제의 학습 기록(✓, ✗)과 나의 실력 지도에도 남아요. 학습 기록은 이 기기의 이 브라우저에만 저장돼요.'));
       box.appendChild(el('p', 'pq-copy', '문제와 해설의 저작권은 한국교육과정평가원과 EBS, 해당 시·도 교육청에 있습니다. 수업을 듣는 학생의 학습을 위해서만 제공하므로 다른 곳에 올리거나 나누어 주지 마세요.'));
+    }
+    var c = getCode(); if (c) { head(); box.appendChild(el('p', 'pq-load', '여는 중…')); open(c); } else gate();
+  }
+
+  // 나의 실력 지도: 학습 기록(문항마다 마지막 결과)을 과목 → 단원 → 성취기준 → 주제로 모아 맞힌 비율을 색 막대로 보여 준다.
+  // o: { base, units, counts, codes, exam: 모의고사 화면 주소 }
+  function skill(box, o) {
+    var key = null; box.className = 'pq';
+    var UK = Object.keys(o.units).filter(function (u) { return o.counts[u]; });
+    function load(name, k) {
+      return fetch(o.base + name).then(function (r) { if (!r.ok) throw new Error('net'); return r.arrayBuffer(); }, function () { throw new Error('net'); })
+        .then(function (buf) { return crypto.subtle.decrypt({ name: 'AES-GCM', iv: new Uint8Array(buf, 0, 12) }, k, new Uint8Array(buf, 12)).catch(function () { throw new Error('key'); }); });
+    }
+    function head() { box.innerHTML = ''; box.appendChild(el('h2', '', '나의 실력 지도')); box.appendChild(el('p', 'pq-sub', '이 기기에서 푼 기출문제로 단원·성취기준·주제마다 맞힌 비율을 보여 줘요. 문제마다 마지막으로 푼 결과로 계산해요.')); }
+    function gate(msg) {
+      head(); var row = el('div', 'pq-row'), inp = el('input'), go = el('button', 'pq-main', '실력 지도 보기');
+      inp.type = 'text'; inp.placeholder = '수업 코드'; inp.autocomplete = 'off'; inp.autocapitalize = 'off'; inp.spellcheck = false; inp.setAttribute('aria-label', '수업 코드');
+      row.appendChild(inp); row.appendChild(go); box.appendChild(row); var err = el('p', 'pq-err', msg || ''); box.appendChild(err);
+      var run = function () { if (!inp.value.trim()) { err.textContent = '수업 코드를 입력하세요.'; return; } go.disabled = true; go.textContent = '여는 중…'; open(inp.value); };
+      go.addEventListener('click', run); inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') run(); });
+    }
+    function open(code) {
+      makeKey(code).then(function (k) { return Promise.all(UK.map(function (u) { return load('u_' + u + '.bin', k).then(function (b) { return JSON.parse(new TextDecoder().decode(b)); }); }))
+        .then(function (ls) { key = k; setCode(code.trim()); draw(ls); }); })
+        .catch(function (e) { if (e && e.message === 'key') { setCode(''); gate('수업 코드가 맞지 않습니다. 대문자와 소문자, 띄어쓰기를 확인하세요.'); } else gate('문제를 불러오지 못했습니다. 인터넷 연결을 확인하고 다시 눌러 주세요.'); });
+    }
+    function col(a) { return a == null ? '#c9ced8' : a >= .8 ? '#2e9e6a' : a >= .6 ? '#d6a400' : a >= .4 ? '#e07b24' : '#d64541'; }
+    function stat(items, g) { var s = 0, k = 0; items.forEach(function (x) { var r = g[x.id]; if (r) { s++; if (r[0]) k++; } }); return { n: items.length, s: s, k: k, a: s ? k / s : null }; }
+    function row(name, st, cls) { var r = el('div', 'pq-sr' + (cls ? ' ' + cls : '')), nm = el('span', 'nm', name), b = el('div', 'pq-sbar'), i = el('i');
+      i.style.width = (st.a == null ? 0 : Math.max(4, Math.round(st.a * 100))) + '%'; i.style.background = col(st.a); b.appendChild(i); r.appendChild(nm); r.appendChild(b);
+      r.appendChild(el('span', 'nb', st.s ? '맞힌 비율 ' + Math.round(st.a * 100) + '% · 맞힘 ' + st.k + ' / 푼 문제 ' + st.s + ' · 전체 ' + st.n + '문제' : '아직 안 풀었어요 · 전체 ' + st.n + '문제')); return r; }
+    function draw(ls) {
+      head(); var g = getLog(), seen = {}, all = [];
+      ls.forEach(function (l, i) { l.forEach(function (x) { if (seen[x.id]) return; seen[x.id] = 1; x.u = UK[i]; all.push(x); }); });
+      var tot = stat(all, g), sum = el('div', 'pq-sum');
+      [[tot.s + '', '푼 문제'], [tot.s ? Math.round(tot.a * 100) + '%' : '-', '맞힌 비율'], [(function (v) { return (v < 10 ? Math.round(v * 10) / 10 : Math.round(v)) + '%'; })(tot.s / Math.max(1, tot.n) * 100), '전체 문제 중 푼 비율']].forEach(function (a) { var d = el('div'); d.appendChild(el('b', '', a[0])); d.appendChild(el('small', '', a[1])); sum.appendChild(d); });
+      box.appendChild(sum);
+      var lg = el('div', 'pq-legend'); [['#2e9e6a', '80% 이상'], ['#d6a400', '60~79%'], ['#e07b24', '40~59%'], ['#d64541', '40% 미만'], ['#c9ced8', '안 풂']].forEach(function (a) { var s = el('span'), i = el('i'); i.style.background = a[0]; s.appendChild(i); s.appendChild(document.createTextNode(a[1])); lg.appendChild(s); }); box.appendChild(lg);
+      if (!tot.s) { box.appendChild(el('p', 'pq-load', '아직 푼 문제가 없어요. 단원별 기출문제나 모의고사를 풀면 여기에 실력 지도가 생겨요.')); }
+      // 약한 곳: 성취기준마다 (맞힘+1)/(푼 문제+2)가 낮은 순, 2문제 이상 푼 곳 우선
+      var by = {}; all.forEach(function (x) { if (x.c) (by[x.c] = by[x.c] || []).push(x); });
+      var ws = Object.keys(by).map(function (c) { var st = stat(by[c], g); st.c = c; st.e = (st.k + 1) / (st.s + 2); return st; }).filter(function (a) { return a.s > 0 && a.a < .8; })
+        .sort(function (a, b) { return (b.s >= 2) - (a.s >= 2) || a.e - b.e; }).slice(0, 3);
+      if (ws.length) { var wb = el('div', 'pq-weak'); wb.appendChild(el('b', '', '먼저 다시 볼 곳'));
+        ws.forEach(function (a) { wb.appendChild(row('[' + a.c + '] ' + (o.codes[a.c] || ''), a)); });
+        var wa = el('a', 'pq-btn', '약점 모의고사 만들기 →'); wa.href = o.exam + '#weak'; wb.appendChild(wa); box.appendChild(wb); }
+      // 과목 → 단원 → 성취기준(누르면 주제)
+      var subj = {}, order = []; UK.forEach(function (u) { var s = o.units[u][0]; if (!subj[s]) { subj[s] = []; order.push(s); } subj[s].push(u); });
+      order.forEach(function (s) { box.appendChild(el('h3', '', s));
+        subj[s].forEach(function (u) { var items = all.filter(function (x) { return x.u === u; }); if (!items.length) return;
+          var card = el('div', 'pq-unit'); card.appendChild(row(o.units[u][1], stat(items, g), 'pq-ut'));
+          var cs = {}, co = []; items.forEach(function (x) { var c = x.c || ''; if (!cs[c]) { cs[c] = []; co.push(c); } cs[c].push(x); }); co.sort();
+          co.forEach(function (c) { var d = el('details', 'pq-std'), sm = el('summary'); sm.appendChild(row(c ? '[' + c + '] ' + (o.codes[c] || '') : '성취기준 없음', stat(cs[c], g))); d.appendChild(sm);
+            var ts = {}, to = []; cs[c].forEach(function (x) { var t = x.t || '주제 없음'; if (!ts[t]) { ts[t] = []; to.push(t); } ts[t].push(x); }); to.sort(function (a, b) { return a.localeCompare(b, 'ko'); });
+            var tp = el('div', 'pq-tp'); to.forEach(function (t) { tp.appendChild(row(t, stat(ts[t], g))); }); d.appendChild(tp); card.appendChild(d); });
+          box.appendChild(card); }); });
+      box.appendChild(el('p', 'pq-copy', '성취기준을 누르면 그 안의 주제(유형)별로 볼 수 있어요. 학습 기록은 이 기기의 이 브라우저에만 저장돼요. 다른 기기에서는 보이지 않고, 인터넷 사용 기록을 지우면 함께 지워져요.'));
     }
     var c = getCode(); if (c) { head(); box.appendChild(el('p', 'pq-load', '여는 중…')); open(c); } else gate();
   }
@@ -423,7 +601,7 @@
       if (!styled) { styled = true; var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st); }
       return d; });
   }
-  window.PQ = { ready: ready, mount: mount, exam: exam };
+  window.PQ = { ready: ready, mount: mount, exam: exam, skill: skill };
 
   if (m) ready('../../practice/data/').then(function (d) {   // 시뮬레이션 화면
     if (!d || !d.sims || !d.sims[m[1]]) return;
