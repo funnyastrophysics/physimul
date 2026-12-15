@@ -2,7 +2,8 @@
 
 고등학교 물리 교사(이정태)가 수업에서 쓰는 비영리 사이트입니다. 학생들이 QR 코드로 들어와 휴대폰·태블릿에서 씁니다.
 
-- 공개 주소: https://funnyastrophysics.github.io/physimul/
+- 공개 주소: https://jetphysics.kr/physimul/ (2026-12-15부터. 옛 주소 https://funnyastrophysics.github.io/physimul/ 은 새 주소로 저절로 넘어감)
+- 사이트 첫 화면(입구): https://jetphysics.kr/ — 저장소 `funnyastrophysics/funnyastrophysics.github.io`
 - 저장소: funnyastrophysics/physimul (공개). main 브랜치에 올리면 1~2분 뒤 자동으로 공개됩니다(`.github/workflows/pages.yml`).
 
 이 문서는 **새 대화에서 작업을 이어 갈 때 가장 먼저 읽는 안내서**입니다. 자세한 내용은 영역별 문서에 있습니다.
@@ -115,11 +116,11 @@ practice-src/         기출문제 원본 그림 (GitHub에 올리지 않음, �
 
 ### 사이트 전체
 
-- **개인 도메인 연결.** 유력 후보는 `jetphysics.kr`(jet = 이정태 이니셜 + physics), 그 밖에 phyjt.kr, let.me.kr 등. 선생님 바람(2026-12-15): 지금 주소 모양 그대로, 교재·시뮬레이션·기출문제·탐구 주제 탐색기를 한 사이트에 모으기.
-  - 방법: 새 저장소 `funnyastrophysics.github.io`(사용자 사이트)를 만들어 첫 화면(모든 것으로 가는 입구)을 두고 도메인을 거기에 연결합니다. 그러면 physimul은 `도메인/physimul/`, explorer는 `도메인/explorer/`로 바뀌고, 옛 github.io 주소는 새 주소로 저절로 넘어갑니다(QR 코드는 그대로 써도 됨).
-  - 도메인의 DNS: A 레코드 4개(185.199.108.153, 185.199.109.153, 185.199.110.153, 185.199.111.153), `www`는 CNAME으로 `funnyastrophysics.github.io`. GitHub 계정 설정에서 도메인 인증(TXT)도 권장
-  - 주소가 바뀌면 학생 학습 기록·모의고사 진행이 한 번 초기화되므로 학기 바뀔 때 연결 권장
-  - 교재 PDF를 사이트에서 나눠 주려면 기출문제처럼 수업 코드로 암호화
+- **개인 도메인 `jetphysics.kr` 연결함(2026-12-15).** 예스닉(yesnic.com)에서 산 도메인을 사용자 사이트 저장소 `funnyastrophysics.github.io`에 연결해서, physimul은 `jetphysics.kr/physimul/`, explorer는 `jetphysics.kr/explorer/`로 열림. 첫 화면 `jetphysics.kr/`는 그 저장소의 `index.html`(물리 수업 실험실·기출문제·탐구 주제 탐색기·교재로 가는 입구)
+  - 예스닉 네임서버 고급설정: A 레코드 4개(호스트 비움, 185.199.108.153 / .109.153 / .110.153 / .111.153), CNAME `www` → `funnyastrophysics.github.io`, TXT `_github-pages-challenge-funnyastrophysics`(GitHub 도메인 인증용)
+  - 확인할 것: Pages 설정의 'Enforce HTTPS' 체크, github.com/settings/pages의 도메인 인증(Verify), `jetphysics.kr/explorer/`가 열리는지
+  - 주소가 바뀌면서 학생 학습 기록·모의고사 진행이 한 번 초기화됨(선생님이 알고 정함)
+  - 교재 PDF를 사이트에서 나눠 주려면 기출문제처럼 수업 코드로 암호화해서 첫 화면의 '교재(준비 중)' 카드에 연결
 - 측정 도구: 실제 휴대폰으로 아직 확인하지 않음(가짜 신호로만 시험). phyphox 안내로 바꿀지, 동영상 분석을 어떻게 할지 결정
 - 더 긴 수업 코드로 교체
 - 수업 코드를 바꾸면 기출문제 data와 탐구 주제 탐색기 백업을 새 코드로 다시 암호화해야 함
