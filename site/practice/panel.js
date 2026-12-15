@@ -292,6 +292,8 @@
       if (set.mode === 'suneung') ex.limit = LIMIT; wr(EKEY, ex); resume(ex); box.scrollIntoView({ block: 'start' }); }
     function day(t) { var d = new Date(t); return (d.getMonth() + 1) + '월 ' + d.getDate() + '일'; }
     var unitsWith = function () { return UK.filter(function (u) { return o.counts[u]; }); };
+    var SUBS = []; UK.forEach(function (u) { var s = o.units[u][0]; if (s !== '미분류' && SUBS.indexOf(s) < 0) SUBS.push(s); });   // 물리학, 역학과 에너지, 전자기와 양자
+    var unitsOfSub = function (s) { return UK.filter(function (u) { return o.units[u][0] === s && o.counts[u]; }); };
     box.className = 'pq';
     function freeUrls() { urls.forEach(function (u) { URL.revokeObjectURL(u); }); urls = []; }
     function pic(blob, alt) { var u = URL.createObjectURL(blob); urls.push(u); var w = el('div', 'pq-zoom'), im = el('img'); im.alt = alt; im.src = u; im.addEventListener('click', function () { zoomPop(u, alt); }); w.appendChild(im); return w; }
@@ -346,14 +348,14 @@
     // 1단계: 만드는 방식과 조건 고르기
     function settings(msg) {
       head();
-      var st = rd(SKEY, {}), sel = {}, n = st.n || 20, org = st.org || 'kice', fresh = !!st.fresh, sub = st.sub === 'p2' ? 'p2' : 'p1';
+      var st = rd(SKEY, {}), sel = {}, n = st.n || 20, org = st.org || 'kice', fresh = !!st.fresh, sub = SUBS.indexOf(st.sub) >= 0 ? st.sub : SUBS[0];
       var mode = /^#(weak|suneung)$/.test(location.hash) ? location.hash.slice(1) : (st.mode === 'weak' || st.mode === 'suneung' ? st.mode : 'unit');
       (st.units || []).forEach(function (u) { if (o.counts[u]) sel[u] = 1; });
       box.appendChild(el('h3', '', '만드는 방식'));
       var mseg = el('div', 'pq-seg'), mdesc = el('p', 'pq-desc'), DESC = {
         unit: '고른 단원에서 고르게 무작위로 뽑아요. 다 만들면 시험지 코드가 나와서 친구와 같은 문제를 풀 수 있어요.',
         weak: '내 학습 기록에서 맞힌 비율이 낮은 성취기준을 골라, 틀렸던 문제와 안 푼 문제를 먼저 뽑아요. 단원을 고르지 않으면 모든 단원에서 찾아요.',
-        suneung: '평가원 기출(수능·6월·9월 모의평가)에서 문항 번호마다 한 문제씩 뽑아 실제 수능처럼 20문항(2점 10개, 3점 10개, 50점)을 만들어요. 제한 시간 30분이 지나면 저절로 채점해요.' };
+        suneung: '고른 과목의 단원에 들어 있는 평가원 기출(수능·6월·9월 모의평가)에서, 원래 시험의 문항 번호마다 한 문제씩 뽑아 실제 수능처럼 20문항(2점 10개, 3점 10개, 50점)을 만들어요. 앞 번호일수록 쉬운 문제예요. 제한 시간 30분이 지나면 저절로 채점해요.' };
       var parts = {};
       [['unit', '단원 고르기'], ['weak', '약점 위주'], ['suneung', '수능형 실전']].forEach(function (a) { var b = el('button', a[0] === mode ? 'on' : '', a[1]); b.type = 'button';
         b.addEventListener('click', function () { mode = a[0]; [].forEach.call(mseg.children, function (x) { x.classList.remove('on'); }); b.classList.add('on'); sync(); }); mseg.appendChild(b); });
@@ -365,7 +367,7 @@
         b.addEventListener('click', function () { n = v; [].forEach.call(seg.children, function (x) { x.classList.remove('on'); }); b.classList.add('on'); }); seg.appendChild(b); }); sN.appendChild(seg);
       // 수능형: 과목
       var sS = sec('sub'); sS.appendChild(el('h3', '', '과목'));
-      var sg2 = el('div', 'pq-seg'); [['p1', '물리Ⅰ(물리학Ⅰ)'], ['p2', '물리Ⅱ(물리학Ⅱ)']].forEach(function (a) { var b = el('button', a[0] === sub ? 'on' : '', a[1]); b.type = 'button';
+      var sg2 = el('div', 'pq-seg'); SUBS.map(function (x) { return [x, x]; }).forEach(function (a) { var b = el('button', a[0] === sub ? 'on' : '', a[1]); b.type = 'button';
         b.addEventListener('click', function () { sub = a[0]; [].forEach.call(sg2.children, function (x) { x.classList.remove('on'); }); b.classList.add('on'); }); sg2.appendChild(b); }); sS.appendChild(sg2);
       // 단원
       var sU = sec('units'), uh = el('h3', '', '단원 (여러 개 고를 수 있어요)'); sU.appendChild(uh);
@@ -400,7 +402,7 @@
         if (mode === 'unit' && !us.length) { err.textContent = '단원을 하나 이상 고르세요.'; return; }
         wr(SKEY, { n: n, units: us, org: org, fresh: fresh, mode: mode, sub: sub }); busy(true); err.textContent = '';
         var fail = function () { busy(false); err.textContent = '문제를 불러오지 못했습니다. 인터넷 연결을 확인하고 다시 눌러 주세요.'; };
-        if (mode === 'suneung') lists(unitsWith()).then(function (ls) { makeSuneung(ls, sub, newSeed()); }).catch(fail);
+        if (mode === 'suneung') lists(unitsOfSub(sub)).then(function (ls) { makeSuneung(ls, sub, newSeed()); }).catch(fail);
         else if (mode === 'weak') { var wu = us.length ? us : unitsWith(); lists(wu).then(function (ls) { makeWeak(ls, n, org, wu); }).catch(fail); }
         else lists(us).then(function (ls) { make(ls, n, org, fresh, us, newSeed()); }).catch(fail);
       });
@@ -413,7 +415,7 @@
         a.forEach(function (x) { var row = el('div', 'pq-set'), info = el('div', 'pq-seti'), tot = x.items.reduce(function (t, y) { return t + (y.p || 2); }, 0), tr = x.tries || [];
           info.appendChild(el('b', '', x.name));
           var last = tr[tr.length - 1], best = tr.reduce(function (m, y) { return Math.max(m, y.pt); }, -1);
-          info.appendChild(el('small', '', x.items.length + '문제 · ' + tot + '점 · ' + modeName(x.mode) + (x.mode === 'suneung' ? (x.sub === 'p2' ? ' 물리Ⅱ' : ' 물리Ⅰ') : '') + ' · ' + day(x.made) + ' 저장'
+          info.appendChild(el('small', '', x.items.length + '문제 · ' + tot + '점 · ' + modeName(x.mode) + (x.mode === 'suneung' && SUBS.indexOf(x.sub) >= 0 ? ' · ' + x.sub : '') + ' · ' + day(x.made) + ' 저장'
             + (tr.length ? ' · 최근 ' + last.pt + '점, 가장 높은 ' + best + '점 (' + tr.length + '번 풂)' : ' · 아직 안 풂')));
           if (x.code) info.appendChild(el('small', 'pq-setc', '시험지 코드 ' + x.code));
           var bt = el('div', 'pq-setb'), go1 = el('button', 'pq-main', '다시 풀기'), rn = el('button', '', '이름 바꾸기'), dl = el('button', '', '지우기');
@@ -432,7 +434,8 @@
       var runCode = function () { var f = dec(cin.value); if (!f) { cerr.textContent = '코드를 다시 확인해 주세요. 숫자와 영어 대문자 9자리예요(0, 1, O, I는 쓰지 않아요).'; return; }
         cgo.disabled = true; cgo.textContent = '만드는 중…'; cerr.textContent = '';
         var back = function () { cgo.disabled = false; cgo.textContent = '코드로 시작'; cerr.textContent = '문제를 불러오지 못했습니다. 인터넷 연결을 확인하고 다시 눌러 주세요.'; };
-        if (f.mode === 1) { var all = unitsWith(); lists(all).then(function (ls) { makeSuneung(ls, f.mask & 1 ? 'p2' : 'p1', f.seed, f.chk !== chkOf(all)); }).catch(back); }
+        if (f.mode === 1) { var sn = SUBS[f.mask]; if (!sn) { cgo.disabled = false; cgo.textContent = '코드로 시작'; cerr.textContent = '이 코드의 과목을 찾지 못했어요.'; return; }
+          var su = unitsOfSub(sn); lists(su).then(function (ls) { makeSuneung(ls, sn, f.seed, f.chk !== chkOf(su)); }).catch(back); }
         else { var us = unitsOf(f.mask).filter(function (u) { return o.counts[u]; }); if (!us.length) { cgo.disabled = false; cgo.textContent = '코드로 시작'; cerr.textContent = '이 코드의 단원을 찾지 못했어요.'; return; }
           lists(us).then(function (ls) { make(ls, NS[f.ni], ORG[f.org], false, us, f.seed, f.chk !== chkOf(us)); }).catch(back); } };
       cgo.addEventListener('click', runCode); cin.addEventListener('keydown', function (e) { if (e.key === 'Enter') runCode(); });
@@ -464,12 +467,12 @@
         code: fresh ? null : enc({ mode: 0, ni: Math.max(0, NS.indexOf(n)), org: Math.max(0, ORG.indexOf(org)), mask: maskOf(us), seed: seed, chk: chkOf(us) }), changed: !!changed };
       wr(EKEY, ex); resume(ex);
     }
-    // 수능형 실전: 문항 번호(1~20)마다 평가원 기출에서 그 번호였던 문제를 하나씩. 3점 문항이 10개가 되도록 같은 번호 안에서 바꿔 맞춘다.
+    // 수능형 실전: 고른 2022 개정 과목의 단원에 든 평가원 기출에서, 원래 문항 번호(1~20)마다 그 번호였던 문제를 하나씩. 3점 문항이 10개가 되도록 같은 번호 안에서 바꿔 맞춘다.
     function makeSuneung(ls, sub, seed, changed) {
       rand = seeded(seed);
       var seen = {}, slot = {};
       [].concat.apply([], ls).sort(function (a, b) { return a.id < b.id ? -1 : 1; }).forEach(function (x) {
-        if (seen[x.id] || x.id.indexOf(sub + '_') !== 0 || isEdu(x)) return; seen[x.id] = 1; var k = +x.id.slice(-2); if (k >= 1 && k <= 20) (slot[k] = slot[k] || []).push(x); });
+        if (seen[x.id] || isEdu(x)) return; seen[x.id] = 1; var k = +x.id.slice(-2); if (k >= 1 && k <= 20) (slot[k] = slot[k] || []).push(x); });
       var pick = {}, ks = []; for (var k = 1; k <= 20; k++) if (slot[k]) { ks.push(k); pick[k] = shuffle(slot[k].slice())[0]; }
       var p3 = function () { return ks.filter(function (k) { return (pick[k].p || 2) === 3; }).length; };
       for (var round = 0; round < 3 && p3() !== 10; round++) {
@@ -479,8 +482,8 @@
       }
       rand = Math.random;
       if (ks.length < 10) { settings('수능형 모의고사를 만들 문제가 부족해요.'); return; }
-      var all = unitsWith(), ex = { items: ks.map(function (k) { return slim(pick[k]); }), ans: {}, t0: Date.now(), units: [], done: false, mode: 'suneung', sub: sub, limit: LIMIT,
-        code: enc({ mode: 1, ni: 2, org: 0, mask: sub === 'p2' ? 1 : 0, seed: seed, chk: chkOf(all) }), changed: !!changed };
+      var su = unitsOfSub(sub), ex = { items: ks.map(function (k) { return slim(pick[k]); }), ans: {}, t0: Date.now(), units: su, done: false, mode: 'suneung', sub: sub, limit: LIMIT,
+        code: enc({ mode: 1, ni: 2, org: 0, mask: Math.max(0, SUBS.indexOf(sub)), seed: seed, chk: chkOf(su) }), changed: !!changed };
       wr(EKEY, ex); resume(ex);
     }
     // 약점 위주: 성취기준마다 (맞힘+1)/(푼 문제+2)로 맞힌 비율을 어림해 낮은 순으로 최대 5개, 약할수록 많이 뽑는다.
@@ -504,7 +507,7 @@
     function resume(ex) {
       var N = ex.items.length, total = ex.items.reduce(function (t, x) { return t + (x.p || 2); }, 0);
       var mySet = ex.setId ? findSet(ex.setId) : null; if (ex.setId && !mySet) ex.setId = null;
-      head((mySet ? mySet.name + ' · ' : '') + (ex.mode === 'suneung' ? '수능형 실전 · ' + (ex.sub === 'p2' ? '물리Ⅱ' : '물리Ⅰ') + ' · ' + N + '문제 · 만점 ' + total + '점 · 제한 30분'
+      head((mySet ? mySet.name + ' · ' : '') + (ex.mode === 'suneung' ? '수능형 실전 · ' + (SUBS.indexOf(ex.sub) >= 0 ? ex.sub + ' · ' : '') + N + '문제 · 만점 ' + total + '점 · 제한 30분'
         : N + '문제 · 만점 ' + total + '점 · ' + (ex.mode === 'weak' ? '약점 위주' : ex.units.map(function (u) { return o.units[u] ? o.units[u][1] : u; }).join(', '))));
       var sv = el('div', 'pq-save'); box.appendChild(sv);
       (function drawSave() { sv.innerHTML = ''; var cur = ex.setId ? findSet(ex.setId) : null;
@@ -564,7 +567,7 @@
       } else {
         var again = el('button', 'pq-main', ex.mode === 'weak' ? '약점 모의고사 다시 만들기' : '같은 조건으로 새 모의고사'), ch2 = el('button', '', '조건 바꾸기'); again.type = ch2.type = 'button'; bar.appendChild(again); bar.appendChild(ch2);
         again.addEventListener('click', function () { var st = rd(SKEY, null); wr(EKEY, null); again.disabled = true; var bad = function () { settings('문제를 불러오지 못했습니다.'); };
-          if (ex.mode === 'suneung') lists(unitsWith()).then(function (ls) { makeSuneung(ls, ex.sub, newSeed()); }).catch(bad);
+          if (ex.mode === 'suneung') { var s2 = SUBS.indexOf(ex.sub) >= 0 ? ex.sub : SUBS[0]; lists(unitsOfSub(s2)).then(function (ls) { makeSuneung(ls, s2, newSeed()); }).catch(bad); }
           else if (ex.mode === 'weak') lists(ex.units).then(function (ls) { makeWeak(ls, (st && st.n) || N, (st && st.org) || 'kice', ex.units); }).catch(bad);
           else if (st && st.units && st.units.length) lists(st.units).then(function (ls) { make(ls, st.n, st.org, st.fresh, st.units, newSeed()); }).catch(bad);
           else settings(); });
