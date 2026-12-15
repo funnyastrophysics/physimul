@@ -65,6 +65,29 @@
   .tl{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;font-size:14px}
   .tl .d{font-weight:700;color:var(--accent);white-space:nowrap}
   footer{color:var(--sub);font-size:12px;text-align:center;margin-top:24px;line-height:1.7}
+  /* 입결 탭 */
+  .rbtn{display:inline-block;margin-top:10px;font-size:14px;font-weight:700;color:var(--accent);background:var(--soft);border-radius:8px;padding:7px 12px;text-decoration:none}
+  .rgate{display:flex;gap:8px;margin:6px 0}
+  .rgate input{flex:1;min-width:0;font:inherit;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink)}
+  .rgate button,.rmore{font:inherit;font-size:15px;font-weight:700;border:0;border-radius:10px;padding:10px 14px;background:var(--accent);color:#fff;cursor:pointer}
+  .rerr{color:var(--hot);font-size:14px;min-height:1.2em;margin:4px 0}
+  .rctl{display:grid;gap:8px;margin-bottom:10px}
+  .rctl select,.rctl input[type=search]{width:100%;font:inherit;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink)}
+  .rchk{font-size:14px;color:var(--sub);display:flex;align-items:center;gap:6px}
+  .rhits{display:flex;flex-direction:column;gap:6px;margin-bottom:10px}
+  .rhits button{font:inherit;text-align:left;font-size:14.5px;padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);cursor:pointer}
+  .rhits button b{color:var(--accent)}
+  .rgrp{background:var(--panel);border:1px solid var(--line);border-radius:12px;margin-bottom:10px;padding:10px 0 4px}
+  .rgrp h4{margin:0 12px 6px;font-size:16px}
+  .rgrp h4 span{font-size:12.5px;color:var(--sub);font-weight:400}
+  .rgrp .tw{border:0;border-radius:0;margin:0}
+  .rgrp table{font-size:13px}
+  .rgrp th,.rgrp td{padding:6px 5px}
+  .rgrp td.rn{background:#f6f8fb;text-align:left;font-weight:700;font-size:12.5px;white-space:normal;color:var(--ink)}
+  .rgrp tr.ry{cursor:pointer}
+  .rgrp td.rf{white-space:normal;min-width:84px;font-size:11.5px;text-align:left;color:var(--sub)}
+  .rgrp tr.rd td{white-space:normal;text-align:left;font-size:12px;color:var(--sub);background:#fbfcfd}
+  .rgrp .g70{font-weight:700;color:var(--accent)}
 </style>
 <!--JET-DARK-HEAD 화면 밝기를 페이지가 그려지기 전에 정함(깜빡임 방지). 고칠 때는 src/dark.html을 고치고 python3 src/theme.py + build.py--><script>(function(){var p;try{p=localStorage.getItem('jet-theme')||localStorage.getItem('tse-theme')}catch(e){}var d=p==='dark'||(p!=='light'&&!!window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.setAttribute('data-theme',d?'dark':'light')})();</script>
 <link rel="icon" href="/favicon.ico" sizes="32x32"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -83,6 +106,7 @@
     <a href="#overview">한눈에</a>
     <a href="#univ">대학별</a>
     <a href="#type">전형별</a>
+    <a href="#result">입결</a>
     <a href="#words">용어</a>
   </nav>
 
@@ -288,6 +312,15 @@
         <tr><td>한림대</td><td>8</td><td class="l">1단계 서류 100 (5배수)<br>2단계 1단계 70 + 면접 30</td><td class="l">3개 합 5 (영어 포함 시 영어 2등급 이내)</td></tr>
       </table></div>
     </div>
+  </section>
+
+  <!-- ───────── 입결 ───────── -->
+  <section id="result">
+    <h2>지난 입결 (2023~2026 수시)</h2>
+    <div class="note"><b>9등급제 시절 결과예요.</b> 2028(5등급제)과 숫자를 바로 비교할 수 없어요. 흐름을 보는 참고용으로만 쓰세요.<br>
+      등급 기준(최종등록자/합격자, 평균·50%·70% 등)이 학교마다 달라요. 줄을 누르면 그 학교의 성적 기준과 출처가 나와요.</div>
+    <div id="rbox"><p class="desc">불러오는 중…</p></div>
+    <p class="desc" style="margin-top:14px">자료: 각 대학 입학처·경남교육청 경남대입정보센터가 공개한 수시 입시결과를 선생님이 모아 정리했어요. 수업용 자료라 수업 코드가 있어야 열려요. 다른 곳에 옮기거나 퍼뜨리지 마세요. 지원 전에는 꼭 대학 공식 자료를 확인하세요.</p>
   </section>
 
   <!-- ───────── 용어 ───────── -->
@@ -664,6 +697,134 @@ function build(n){
   return d;
 }
 
+
+/* ───────────── 입결 (수업 코드로 잠금) ───────────── */
+// 자료: src/admission/results.py(정리) → src/admission/encrypt.js(암호화) → data/index.bin, data/u/<번호>.bin
+// 키는 data/meta.json의 salt·iter로 만든다(기출문제와 같은 키, 같은 기기 저장 이름 'pq-code').
+var R = (function(){
+  var NAMES = ["강원대학교", "경북대학교", "경상국립대학교", "부산대학교", "전남대학교", "전북대학교", "제주대학교", "충남대학교", "충북대학교", "가톨릭대학교", "건국대학교", "경기대학교", "경희대학교", "광운대학교", "국민대학교", "덕성여자대학교", "동국대학교", "동덕여자대학교", "명지대학교", "삼육대학교", "상명대학교", "서강대학교", "서경대학교", "서울과학기술대학교", "서울교육대학교", "서울대학교", "서울시립대학교", "서울여자대학교", "성공회대학교", "성균관대학교", "성신여자대학교", "세종대학교", "숙명여자대학교", "숭실대학교", "연세대학교", "이화여자대학교", "장로회신학대학교", "중앙대학교", "총신대학교", "한국성서대학교", "한국외국어대학교", "한국체육대학교", "한성대학교", "한양대학교", "한영신학대학교", "홍익대학교", "KC대학교", "가천대학교", "강남대학교", "경동대학교", "경인교육대학교", "국립한경대학교", "국립한국교통대학교", "단국대학교", "대진대학교", "동양대학교", "서울신학대학교", "성결대학교", "수원대학교", "신경대학교", "신한대학교", "아주대학교", "안양대학교", "예원예술대학교", "용인대학교", "을지대학교", "인천가톨릭대학교", "인천대학교", "인하대학교", "중부대학교", "차의과학대학교", "청운대학교", "평택대학교", "한국공학대학교", "한국항공대학교", "한세대학교", "한신대학교"];
+  var CAMP = {'ERICA':'ERICA','다빈치':'안성'};
+  var TYPE = ['교과','종합','논술','실기','기타'];
+  var SPECIAL = /농어촌|기회균형|기초|차상위|수급|특성화|특수교육|장애|재직|위탁|북한|이탈|서해|만학|보훈|사회배려|고른기회|저소득|다문화|군인|정원외|평생|선취업|조기취업|계약학과|재외|외국인|특기자|한부모|다자녀|자립|순직|소년소녀|아동복지|성인학습|자녀/;
+  var meta = null, key = null, idx = null, cache = {}, st = { u:'', c:'', q:'', t:-1, sp:false, more:1 }, want = null, busy = false;
+  function full(n){   // 대학별 카드 이름 → 입결 자료 이름, 캠퍼스
+    var m = n.match(/^(.*?)(?:\((.*)\))?$/), base = m[1], camp = m[2] || '';
+    if (camp && !CAMP[camp]) return null;
+    var f = base === '한경국립대' ? '국립한경대학교' : base.replace(/여대$/,'여자대학교').replace(/교대$/,'교육대학교').replace(/과기대$/,'과학기술대학교').replace(/외대$/,'외국어대학교').replace(/대$/,'대학교');
+    return NAMES.indexOf(f) >= 0 ? { u:f, c: CAMP[camp] || '' } : null;
+  }
+  function getCode(){ try { return localStorage.getItem('pq-code') || ''; } catch(e){ return ''; } }
+  function setCode(v){ try { v ? localStorage.setItem('pq-code', v) : localStorage.removeItem('pq-code'); } catch(e){} }
+  function b64(x){ var b = atob(x), a = new Uint8Array(b.length); for (var i=0;i<b.length;i++) a[i] = b.charCodeAt(i); return a; }
+  function getMeta(){ return meta ? Promise.resolve(meta) : fetch('data/meta.json').then(function(r){ if(!r.ok) throw new Error('net'); return r.json(); }, function(){ throw new Error('net'); }).then(function(m){ return meta = m; }); }
+  function makeKey(code){
+    return getMeta().then(function(m){ return crypto.subtle.importKey('raw', new TextEncoder().encode(code), 'PBKDF2', false, ['deriveKey']).then(function(k){
+      return crypto.subtle.deriveKey({ name:'PBKDF2', salt:b64(m.salt), iterations:m.iter, hash:'SHA-256' }, k, { name:'AES-GCM', length:256 }, false, ['decrypt']); }); });
+  }
+  function load(name, k){
+    return fetch('data/'+name).then(function(r){ if(!r.ok) throw new Error('net'); return r.arrayBuffer(); }, function(){ throw new Error('net'); })
+      .then(function(buf){ return crypto.subtle.decrypt({ name:'AES-GCM', iv:new Uint8Array(buf,0,12) }, k, new Uint8Array(buf,12)).catch(function(){ throw new Error('key'); }); })
+      .then(function(b){ return JSON.parse(new TextDecoder().decode(b)); });
+  }
+  function box(){ return $('rbox'); }
+  function gate(msg){
+    busy = false;
+    box().innerHTML = '<p class="desc">수업 시간에 안내받은 <b>수업 코드</b>를 넣으세요. 기출문제와 같은 코드예요. 한 번 넣으면 이 기기에 기억돼요.</p>'+
+      '<div class="rgate"><input id="rcode" type="text" placeholder="수업 코드" autocomplete="off" autocapitalize="off" spellcheck="false"><button id="rgo">열기</button></div><p class="rerr" id="rerr"></p>';
+    $('rerr').textContent = msg || '';
+    var go = function(){ var v = $('rcode').value.trim(); if(!v){ $('rerr').textContent = '수업 코드를 넣으세요.'; return; } $('rgo').disabled = true; $('rgo').textContent = '여는 중…'; open(v); };
+    $('rgo').addEventListener('click', go); $('rcode').addEventListener('keydown', function(e){ if(e.key==='Enter') go(); });
+  }
+  function open(code){
+    busy = true;
+    makeKey(code).then(function(k){ return load('index.bin', k).then(function(d){ key = k; idx = d; setCode(code); busy = false; ui(); }); })
+      .catch(function(e){ if (e && e.message==='key'){ setCode(''); gate('수업 코드가 맞지 않아요. 대문자·소문자, 띄어쓰기를 확인하세요.'); } else gate('자료를 불러오지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.'); });
+  }
+  function start(){
+    if (idx) { if (want) { pick(want); want = null; } return; }
+    if (busy) return;
+    if (location.protocol.indexOf('http') !== 0 || !window.crypto || !crypto.subtle || !window.fetch){ box().innerHTML = '<p class="desc">이 화면은 https 주소에서만 열려요.</p>'; return; }
+    var c = getCode(); if (c) open(c); else gate();
+  }
+  function opt(v, t, sel){ return '<option value="'+esc(v)+'"'+(sel?' selected':'')+'>'+esc(t)+'</option>'; }
+  function ui(){
+    var groups = {'서울':[], '경기인천':[], '지거국':[]};
+    idx.univ.forEach(function(u){ (groups[u.g[0]] || (groups[u.g[0]]=[])).push(u); });
+    var sel = opt('', '대학을 고르세요 (또는 아래에서 학과 검색)');
+    Object.keys(groups).forEach(function(g){ sel += '<optgroup label="'+(g==='경기인천'?'경기·인천':g)+'">'+groups[g].map(function(u){ return opt(u.n, u.n.replace('대학교','대')+' ('+u.rows+'줄)', u.n===st.u); }).join('')+'</optgroup>'; });
+    box().innerHTML = '<div class="rctl"><select id="ru">'+sel+'</select><select id="rc" style="display:none"></select>'+
+      '<input id="rq" type="search" placeholder="학과 이름 (예: 기계, 간호, 물리)"></div>'+
+      '<div class="chips" id="rt"><button data-t="-1" class="on">전체</button>'+TYPE.slice(0,4).map(function(t,i){ return '<button data-t="'+i+'">'+t+'</button>'; }).join('')+'</div>'+
+      '<label class="rchk"><input type="checkbox" id="rsp"> 특별전형(농어촌·기회균형·특성화고 등)도 보기</label>'+
+      '<div id="rout" style="margin-top:10px"></div>';
+    $('ru').addEventListener('change', function(){ st.u = this.value; st.c = ''; st.more = 1; refresh(); });
+    $('rc').addEventListener('change', function(){ st.c = this.value; st.more = 1; draw(); });
+    $('rq').addEventListener('input', function(){ st.q = this.value.trim(); st.more = 1; refresh(); });
+    $('rsp').addEventListener('change', function(){ st.sp = this.checked; st.more = 1; draw(); });
+    document.querySelectorAll('#rt button').forEach(function(b){ b.addEventListener('click', function(){
+      st.t = +b.getAttribute('data-t'); st.more = 1; document.querySelectorAll('#rt button').forEach(function(x){ x.classList.toggle('on', x===b); }); draw(); }); });
+    if (want) { pick(want); want = null; } else refresh();
+  }
+  function pick(w){ st.u = w.u; st.c = w.c || ''; st.q = ''; st.more = 1; if ($('ru')) { $('ru').value = w.u; $('rq').value = ''; } refresh(); }
+  function info(n){ for (var i=0;i<idx.univ.length;i++) if (idx.univ[i].n===n) return idx.univ[i]; }
+  function refresh(){
+    var out = $('rout'); if (!out) return;
+    if (!st.u){   // 대학을 안 골랐으면: 학과 이름으로 모든 대학에서 찾기
+      $('rc').style.display = 'none';
+      var q = st.q.replace(/\s/g,'');
+      if (!q){ out.innerHTML = '<p class="desc">대학을 고르거나, 학과 이름으로 찾아보세요. 학과 이름으로 찾으면 그 학과가 있는 대학이 모두 나와요.</p>'; return; }
+      var hits = [];
+      idx.univ.forEach(function(u){ u.units.forEach(function(m){ if (m.replace(/\s/g,'').indexOf(q)>=0) hits.push([u.n, m]); }); });
+      out.innerHTML = '<p class="count">'+hits.length+'개'+(hits.length>80?' (앞 80개만 보여요. 더 자세히 쓰세요)':'')+'</p><div class="rhits">'+
+        hits.slice(0,80).map(function(h,i){ return '<button data-i="'+i+'"><b>'+esc(h[0].replace('대학교','대'))+'</b> · '+esc(h[1])+'</button>'; }).join('')+'</div>';
+      out.querySelectorAll('.rhits button').forEach(function(b){ b.addEventListener('click', function(){ var h = hits[+b.getAttribute('data-i')]; st.u = h[0]; st.q = h[1]; $('ru').value = h[0]; $('rq').value = h[1]; refresh(); window.scrollTo(0, $('result').offsetTop); }); });
+      return;
+    }
+    var u = info(st.u);
+    if (cache[u.id]) return draw();
+    out.innerHTML = '<p class="desc">'+esc(u.n)+' 자료를 여는 중…</p>';
+    load('u/'+u.id+'.bin', key).then(function(d){ cache[u.id] = d; if (st.u===u.n) draw(); })
+      .catch(function(){ out.innerHTML = '<p class="rerr">자료를 불러오지 못했어요. 다시 골라 주세요.</p>'; });
+  }
+  function fmt(v){ return v==null || v==='' ? '-' : (typeof v==='number' ? String(Math.round(v*100)/100) : esc(v)); }
+  function draw(){
+    var out = $('rout'), u = info(st.u), d = u && cache[u.id]; if (!d) return;
+    var F = idx.fields, T = d.tabs, I = {}; F.forEach(function(f,i){ I[f]=i; });
+    var camps = T.c.filter(function(x){ return x; }), rc = $('rc');
+    if (camps.length > 1){ rc.style.display = ''; rc.innerHTML = opt('', '모든 캠퍼스') + camps.map(function(c){ return opt(c, c+' 캠퍼스', c===st.c); }).join(''); }
+    else { rc.style.display = 'none'; st.c = ''; }
+    var q = st.q.replace(/\s/g,'');
+    var rows = d.rows.filter(function(r){
+      return (!st.c || T.c[r[I.c]]===st.c) && (st.t<0 || r[I.t]===st.t) && (st.sp || !SPECIAL.test(T.n[r[I.n]])) && (!q || r[I.m].replace(/\s/g,'').indexOf(q)>=0);
+    });
+    var g = {}, order = [];
+    rows.forEach(function(r){ var k = r[I.m]+'|'+T.c[r[I.c]]; if (!g[k]) { g[k] = []; order.push(k); } g[k].push(r); });
+    var lim = 25*st.more, h = '<p class="count">'+esc(u.n)+' · 모집단위 '+order.length+'개 · '+rows.length+'줄'+(st.sp?'':' (특별전형 빼고)')+' · 줄을 누르면 자세히</p>';
+    order.slice(0, lim).forEach(function(k){
+      var rs = g[k], r0 = rs[0], camp = T.c[r0[I.c]], dept = T.d[r0[I.d]];
+      var nk = function(r){ return T.n[r[I.n]].replace(/\s|전형|[·・]/g,''); };   // 해마다 조금 다른 전형 이름(띄어쓰기, '전형')은 한 묶음으로
+      rs.sort(function(a,b){ var na = nk(a), nb = nk(b); return a[I.t]-b[I.t] || (na<nb?-1:na>nb?1:0) || b[I.y]-a[I.y]; });
+      h += '<div class="rgrp"><h4>'+esc(r0[I.m])+' <span>'+esc([camp, dept].filter(Boolean).join(' · '))+'</span></h4><div class="tw"><table>'+
+        '<tr><th>연도</th><th>모집</th><th>경쟁</th><th>평균</th><th>50%</th><th>70%</th><th>충원</th></tr>';
+      var last = '', label = '';
+      rs.forEach(function(r){
+        var n = r[I.t]+'|'+nk(r);
+        if (n !== last) { h += '<tr><td class="rn" colspan="7">'+esc(TYPE[r[I.t]]+' · '+T.n[r[I.n]])+'</td></tr>'; last = n; label = T.n[r[I.n]]; }
+        var more = [T.n[r[I.n]]!==label && '그해 전형 이름: '+T.n[r[I.n]], r[I.x], T.q[r[I.q]] && '성적 기준: '+T.q[r[I.q]], r[I.b]!=null && '지원 '+r[I.b]+'명', r[I.e]!=null && '등록 '+r[I.e]+'명', '출처: '+T.o[r[I.o]]].filter(Boolean).map(esc).join('<br>');
+        h += '<tr class="ry"><td>\''+String(r[I.y]).slice(2)+'</td><td>'+fmt(r[I.a])+'</td><td>'+fmt(r[I.k])+'</td><td>'+fmt(r[I.p])+'</td><td>'+fmt(r[I.h])+'</td><td class="g70">'+fmt(r[I.s])+'</td><td class="rf">'+fmt(r[I.f])+'</td></tr>'+
+             '<tr class="rd" style="display:none"><td colspan="7">'+more+'</td></tr>';
+      });
+      h += '</table></div></div>';
+    });
+    if (order.length > lim) h += '<button class="rmore" id="rmore">더 보기 ('+(order.length-lim)+'개 남음)</button>';
+    if (!order.length) h += '<p class="desc">조건에 맞는 자료가 없어요. 전형 거르기나 특별전형 체크를 바꿔 보세요.</p>';
+    out.innerHTML = h;
+    out.querySelectorAll('tr.ry').forEach(function(tr){ tr.addEventListener('click', function(){ var n = tr.nextElementSibling; n.style.display = n.style.display==='none' ? '' : 'none'; }); });
+    if ($('rmore')) $('rmore').addEventListener('click', function(){ st.more++; draw(); });
+  }
+  return { start:start, full:full, go:function(w){ want = w; } };
+})();
+
 var CARDS = ORDER.map(function(n){
   var u = ALL[n], d = build(n), c = u.c || {};
   var kinds = ['교과','종합','논술','정시'].filter(function(k){ return d[k].length || c[k]; });
@@ -679,6 +840,8 @@ var CARDS = ORDER.map(function(n){
     if (d[k].length) h += '<div class="sec" data-k="'+k+'"><div class="st">'+({교과:'학생부교과',종합:'학생부종합',논술:'논술',정시:'정시(수능)'})[k]+'</div>'+li(d[k])+'</div>';
   });
   if (!chgKeys.length) h += '<p class="src" style="margin-top:8px">이 대학은 자료의 표에만 나와서, 표에 있는 내용만 모았어요.</p>';
+  var rf = R.full(n);
+  if (rf) h += '<a class="rbtn" href="#result" data-u="'+esc(rf.u)+'" data-c="'+esc(rf.c)+'">지난 입결 보기 (2023~2026 수시) →</a>';
   if (u.raw) h += '<details class="raw"><summary>원자료 표기 보기</summary><p>'+esc(u.raw)+'</p></details>';
   return h+'</div></details>';
 });
@@ -715,16 +878,19 @@ document.querySelectorAll('#tf button').forEach(function(b){
 
 // 위쪽 탭 (#overview, #univ, #type, #words)
 (function(){
-  var secs = ['overview','univ','type','words'];
+  var secs = ['overview','univ','type','result','words'];
   document.documentElement.classList.add('js');
   function show(id, keep){
     var sec = secs.indexOf(id)>=0 ? id : 'overview';
     secs.forEach(function(k){ $(k).classList.toggle('show', k===sec); });
     document.querySelectorAll('nav.tabs a').forEach(function(a){ a.classList.toggle('on', a.getAttribute('href')==='#'+sec); });
     if (!keep) { try { history.replaceState(null,'','#'+sec); } catch(e){} }
+    if (sec==='result') R.start();
   }
   document.querySelectorAll('nav.tabs a').forEach(function(a){
     a.addEventListener('click', function(e){ e.preventDefault(); show(a.getAttribute('href').slice(1)); window.scrollTo(0,0); }); });
+  document.querySelectorAll('.rbtn').forEach(function(a){
+    a.addEventListener('click', function(e){ e.preventDefault(); R.go({ u:a.getAttribute('data-u'), c:a.getAttribute('data-c') }); show('result'); window.scrollTo(0,0); }); });
   window.addEventListener('hashchange', function(){ show(location.hash.slice(1), true); });
   show(location.hash.slice(1), true);
 })();
