@@ -28,7 +28,7 @@
     '.pq a.pq-link{font-size:13px;color:#5b6475;margin-left:auto}.pq a.pq-sim{display:block;font-size:15px;color:#2f6fdf;font-weight:700;text-decoration:none;text-align:center;border:1px solid #2f6fdf;border-radius:8px;padding:10px 12px;margin:0 0 10px;background:#f3f7ff}' +
     '.pq .pq-chk{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:6px;margin:0 0 12px}.pq .pq-chk label{display:flex;gap:8px;align-items:center;border:1px solid #d9dde4;border-radius:8px;padding:9px 10px;font-size:14px;cursor:pointer}.pq .pq-chk label.on{border-color:#2f6fdf;background:#f3f7ff}.pq .pq-chk input{flex:none;width:18px;height:18px;margin:0}.pq .pq-chk small{color:#5b6475;margin-left:auto}' +
     '.pq h3{font-size:15px;margin:14px 0 6px}.pq .pq-bar{position:sticky;bottom:0;background:#fff;border-top:1px solid #d9dde4;margin:14px -14px -14px;padding:10px 14px;border-radius:0 0 12px 12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;z-index:5}.pq .pq-bar span{font-size:14px;color:#5b6475;margin-right:auto}' +
-    '.pq .pq-score{font-size:22px;font-weight:800;margin:6px 0}.pq .pq-omr{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:4px;margin:8px 0 4px}.pq .pq-omr a{display:block;text-align:center;font-size:13px;padding:6px 2px;border-radius:6px;border:1px solid #d9dde4;color:#1d2330;text-decoration:none}.pq .pq-omr a.ok{border-color:#2e9e6a;background:#e3f4ec}.pq .pq-omr a.no{border-color:#d64541;background:#fbe9e8}.pq .pq-omr a.on{border-color:#2f6fdf;background:#e8eefb}' + '.pq .pq-desc{font-size:13px;color:#5b6475;margin:-4px 0 10px;line-height:1.55}.pq h3.pq-codeh{margin-top:26px;padding-top:14px;border-top:1px solid #d9dde4}.pq .pq-codebox{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;border:1px dashed #9fb6e6;background:#f3f7ff;border-radius:10px;padding:10px 12px;margin:0 0 12px;font-size:14px}.pq .pq-codebox b{font-size:21px;letter-spacing:2px;font-family:ui-monospace,Menlo,Consolas,monospace;color:#1f3a68}.pq .pq-codebox button{padding:6px 12px;font-size:14px}.pq .pq-codebox small{flex-basis:100%;color:#5b6475;font-size:12px}.pq .pq-bar span.pq-late{color:#d64541;font-weight:700}.pq .pq-sum{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:6px 0 10px}.pq .pq-sum div{background:#f4f6f9;border-radius:10px;padding:10px 6px;text-align:center}.pq .pq-sum b{display:block;font-size:21px}.pq .pq-sum small{color:#5b6475;font-size:12px}.pq .pq-legend{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:12px;color:#5b6475;margin:0 0 12px}.pq .pq-legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}.pq .pq-weak{border:1px solid #f0c7c5;background:#fdf3f2;border-radius:10px;padding:10px 12px;margin:0 0 14px}.pq .pq-weak > b{display:block;margin:0 0 2px}.pq a.pq-btn{display:inline-block;margin-top:8px;background:#2f6fdf;color:#fff;font-weight:700;text-decoration:none;border-radius:8px;padding:9px 14px;font-size:14px}.pq .pq-unit{border:1px solid #d9dde4;border-radius:10px;padding:4px 12px;margin:0 0 10px}.pq .pq-sr{display:grid;grid-template-columns:minmax(0,1fr) minmax(70px,110px);gap:2px 10px;align-items:center;font-size:14px;padding:7px 0}.pq .pq-sr .nm{word-break:keep-all;line-height:1.4}.pq .pq-sr .nb{grid-column:1/-1;font-size:12px;color:#5b6475}.pq .pq-ut .nm{font-weight:800;font-size:15px}.pq .pq-sbar{height:9px;border-radius:99px;background:#e9ecf1;overflow:hidden}.pq .pq-sbar i{display:block;height:100%;border-radius:99px}.pq details.pq-std{border-top:1px solid #eef0f4}.pq details.pq-std summary{list-style:none;cursor:pointer}.pq details.pq-std summary::-webkit-details-marker{display:none}.pq details.pq-std summary .nm::before{content:"▸ ";color:#5b6475}.pq details.pq-std[open] summary .nm::before{content:"▾ "}.pq .pq-tp{padding-left:12px;border-left:3px solid #eef0f4;margin:0 0 8px 4px}';
+    '.pq .pq-score{font-size:22px;font-weight:800;margin:6px 0}.pq .pq-omr{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:4px;margin:8px 0 4px}.pq .pq-omr a{display:block;text-align:center;font-size:13px;padding:6px 2px;border-radius:6px;border:1px solid #d9dde4;color:#1d2330;text-decoration:none}.pq .pq-omr a.ok{border-color:#2e9e6a;background:#e3f4ec}.pq .pq-omr a.no{border-color:#d64541;background:#fbe9e8}.pq .pq-omr a.on{border-color:#2f6fdf;background:#e8eefb}' + '.pq .pq-desc{font-size:13px;color:#5b6475;margin:-4px 0 10px;line-height:1.55}.pq h3.pq-codeh{margin-top:26px;padding-top:14px;border-top:1px solid #d9dde4}.pq .pq-codebox{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;border:1px dashed #9fb6e6;background:#f3f7ff;border-radius:10px;padding:10px 12px;margin:0 0 12px;font-size:14px}.pq .pq-codebox b{font-size:21px;letter-spacing:2px;font-family:ui-monospace,Menlo,Consolas,monospace;color:#1f3a68}.pq .pq-codebox button{padding:6px 12px;font-size:14px}.pq .pq-codebox small{flex-basis:100%;color:#5b6475;font-size:12px}.pq .pq-bar span.pq-late{color:#d64541;font-weight:700}.pq .pq-sum{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:6px 0 10px}.pq .pq-sum div{background:#f4f6f9;border-radius:10px;padding:10px 6px;text-align:center}.pq .pq-sum b{display:block;font-size:21px}.pq .pq-sum small{color:#5b6475;font-size:12px}.pq .pq-legend{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:12px;color:#5b6475;margin:0 0 12px}.pq .pq-legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}.pq .pq-weak{border:1px solid #f0c7c5;background:#fdf3f2;border-radius:10px;padding:10px 12px;margin:0 0 14px}.pq .pq-weak > b{display:block;margin:0 0 2px}.pq a.pq-btn{display:inline-block;margin-top:8px;background:#2f6fdf;color:#fff;font-weight:700;text-decoration:none;border-radius:8px;padding:9px 14px;font-size:14px}.pq .pq-unit{border:1px solid #d9dde4;border-radius:10px;padding:4px 12px;margin:0 0 10px}.pq .pq-sr{display:grid;grid-template-columns:minmax(0,1fr) minmax(70px,110px);gap:2px 10px;align-items:center;font-size:14px;padding:7px 0}.pq .pq-sr .nm{word-break:keep-all;line-height:1.4}.pq .pq-sr .nb{grid-column:1/-1;font-size:12px;color:#5b6475}.pq .pq-ut .nm{font-weight:800;font-size:15px}.pq .pq-sbar{height:9px;border-radius:99px;background:#e9ecf1;overflow:hidden}.pq .pq-sbar i{display:block;height:100%;border-radius:99px}.pq details.pq-std{border-top:1px solid #eef0f4}.pq details.pq-std summary{list-style:none;cursor:pointer}.pq details.pq-std summary::-webkit-details-marker{display:none}.pq details.pq-std summary .nm::before{content:"▸ ";color:#5b6475}.pq details.pq-std[open] summary .nm::before{content:"▾ "}.pq .pq-tp{padding-left:12px;border-left:3px solid #eef0f4;margin:0 0 8px 4px}.pq .pq-set{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;border:1px solid #d9dde4;border-radius:10px;padding:10px 12px;margin:0 0 8px}.pq .pq-seti{flex:1 1 220px;min-width:0}.pq .pq-seti b{display:block;font-size:15px}.pq .pq-seti small{display:block;font-size:12px;color:#5b6475;line-height:1.5}.pq .pq-seti small.pq-setc{font-family:ui-monospace,Menlo,Consolas,monospace}.pq .pq-setb{display:flex;gap:6px;flex-wrap:wrap}.pq .pq-setb button{padding:7px 11px;font-size:14px}.pq .pq-save{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:0 0 12px;font-size:14px}.pq .pq-save button{padding:8px 12px;font-size:14px;font-weight:700}.pq .pq-save small{color:#5b6475;font-size:12px}';
 
   // 그림 크게 보기: 화면 전체를 덮는 창. 처음에는 화면 폭에 맞추고, +/− 로 키우며 위아래·옆으로 밀어 본다.
   // 휴대폰의 '뒤로' 버튼을 누르면 창만 닫힌다.
@@ -277,6 +277,20 @@
   function exam(box, o) {
     var marks = ['①', '②', '③', '④', '⑤'], key = null, urls = [], cache = {}, EKEY = 'pq-exam', SKEY = 'pq-exam-set', T = null;
     var UK = Object.keys(o.units), NS = [10, 15, 20], ORG = ['kice', 'edu', 'both'], LIMIT = 30 * 60 * 1000;
+    // 내 시험지 세트: 만든 모의고사를 이 기기에 저장해 두고 다시 푼다. [{ id, name, made, mode, sub, units, items, code, tries: [{ pt, total, ok, n, ms, at }] }]
+    var SETS = 'pq-sets', SETN = 'pq-sets-n', MAXSET = 30;
+    function getSets() { var a = rd(SETS, []); return Array.isArray(a) ? a : []; }
+    function findSet(id) { return getSets().filter(function (x) { return x.id === id; })[0] || null; }
+    function modeName(m) { return m === 'suneung' ? '수능형 실전' : m === 'weak' ? '약점 위주' : '단원 고르기'; }
+    function resultOf(ex) { var ok = 0, pt = 0, total = 0; ex.items.forEach(function (x) { total += x.p || 2; if (ex.ans[x.id] === x.a) { ok++; pt += x.p || 2; } }); return { pt: pt, total: total, ok: ok, n: ex.items.length, ms: ex.t1 - ex.t0, at: ex.t1 }; }
+    function addTry(id, r) { var a = getSets(); a.forEach(function (x) { if (x.id === id) { x.tries = (x.tries || []).concat([r]).slice(-20); } }); wr(SETS, a); }
+    function saveSet(ex) { var a = getSets(); if (a.length >= MAXSET) return null;
+      var num = Math.max(rd(SETN, 0), a.reduce(function (m, x) { var k = /^시험지 세트 (\d+)$/.exec(x.name); return k ? Math.max(m, +k[1]) : m; }, 0)) + 1; wr(SETN, num);
+      var set = { id: Date.now().toString(36) + Math.floor(Math.random() * 1296).toString(36), name: '시험지 세트 ' + num, made: Date.now(), mode: ex.mode || 'unit', sub: ex.sub, units: ex.units || [], items: ex.items, code: ex.code || null, tries: ex.done ? [resultOf(ex)] : [] };
+      a.unshift(set); wr(SETS, a); return set; }
+    function replay(set) { var ex = { items: set.items, ans: {}, t0: Date.now(), units: set.units || [], done: false, mode: set.mode, sub: set.sub, code: set.code || null, setId: set.id };
+      if (set.mode === 'suneung') ex.limit = LIMIT; wr(EKEY, ex); resume(ex); box.scrollIntoView({ block: 'start' }); }
+    function day(t) { var d = new Date(t); return (d.getMonth() + 1) + '월 ' + d.getDate() + '일'; }
     var unitsWith = function () { return UK.filter(function (u) { return o.counts[u]; }); };
     box.className = 'pq';
     function freeUrls() { urls.forEach(function (u) { URL.revokeObjectURL(u); }); urls = []; }
@@ -390,6 +404,25 @@
         else if (mode === 'weak') { var wu = us.length ? us : unitsWith(); lists(wu).then(function (ls) { makeWeak(ls, n, org, wu); }).catch(fail); }
         else lists(us).then(function (ls) { make(ls, n, org, fresh, us, newSeed()); }).catch(fail);
       });
+      // 내 시험지 세트
+      box.appendChild(el('h3', 'pq-codeh', '내 시험지 세트'));
+      var setBox = el('div'); box.appendChild(setBox);
+      (function drawSets() { setBox.innerHTML = ''; var a = getSets();
+        if (!a.length) { setBox.appendChild(el('p', 'pq-desc', '아직 저장한 시험지가 없어요. 모의고사를 만든 뒤 \'시험지 세트로 저장\'을 누르면 여기에 모여서 언제든 다시 풀 수 있어요.')); return; }
+        setBox.appendChild(el('p', 'pq-desc', '저장한 모의고사 ' + a.length + '개 (최대 ' + MAXSET + '개). 이 기기의 이 브라우저에만 저장돼요.'));
+        a.forEach(function (x) { var row = el('div', 'pq-set'), info = el('div', 'pq-seti'), tot = x.items.reduce(function (t, y) { return t + (y.p || 2); }, 0), tr = x.tries || [];
+          info.appendChild(el('b', '', x.name));
+          var last = tr[tr.length - 1], best = tr.reduce(function (m, y) { return Math.max(m, y.pt); }, -1);
+          info.appendChild(el('small', '', x.items.length + '문제 · ' + tot + '점 · ' + modeName(x.mode) + (x.mode === 'suneung' ? (x.sub === 'p2' ? ' 물리Ⅱ' : ' 물리Ⅰ') : '') + ' · ' + day(x.made) + ' 저장'
+            + (tr.length ? ' · 최근 ' + last.pt + '점, 가장 높은 ' + best + '점 (' + tr.length + '번 풂)' : ' · 아직 안 풂')));
+          if (x.code) info.appendChild(el('small', 'pq-setc', '시험지 코드 ' + x.code));
+          var bt = el('div', 'pq-setb'), go1 = el('button', 'pq-main', '다시 풀기'), rn = el('button', '', '이름 바꾸기'), dl = el('button', '', '지우기');
+          [go1, rn, dl].forEach(function (b) { b.type = 'button'; bt.appendChild(b); });
+          go1.addEventListener('click', function () { replay(x); });
+          rn.addEventListener('click', function () { var v = window.prompt('새 이름을 적어 주세요.', x.name); if (v == null) return; v = v.trim().slice(0, 30); if (!v) return;
+            var b = getSets(); b.forEach(function (y) { if (y.id === x.id) y.name = v; }); wr(SETS, b); drawSets(); });
+          dl.addEventListener('click', function () { if (!window.confirm('\'' + x.name + '\'을(를) 지울까요? 푼 기록도 함께 지워져요.')) return; wr(SETS, getSets().filter(function (y) { return y.id !== x.id; })); drawSets(); });
+          row.appendChild(info); row.appendChild(bt); setBox.appendChild(row); }); })();
       // 시험지 코드로 풀기
       box.appendChild(el('h3', 'pq-codeh', '시험지 코드로 풀기'));
       box.appendChild(el('p', 'pq-desc', '선생님이나 친구가 알려 준 9자리 코드를 넣으면 같은 문제를 같은 순서로 풀어요.'));
@@ -470,8 +503,14 @@
     // 2단계: 풀기, 3단계: 채점 결과
     function resume(ex) {
       var N = ex.items.length, total = ex.items.reduce(function (t, x) { return t + (x.p || 2); }, 0);
-      head(ex.mode === 'suneung' ? '수능형 실전 · ' + (ex.sub === 'p2' ? '물리Ⅱ' : '물리Ⅰ') + ' · ' + N + '문제 · 만점 ' + total + '점 · 제한 30분'
-        : N + '문제 · 만점 ' + total + '점 · ' + (ex.mode === 'weak' ? '약점 위주' : ex.units.map(function (u) { return o.units[u] ? o.units[u][1] : u; }).join(', ')));
+      var mySet = ex.setId ? findSet(ex.setId) : null; if (ex.setId && !mySet) ex.setId = null;
+      head((mySet ? mySet.name + ' · ' : '') + (ex.mode === 'suneung' ? '수능형 실전 · ' + (ex.sub === 'p2' ? '물리Ⅱ' : '물리Ⅰ') + ' · ' + N + '문제 · 만점 ' + total + '점 · 제한 30분'
+        : N + '문제 · 만점 ' + total + '점 · ' + (ex.mode === 'weak' ? '약점 위주' : ex.units.map(function (u) { return o.units[u] ? o.units[u][1] : u; }).join(', '))));
+      var sv = el('div', 'pq-save'); box.appendChild(sv);
+      (function drawSave() { sv.innerHTML = ''; var cur = ex.setId ? findSet(ex.setId) : null;
+        if (cur) { sv.appendChild(el('span', '', '📁 ' + cur.name + '에 저장된 시험지예요' + (ex.done ? '' : '. 채점하면 점수가 기록돼요.'))); return; }
+        var b = el('button', '', '📁 시험지 세트로 저장'); b.type = 'button'; sv.appendChild(b); sv.appendChild(el('small', '', '저장해 두면 \'내 시험지 세트\'에서 언제든 다시 풀 수 있어요.'));
+        b.addEventListener('click', function () { var set = saveSet(ex); if (!set) { window.alert('시험지 세트는 ' + MAXSET + '개까지 저장할 수 있어요. 안 쓰는 세트를 지운 뒤 다시 눌러 주세요.'); return; } ex.setId = set.id; wr(EKEY, ex); drawSave(); }); })();
       if (ex.code) { var cb = el('div', 'pq-codebox'); cb.appendChild(el('span', '', '시험지 코드')); cb.appendChild(el('b', '', ex.code));
         var cp = el('button', '', '복사'); cp.type = 'button'; cp.addEventListener('click', function () { var done = function () { cp.textContent = '복사했어요'; setTimeout(function () { cp.textContent = '복사'; }, 1500); };
           if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(ex.code).then(done, function () {}); }); cb.appendChild(cp);
@@ -508,7 +547,7 @@
       });
       cells.forEach(function (c) { omr.appendChild(c); });
       var bar = el('div', 'pq-bar'), info = el('span'); bar.appendChild(info);
-      function finish(auto) { if (ex.done) return; ex.done = true; ex.auto = !!auto; ex.t1 = auto ? ex.t0 + ex.limit : Date.now(); ex.items.forEach(function (x) { if (ex.ans[x.id]) mark(x.id, ex.ans[x.id] === x.a); }); wr(EKEY, ex); resume(ex); box.scrollIntoView({ block: 'start' });
+      function finish(auto) { if (ex.done) return; ex.done = true; ex.auto = !!auto; ex.t1 = auto ? ex.t0 + ex.limit : Date.now(); ex.items.forEach(function (x) { if (ex.ans[x.id]) mark(x.id, ex.ans[x.id] === x.a); }); if (ex.setId) addTry(ex.setId, resultOf(ex)); wr(EKEY, ex); resume(ex); box.scrollIntoView({ block: 'start' });
         if (auto) setTimeout(function () { window.alert('제한 시간 30분이 끝나서 채점했어요.'); }, 50); }
       function count() { var a = ex.items.filter(function (x) { return ex.ans[x.id]; }).length;
         if (ex.done) { info.textContent = '채점을 마쳤어요.'; return; }
@@ -530,6 +569,7 @@
           else if (st && st.units && st.units.length) lists(st.units).then(function (ls) { make(ls, st.n, st.org, st.fresh, st.units, newSeed()); }).catch(bad);
           else settings(); });
         ch2.addEventListener('click', function () { wr(EKEY, null); settings(); });
+        if (ex.setId && findSet(ex.setId)) { var rp = el('button', '', '이 세트 다시 풀기'); rp.type = 'button'; bar.appendChild(rp); rp.addEventListener('click', function () { replay(findSet(ex.setId)); }); }
       }
       count(); box.appendChild(bar);
       box.appendChild(el('p', 'pq-copy', '채점한 결과는 단원별 기출문제의 학습 기록(✓, ✗)과 나의 실력 지도에도 남아요. 학습 기록은 이 기기의 이 브라우저에만 저장돼요.'));
