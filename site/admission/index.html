@@ -92,7 +92,8 @@
   .rgrp td.k{text-align:left;font-weight:700;color:var(--sub);background:#f6f8fb}
   .rgrp .rt+.tw table{width:100%;table-layout:fixed}
   .rgrp .rt+.tw th,.rgrp .rt+.tw td{padding:6px 3px;white-space:normal;word-break:keep-all;overflow-wrap:anywhere}
-  .rgrp .rt+.tw th:first-child{width:50px}
+  .rgrp .rt+.tw th:first-child{width:60px}
+  .rgrp .rt+.tw td.k{white-space:nowrap}
   .rgrp .rt+.tw td.k{padding-left:8px}
   .rgrp th:first-child{background:#f6f8fb}
   .rgrp .rdet{margin:2px 12px 6px;font-size:12px;color:var(--sub)}
@@ -812,7 +813,12 @@ var R = (function(){
     var lim = 25*st.more, h = '<p class="count">'+esc(u.n)+' · 학과(모집단위) '+order.length+'개'+(st.sp?'':' (특별전형 빼고)')+'</p>';
     var YEARS = [2023, 2024, 2025, 2026];
     var ROWS = [['경쟁률', I.k], ['모집', I.a], ['충원', I.f], ['평균', I.p], ['50%컷', I.h], ['70%컷', I.s]];
-    var nk = function(r){ return T.n[r[I.n]].replace(/\s|전형|[·・]/g,''); };   // 해마다 조금 다른 전형 이름(띄어쓰기, '전형')은 한 묶음으로
+    // 해마다 조금 다른 전형 이름은 한 묶음으로: 띄어쓰기·'전형' 글자 무시, '학생부교과(KU지역균형)'처럼 유형 이름으로 감싼 것은 안쪽 이름만
+    var nk = function(r){
+      var x = T.n[r[I.n]].replace(/\s|[·・]/g,''), m = x.match(/^(?:학생부)?(?:교과|종합|논술|실기|실적|실기실적|실기\/실적)?(?:위주)?(?:전형)?[(\[](.+)[)\]]$/);
+      if (m) x = m[1];
+      return x.replace(/전형/g,'');
+    };
     order.slice(0, lim).forEach(function(k){
       var rs = g[k], r0 = rs[0], camp = T.c[r0[I.c]], dept = T.d[r0[I.d]];
       h += '<div class="rgrp"><h4>'+esc(r0[I.m])+' <span>'+esc([camp, dept].filter(Boolean).join(' · '))+'</span></h4>';
