@@ -1,4 +1,4 @@
-// 정리한 입결(results.py 출력)을 기출문제와 같은 수업 코드로 암호화해서 site/admission/data/ 에 넣습니다.
+// 정리한 입결(results.py 출력)을 기출문제와 같은 수업 코드로 암호화해서 site/ipkyul/data/ 에 넣습니다.
 // 사용:  PRACTICE_CODE=수업코드 node src/admission/encrypt.js <results.py 출력 폴더>
 // 키는 기출문제와 같게 만든다(site/practice/data/index.json의 salt·iter). 그래서 학생이 기출문제에서 한 번 넣은 코드로 바로 열린다.
 // 만들어지는 파일
@@ -8,7 +8,7 @@
 //   data/cuts.bin    : 모집단위·전형별 최근 컷(results.py의 cuts.json) (암호화)
 // 암호화: PBKDF2-SHA256으로 만든 키, AES-256-GCM. 파일 = iv(12바이트) + 암호문 + 태그.
 const fs = require('fs'), path = require('path'), crypto = require('crypto');
-const root = path.join(__dirname, '..', '..'), outDir = path.join(root, 'site', 'admission', 'data');
+const root = path.join(__dirname, '..', '..'), outDir = path.join(root, 'site', 'ipkyul', 'data');
 const inDir = process.argv[2];
 const code = (process.env.PRACTICE_CODE || '').trim();
 if (!code) { console.error('PRACTICE_CODE(수업 코드)를 지정하세요.'); process.exit(1); }

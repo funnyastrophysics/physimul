@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>대학 입결</title>
+<style>
+  :root{ --bg:#f4f6f9; --panel:#fff; --ink:#1d2330; --sub:#5b6475; --line:#d9dde4; --accent:#2f6fdf; --soft:#e8eefb; --hot:#d6336c; }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;background:var(--bg);color:var(--ink);-webkit-text-size-adjust:100%;line-height:1.5}
+  .wrap{max-width:900px;margin:0 auto;padding:20px 14px 40px}
+  .home{display:inline-block;color:#2f6fdf;text-decoration:none;font-size:15px;font-weight:700;padding:6px 0}
+  header h1{font-size:25px;margin:8px 0 4px}
+  header p{color:var(--sub);margin:0 0 16px;font-size:14px}
+  nav.tabs{display:flex;gap:6px;margin-bottom:14px;position:sticky;top:0;background:var(--bg);padding:8px 0;z-index:3}
+  nav.tabs a{flex:1;text-align:center;padding:11px 4px;border-radius:10px;background:var(--panel);border:1px solid var(--line);color:var(--ink);text-decoration:none;font-weight:700;font-size:15px}
+  nav.tabs a.on{background:var(--accent);border-color:var(--accent);color:#fff}
+  .js section,.js .part{display:none}
+  .js section.show,.js .part.show{display:block}
+  h2{font-size:20px;margin:4px 0 6px}
+  h3{font-size:17px;margin:22px 0 8px;padding-left:10px;border-left:4px solid var(--accent)}
+  h4{font-size:15px;margin:14px 0 6px}
+  .desc{color:var(--sub);font-size:14px;margin:0 0 12px}
+  .box{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:12px}
+  .box ul{margin:4px 0;padding-left:20px}
+  .box li{margin:3px 0}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+  .chips button{font:inherit;font-size:14px;padding:7px 12px;border-radius:999px;border:0;background:var(--soft);color:var(--accent);font-weight:700;cursor:pointer}
+  .chips button.on{background:var(--accent);color:#fff}
+  .tw{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:0 0 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
+  table{border-collapse:collapse;font-size:13.5px;min-width:100%}
+  th,td{border-bottom:1px solid #eceef2;padding:7px 8px;text-align:center;white-space:nowrap}
+  th{background:#f0f3f8;font-weight:700;position:sticky;top:0}
+  td.l,th.l{text-align:left}
+  td.wrap{white-space:normal;min-width:180px;text-align:left}
+  tr:last-child td{border-bottom:0}
+  #t-jr td:first-child,#t-jr th:first-child{position:sticky;left:0;background:#fff;z-index:1;box-shadow:1px 0 0 #e3e6eb}
+  .src{color:#8a93a3;font-size:11.5px;font-weight:400}
+  .new{color:var(--hot);font-weight:700}
+  input.search{width:100%;font:inherit;font-size:16px;padding:11px 13px;border:1px solid var(--line);border-radius:10px;margin-bottom:10px;background:#fff}
+  .count{color:var(--sub);font-size:13px;margin:0 0 8px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;margin-bottom:10px;overflow:hidden}
+  .card>summary{list-style:none;cursor:pointer;padding:12px 14px;display:flex;align-items:center;gap:8px}
+  .card>summary::-webkit-details-marker{display:none}
+  .card>summary b{font-size:17px}
+  .card>summary .tags{display:flex;flex-wrap:wrap;gap:4px;margin-left:auto;justify-content:flex-end}
+  .tag{font-size:11.5px;border-radius:6px;padding:2px 7px;background:#eceef2;color:var(--sub);font-weight:700}
+  .tag.k1{background:#fff1e0;color:#b25b00}.tag.k2{background:#e6f4ea;color:#1e7b3a}.tag.k3{background:#f3e8fd;color:#7a35c9}.tag.k4{background:#e8eefb;color:#2f6fdf}
+  .card .body{padding:0 14px 12px;border-top:1px solid #eceef2}
+  .sec{margin-top:10px}
+  .sec>.st{font-weight:700;font-size:14.5px;margin-bottom:3px}
+  .sec ul{margin:0;padding-left:18px}
+  .sec li{margin:3px 0;font-size:14px}
+  .chg{background:#fff6f8;border-radius:8px;padding:8px 10px;margin-top:10px}
+  .chg .st{color:var(--hot)}
+  .raw{margin-top:8px;font-size:12px;color:var(--sub)}
+  .raw summary{cursor:pointer}
+  .raw p{margin:4px 0;background:#f6f7f9;border-radius:6px;padding:6px 8px}
+  dl.glos{margin:0}
+  dl.glos dt{font-weight:700;margin-top:8px;font-size:15px}
+  dl.glos dd{margin:2px 0 0 0;color:#333;font-size:14px}
+  code{background:#eef1f6;border-radius:4px;padding:0 4px;font-family:inherit;font-weight:700}
+  .note{font-size:13px;color:var(--sub);background:#fffbe6;border:1px solid #f1e3a6;border-radius:10px;padding:9px 12px;margin:0 0 12px}
+  .tl{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;font-size:14px}
+  .tl .d{font-weight:700;color:var(--accent);white-space:nowrap}
+  footer{color:var(--sub);font-size:12px;text-align:center;margin-top:24px;line-height:1.7}
+  /* 입결 탭 */
+  .rbtn{display:inline-block;margin-top:10px;font-size:14px;font-weight:700;color:var(--accent);background:var(--soft);border-radius:8px;padding:7px 12px;text-decoration:none}
+  .rgate{display:flex;gap:8px;margin:6px 0}
+  .rgate input{flex:1;min-width:0;font:inherit;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink)}
+  .rgate button,.rmore{font:inherit;font-size:15px;font-weight:700;border:0;border-radius:10px;padding:10px 14px;background:var(--accent);color:#fff;cursor:pointer}
+  .rerr{color:var(--hot);font-size:14px;min-height:1.2em;margin:4px 0}
+  .rctl{display:grid;gap:8px;margin-bottom:10px}
+  .rctl select,.rctl input[type=search],.rctl input[type=number]{width:100%;font:inherit;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink)}
+  .rchk{font-size:14px;color:var(--sub);display:flex;align-items:center;gap:6px}
+  .rhits{display:flex;flex-direction:column;gap:6px;margin-bottom:10px}
+  .rhits button{font:inherit;text-align:left;font-size:14.5px;padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);cursor:pointer}
+  .rhits button b{color:var(--accent)}
+  .rgrp{background:var(--panel);border:1px solid var(--line);border-radius:12px;margin-bottom:10px;padding:10px 0 4px}
+  .rgrp{overflow:hidden;padding-top:0!important}
+  .rgrp h4{margin:0 0 4px;padding:12px 14px 10px;font-size:19px;font-weight:800;line-height:1.3;background:var(--soft);border-bottom:2px solid var(--accent);color:var(--ink)}
+  .rgrp h4 span{display:block;margin-top:3px;font-size:12.5px;color:var(--sub);font-weight:400}
+  .rgrp .rold{margin:8px 12px 2px;padding:7px 10px;border-radius:8px;background:#fff6ea;color:#8a4b00;font-size:13px;font-weight:700}
+  .rgrp .rold small{font-weight:400}
+  .rgrp .tw{border:0;border-radius:0;margin:0}
+  .rgrp table{font-size:13px}
+  .rgrp th,.rgrp td{padding:6px 5px}
+  .rgrp td.rn{background:#f6f8fb;text-align:left;font-weight:700;font-size:12.5px;white-space:normal;color:var(--ink)}
+  .rgrp tr.ry{cursor:pointer}
+  .rgrp td.rf{white-space:normal;font-size:11.5px;color:var(--sub)}
+  .rgrp tr.rd td{white-space:normal;text-align:left;font-size:12px;color:var(--sub);background:#fbfcfd}
+  .rgrp .g70{font-weight:700;color:var(--accent)}
+  .rgrp .rt{margin:10px 12px 4px;font-size:14px;font-weight:700;color:var(--ink);padding-left:8px;border-left:3px solid var(--accent)}
+  .rgrp td.k{text-align:left;font-weight:700;color:var(--sub);background:#f6f8fb}
+  .rgrp .rt+.tw table{width:100%;table-layout:fixed}
+  .rgrp .rt+.tw th,.rgrp .rt+.tw td{padding:6px 3px;white-space:normal;word-break:keep-all;overflow-wrap:anywhere}
+  .rgrp .rt+.tw th:first-child{width:60px}
+  .rgrp .rt+.tw td.k{white-space:nowrap}
+  .rgrp .rt+.tw td.k{padding-left:8px}
+  .rgrp th:first-child{background:#f6f8fb}
+  .rgrp .rdet{margin:2px 12px 6px;font-size:12px;color:var(--sub)}
+  .rgrp .rdet summary{cursor:pointer}
+  .rgrp .rdet p{margin:4px 0;line-height:1.6}
+  .rreset{font:inherit;font-size:13.5px;font-weight:700;border:1px solid var(--line);border-radius:999px;padding:6px 12px;background:var(--panel);color:var(--sub);cursor:pointer;margin:0 0 10px}
+  .rbig{font-size:26px;font-weight:800;color:var(--accent)}
+  .mecat{margin:14px 0 6px;font-size:16px;font-weight:800}
+  .mecat span{font-size:13px;font-weight:400;color:var(--sub)}
+  .mecat.c1{color:#1e7b3a}.mecat.c2{color:var(--accent)}.mecat.c3{color:#b25b00}
+  .meit{display:flex;justify-content:space-between;gap:8px;width:100%;font:inherit;text-align:left;font-size:14px;padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);cursor:pointer;margin-bottom:6px}
+  .meit b{font-weight:700}
+  .meit small{color:var(--sub);font-size:12px}
+  .meit .v{white-space:nowrap;text-align:right;font-weight:700;color:var(--accent)}
+</style>
+<!--JET-DARK-HEAD 화면 밝기를 페이지가 그려지기 전에 정함(깜빡임 방지). 고칠 때는 src/dark.html을 고치고 python3 src/theme.py + build.py--><script>(function(){var p;try{p=localStorage.getItem('jet-theme')||localStorage.getItem('tse-theme')}catch(e){}var d=p==='dark'||(p!=='light'&&!!window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.setAttribute('data-theme',d?'dark':'light')})();</script>
+<link rel="icon" href="/favicon.ico" sizes="32x32"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<script>/* 탭 제목은 늘 'JET Physics | 화면 이름'(나중에 바뀌는 제목도 따라 고침) */(function(){var B='JET Physics',busy=0;function fix(){if(busy)return;var t=(document.title||'').trim();if(t===B||t.indexOf(B+' | ')===0)return;t=t.replace(/\s*[·|-]\s*JET Physics\s*$/,'');busy=1;document.title=t?B+' | '+t:B;busy=0;}fix();document.addEventListener('DOMContentLoaded',function(){fix();var el=document.querySelector('title');if(el&&window.MutationObserver)new MutationObserver(fix).observe(el,{childList:true,characterData:true,subtree:true});});})();</script>
+<style>html[data-theme=dark]{--bg:#0e1218;--panel:#171c25;--card:#171c25;--ink:#e6e9ef;--sub:#9ba5b6;--line:#2a3140;--accent:#5b8cff;--soft:#1b2540;color-scheme:dark}html[data-theme=dark],html[data-theme=dark] body{background-color:var(--bg);color:var(--ink)}html[data-theme=dark] canvas:not(header canvas):not(#warp):not(.pg canvas):not(.no-paper){background-color:#fff}</style><!--/JET-DARK-HEAD-->
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a class="home" href="/">← JET Physics</a>
+    <h1>대학 입결</h1>
+    <p>2023~2026학년도 수시 입시결과(77개 대학)를 학과·전형별로 보고, 내 등급과 비교해 보세요.</p>
+  </header>
+  <section id="result" class="show">
+    <div class="chips" id="rm"><button data-m="look" class="on">입결 보기</button><button data-m="me">내 등급으로 찾기</button><button data-m="conv">9↔5등급 환산기</button></div>
+    <div id="rwrap">
+    <div class="note"><b>9등급제 시절 결과예요.</b> 2028(5등급제)과 숫자를 바로 비교할 수 없어요. 흐름을 보는 참고용으로만 쓰세요.<br>
+      등급 기준(최종등록자/합격자, 평균·50%·70% 등)이 학교마다 달라요. 표 아래 '자세히'를 누르면 그 학교의 성적 기준과 출처가 나와요.</div>
+    <div id="rbox"><p class="desc">불러오는 중…</p></div>
+    <p class="desc" style="margin-top:14px">자료: 각 대학이 공개한 수시 입시결과를 선생님이 모아 정리했어요. 수업용 자료라 수업 코드가 있어야 열려요. 다른 곳에 옮기거나 퍼뜨리지 마세요. 지원 전에는 꼭 대학 공식 자료를 확인하세요.</p>
+    </div>
+    <div id="rconv" style="display:none">
+      <div class="note">5등급제(2028, 지금 고1·고2)와 9등급제(선배들) 등급을 <b>대략</b> 바꿔 보는 계산기예요. 학교, 과목 구성(사회·과학 중심), 학생 수에 따라 실제와 차이가 날 수 있어요.</div>
+      <div class="rctl">
+        <select id="cdir"><option value="5">5등급제 평균 → 9등급제로</option><option value="9">9등급제 평균 → 5등급제로</option></select>
+        <input id="cin" type="number" inputmode="decimal" step="0.01" min="1" max="9" placeholder="등급 평균 (예: 2.1)">
+      </div>
+      <div class="box" id="cout"><p class="desc" style="margin:0">등급 평균을 넣어 보세요.</p></div>
+      <h3>환산 기준표 <span class="src">p.10</span></h3>
+      <div class="tw" id="ctab"></div>
+      <p class="desc">경기도 고2 106개교 26,511명(2025 1·2학기, 2026 1학기)의 5등급제 평균을 누적 비율로 9등급제에 맞춘 값이에요(경기진학지도협의회 자료, 한태명 연수 자료 p.10 인용). 5등급제 3.0(9등급제 4.72)보다 낮은 성적은 자료가 없어서, 등급별 누적 비율(5등급제 10·34·66·90%, 9등급제 4·11·23·40·60·77·89·96%)로 이어 계산했어요. 이 구간은 오차가 더 커요.</p>
+    </div>
+  </section>
+
+
+  <footer>
+    수업용 비영리 자료입니다. · <a href="../admission/">2028 대입 한눈에</a> · <a href="../">물리 수업 실험실</a>
+  </footer>
+</div>
+<script>
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function $(id){ return document.getElementById(id); }
+/* ───────────── 9↔5등급 환산기 ───────────── */
+// 경기진협 자료(한태명 연수 자료 p.10): 5등급제 평균(3개 학기) → 누적비 기준 환산 9등급. 3.0보다 아래는 등급별 누적 비율로 이어 계산.
+var CONV = (function(){
+  var A5 = [1.00,1.05,1.10,1.15,1.20,1.25,1.30,1.333,1.50,1.667,1.833,2.00,2.167,2.333,2.50,2.667,2.833,3.00];
+  var A9 = [1.24,1.24,1.39,1.51,1.60,1.70,1.80,1.90,2.20,2.49,2.77,3.11,3.37,3.63,3.90,4.15,4.41,4.72];
+  var C5 = [5,22,50,78,95], C9 = [2,7.5,17,31.5,50,68.5,83,92.5,98];   // 등급별 가운데 누적 비율(%)
+  function lin(x, xs, ys){ if (x <= xs[0]) return ys[0]; for (var i=1;i<xs.length;i++) if (x <= xs[i]) return ys[i-1] + (ys[i]-ys[i-1])*(x-xs[i-1])/(xs[i]-xs[i-1]); return ys[ys.length-1]; }
+  var G5 = [1,2,3,4,5], G9 = [1,2,3,4,5,6,7,8,9];
+  function theo(x5){ return lin(lin(x5, G5, C5), C9, G9); }   // 5 → 누적 비율 → 9
+  function to9(x5){ return x5 <= 3 ? lin(x5, A5, A9) : Math.min(9, 4.72 + theo(x5) - theo(3)); }
+  function to5(x9){ var lo = 1, hi = 5; if (x9 <= to9(1)) return 1; if (x9 >= to9(5)) return 5; for (var k=0;k<40;k++){ var m = (lo+hi)/2; if (to9(m) < x9) lo = m; else hi = m; } return (lo+hi)/2; }
+  function r2(x){ return (Math.round(x*100)/100).toFixed(2); }
+  function show(){
+    var v = parseFloat($('cin').value), dir = $('cdir').value, out = $('cout');
+    if (!(v >= 1)) { out.innerHTML = '<p class="desc" style="margin:0">등급 평균을 넣어 보세요.</p>'; return; }
+    var max = dir==='5' ? 5 : 9; if (v > max) { out.innerHTML = '<p class="rerr" style="margin:0">'+(dir==='5'?'5등급제는 1~5':'9등급제는 1~9')+' 사이로 넣어 주세요.</p>'; return; }
+    var r = dir==='5' ? to9(v) : to5(v), far = dir==='5' ? v > 3 : v > 4.72;
+    out.innerHTML = '<div class="desc" style="margin:0">'+(dir==='5'?'5등급제 ':'9등급제 ')+'<b>'+r2(v)+'</b> ≈ '+(dir==='5'?'9등급제':'5등급제')+'</div><div class="rbig">약 '+r2(r)+'</div>'+
+      (far ? '<p class="rerr" style="margin:4px 0 0">자료 범위(5등급제 3.0, 9등급제 4.72)보다 낮은 성적이라 오차가 커요.</p>' : '')+
+      (dir==='9' && v < 1.24 ? '<p class="desc" style="margin:4px 0 0">자료에서 5등급제 1.0이 9등급제 약 1.24였어요. 그보다 좋은 성적은 모두 5등급제 1.0으로 보여요.</p>' : '');
+  }
+  function init(){
+    $('ctab').innerHTML = '<table><tr><th>5등급제 평균</th><th>9등급제 환산</th></tr>'+A5.map(function(a,i){ return '<tr><td>'+(a===1.333?'1.33':a===1.667?'1.67':a===1.833?'1.83':a===2.167?'2.17':a===2.333?'2.33':a===2.667?'2.67':a===2.833?'2.83':a.toFixed(2))+'</td><td>'+A9[i].toFixed(2)+'</td></tr>'; }).join('')+'</table>';
+    $('cin').addEventListener('input', show); $('cdir').addEventListener('change', show);
+  }
+  return { init:init, to9:to9, to5:to5 };
+})();
+CONV.init();
+
+/* ───────────── 입결 (수업 코드로 잠금) ───────────── */
+// 자료: src/admission/results.py(정리) → src/admission/encrypt.js(암호화) → data/index.bin, data/u/<번호>.bin
+// 키는 data/meta.json의 salt·iter로 만든다(기출문제와 같은 키, 같은 기기 저장 이름 'pq-code').
+var R = (function(){
+  var NAMES = ["강원대학교", "경북대학교", "경상국립대학교", "부산대학교", "전남대학교", "전북대학교", "제주대학교", "충남대학교", "충북대학교", "가톨릭대학교", "건국대학교", "경기대학교", "경희대학교", "광운대학교", "국민대학교", "덕성여자대학교", "동국대학교", "동덕여자대학교", "명지대학교", "삼육대학교", "상명대학교", "서강대학교", "서경대학교", "서울과학기술대학교", "서울교육대학교", "서울대학교", "서울시립대학교", "서울여자대학교", "성공회대학교", "성균관대학교", "성신여자대학교", "세종대학교", "숙명여자대학교", "숭실대학교", "연세대학교", "이화여자대학교", "장로회신학대학교", "중앙대학교", "총신대학교", "한국성서대학교", "한국외국어대학교", "한국체육대학교", "한성대학교", "한양대학교", "한영신학대학교", "홍익대학교", "KC대학교", "가천대학교", "강남대학교", "경동대학교", "경인교육대학교", "국립한경대학교", "국립한국교통대학교", "단국대학교", "대진대학교", "동양대학교", "서울신학대학교", "성결대학교", "수원대학교", "신경대학교", "신한대학교", "아주대학교", "안양대학교", "예원예술대학교", "용인대학교", "을지대학교", "인천가톨릭대학교", "인천대학교", "인하대학교", "중부대학교", "차의과학대학교", "청운대학교", "평택대학교", "한국공학대학교", "한국항공대학교", "한세대학교", "한신대학교"];
+  var CAMP = {'ERICA':'ERICA','다빈치':'안성'};
+  var TYPE = ['교과','종합','논술','실기','기타'];
+  var SPECIAL = /농어촌|기회균형|기초|차상위|수급|특성화|특수교육|장애|재직|위탁|북한|이탈|서해|만학|보훈|사회배려|고른기회|저소득|다문화|군인|정원외|평생|선취업|조기취업|계약학과|재외|외국인|특기자|한부모|다자녀|자립|순직|소년소녀|아동복지|성인학습|자녀/;
+  var meta = null, key = null, idx = null, cache = {}, st = { u:'', c:'', q:'', t:-1, sp:false, more:1 }, want = null, busy = false;
+  function full(n){   // 대학별 카드 이름 → 입결 자료 이름, 캠퍼스
+    var m = n.match(/^(.*?)(?:\((.*)\))?$/), base = m[1], camp = m[2] || '';
+    if (camp && !CAMP[camp]) return null;
+    var f = base === '한경국립대' ? '국립한경대학교' : base.replace(/여대$/,'여자대학교').replace(/교대$/,'교육대학교').replace(/과기대$/,'과학기술대학교').replace(/외대$/,'외국어대학교').replace(/대$/,'대학교');
+    return NAMES.indexOf(f) >= 0 ? { u:f, c: CAMP[camp] || '' } : null;
+  }
+  function getCode(){ try { return localStorage.getItem('pq-code') || ''; } catch(e){ return ''; } }
+  function setCode(v){ try { v ? localStorage.setItem('pq-code', v) : localStorage.removeItem('pq-code'); } catch(e){} }
+  function b64(x){ var b = atob(x), a = new Uint8Array(b.length); for (var i=0;i<b.length;i++) a[i] = b.charCodeAt(i); return a; }
+  function getMeta(){ return meta ? Promise.resolve(meta) : fetch('data/meta.json').then(function(r){ if(!r.ok) throw new Error('net'); return r.json(); }, function(){ throw new Error('net'); }).then(function(m){ return meta = m; }); }
+  function makeKey(code){
+    return getMeta().then(function(m){ return crypto.subtle.importKey('raw', new TextEncoder().encode(code), 'PBKDF2', false, ['deriveKey']).then(function(k){
+      return crypto.subtle.deriveKey({ name:'PBKDF2', salt:b64(m.salt), iterations:m.iter, hash:'SHA-256' }, k, { name:'AES-GCM', length:256 }, false, ['decrypt']); }); });
+  }
+  function load(name, k){
+    return fetch('data/'+name).then(function(r){ if(!r.ok) throw new Error('net'); return r.arrayBuffer(); }, function(){ throw new Error('net'); })
+      .then(function(buf){ return crypto.subtle.decrypt({ name:'AES-GCM', iv:new Uint8Array(buf,0,12) }, k, new Uint8Array(buf,12)).catch(function(){ throw new Error('key'); }); })
+      .then(function(b){ return JSON.parse(new TextDecoder().decode(b)); });
+  }
+  function box(){ return $('rbox'); }
+  function gate(msg){
+    busy = false;
+    box().innerHTML = '<p class="desc">수업 시간에 안내받은 <b>수업 코드</b>를 넣으세요. 기출문제와 같은 코드예요. 한 번 넣으면 이 기기에 기억돼요.</p>'+
+      '<div class="rgate"><input id="rcode" type="text" placeholder="수업 코드" autocomplete="off" autocapitalize="off" spellcheck="false"><button id="rgo">열기</button></div><p class="rerr" id="rerr"></p>';
+    $('rerr').textContent = msg || '';
+    var go = function(){ var v = $('rcode').value.trim(); if(!v){ $('rerr').textContent = '수업 코드를 넣으세요.'; return; } $('rgo').disabled = true; $('rgo').textContent = '여는 중…'; open(v); };
+    $('rgo').addEventListener('click', go); $('rcode').addEventListener('keydown', function(e){ if(e.key==='Enter') go(); });
+  }
+  function open(code){
+    busy = true;
+    makeKey(code).then(function(k){ return load('index.bin', k).then(function(d){ key = k; idx = d; setCode(code); busy = false; ui(); }); })
+      .catch(function(e){ if (e && e.message==='key'){ setCode(''); gate('수업 코드가 맞지 않아요. 대문자·소문자, 띄어쓰기를 확인하세요.'); } else gate('자료를 불러오지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.'); });
+  }
+  function start(){
+    if (idx) { if (want) { pick(want); want = null; } return; }
+    if (busy) return;
+    if (location.protocol.indexOf('http') !== 0 || !window.crypto || !crypto.subtle || !window.fetch){ box().innerHTML = '<p class="desc">이 화면은 https 주소에서만 열려요.</p>'; return; }
+    var c = getCode(); if (c) open(c); else gate();
+  }
+  function opt(v, t, sel){ return '<option value="'+esc(v)+'"'+(sel?' selected':'')+'>'+esc(t)+'</option>'; }
+  function ui(){
+    var groups = {'서울':[], '경기인천':[], '지거국':[]};
+    idx.univ.forEach(function(u){ (groups[u.g[0]] || (groups[u.g[0]]=[])).push(u); });
+    var sel = opt('', '대학을 고르세요 (또는 아래에서 학과 검색)');
+    Object.keys(groups).forEach(function(g){ sel += '<optgroup label="'+(g==='경기인천'?'경기·인천':g)+'">'+groups[g].map(function(u){ return opt(u.n, u.n.replace('대학교','대')+' ('+u.rows+'줄)', u.n===st.u); }).join('')+'</optgroup>'; });
+    box().innerHTML = '<div id="rlook"><button class="rreset" id="rreset">↺ 조건 초기화</button><div class="rctl"><select id="ru">'+sel+'</select><select id="rc" style="display:none"></select>'+
+      '<input id="rq" type="search" placeholder="학과 이름 (예: 기계, 간호, 물리)"></div>'+
+      '<div class="chips" id="rt"><button data-t="-1" class="on">전체</button>'+TYPE.slice(0,4).map(function(t,i){ return '<button data-t="'+i+'">'+t+'</button>'; }).join('')+'</div>'+
+      '<label class="rchk"><input type="checkbox" id="rsp"> 특별전형(농어촌·기회균형·특성화고 등)도 보기</label>'+
+      '<div id="rout" style="margin-top:10px"></div></div><div id="rme" style="display:none"></div>';
+    $('rreset').addEventListener('click', function(){ reset(); refresh(); });
+    $('ru').addEventListener('change', function(){ st.u = this.value; st.c = ''; st.more = 1; refresh(); });
+    $('rc').addEventListener('change', function(){ st.c = this.value; st.more = 1; draw(); });
+    $('rq').addEventListener('input', function(){ st.q = this.value.trim(); st.more = 1; refresh(); });
+    $('rsp').addEventListener('change', function(){ st.sp = this.checked; st.more = 1; draw(); });
+    document.querySelectorAll('#rt button').forEach(function(b){ b.addEventListener('click', function(){
+      st.t = +b.getAttribute('data-t'); st.more = 1; document.querySelectorAll('#rt button').forEach(function(x){ x.classList.toggle('on', x===b); }); draw(); }); });
+    meUI(); mode(curMode);
+    if (want) { pick(want); want = null; } else refresh();
+  }
+  function setType(t){ st.t = t; document.querySelectorAll('#rt button').forEach(function(x){ x.classList.toggle('on', +x.getAttribute('data-t')===t); }); }
+  function reset(){ st = { u:'', c:'', q:'', t:-1, sp:false, more:1 }; if ($('ru')) { $('ru').value = ''; $('rq').value = ''; $('rsp').checked = false; setType(-1); } }
+  function pick(w){ reset(); st.u = w.u; st.c = w.c || ''; st.q = w.q || ''; if ($('ru')) { $('ru').value = w.u; $('rq').value = st.q; if (w.t != null) setType(w.t); } refresh(); }
+
+  // ── 내 등급으로 찾기: 모집단위·전형마다 가장 최근 컷(70% → 50% → 평균)과 비교 ──
+  var cuts = null, curMode = 'look', me = { g:'', k:'9', t:0, r:'', q:'', more:{} };
+  function mode(m){ curMode = m; if (!idx) return; $('rlook').style.display = m==='look' ? '' : 'none'; $('rme').style.display = m==='me' ? '' : 'none'; if (m==='me') meLoad(); }
+  function meUI(){
+    $('rme').innerHTML = '<button class="rreset" id="mreset">↺ 조건 초기화</button>'+
+      '<div class="rctl"><div class="rgate" style="margin:0"><input id="mg" type="number" inputmode="decimal" step="0.01" min="1" max="9" placeholder="내 등급 평균 (예: 2.3)"><select id="mk" style="flex:0 0 46%;font:inherit;font-size:15px;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink)"><option value="9">9등급제로 넣음</option><option value="5">5등급제로 넣음(환산)</option></select></div>'+
+      '<select id="mr"><option value="">모든 지역</option><option value="0">서울</option><option value="1">경기·인천</option><option value="2">지역거점국립대</option></select>'+
+      '<input id="mq" type="search" placeholder="학과 이름 (비워 두면 모든 학과)"></div>'+
+      '<div class="chips" id="mt"><button data-t="0" class="on">교과</button><button data-t="1">종합</button><button data-t="2">논술</button></div>'+
+      '<div id="mout"></div>';
+    $('mg').value = me.g; $('mk').value = me.k; $('mr').value = me.r; $('mq').value = me.q;
+    ['mg','mq'].forEach(function(id){ $(id).addEventListener('input', function(){ me[id==='mg'?'g':'q'] = this.value.trim(); me.more = {}; meDraw(); }); });
+    ['mk','mr'].forEach(function(id){ $(id).addEventListener('change', function(){ me[id==='mk'?'k':'r'] = this.value; me.more = {}; meDraw(); }); });
+    document.querySelectorAll('#mt button').forEach(function(b){ b.addEventListener('click', function(){ me.t = +b.getAttribute('data-t'); me.more = {};
+      document.querySelectorAll('#mt button').forEach(function(x){ x.classList.toggle('on', x===b); }); meDraw(); }); });
+    $('mreset').addEventListener('click', function(){ me = { g:'', k:'9', t:0, r:'', q:'', more:{} }; meUI(); meDraw(); });
+  }
+  function meLoad(){
+    if (cuts) return meDraw();
+    $('mout').innerHTML = '<p class="desc">자료를 여는 중…</p>';
+    load('cuts.bin', key).then(function(d){ cuts = d; meDraw(); }).catch(function(){ $('mout').innerHTML = '<p class="rerr">자료를 불러오지 못했어요. 다시 눌러 주세요.</p>'; });
+  }
+  function meDraw(){
+    var out = $('mout'); if (!out || !cuts) return;
+    var g = parseFloat(me.g);
+    if (!(g >= 1 && g <= (me.k==='5'?5:9))) { out.innerHTML = '<p class="desc">등급 평균을 넣으면, 지난 입결에서 비슷한 성적으로 합격한 곳을 안정·적정·소신으로 나눠 보여 줘요.</p>'; return; }
+    var g9 = me.k==='5' ? CONV.to9(g) : g, q = me.q.replace(/\s/g,''), B = ['70%컷','50%컷','평균'];
+    var cat = [[],[],[]];
+    cuts.rows.forEach(function(r){
+      if (r[2]!==me.t || (me.r!=='' && r[1]!==+me.r) || (q && r[4].replace(/\s/g,'').indexOf(q)<0)) return;
+      var d = r[8] - g9;
+      if (d >= 0.3) cat[0].push([d,r]); else if (d >= 0) cat[1].push([d,r]); else if (d >= -0.3) cat[2].push([d,r]);
+    });
+    cat[0].sort(function(a,b){ return a[0]-b[0]; }); cat[1].sort(function(a,b){ return a[0]-b[0]; }); cat[2].sort(function(a,b){ return b[0]-a[0]; });
+    var name = ['안정','적정','소신'], why = ['지난 컷이 내 등급보다 0.3 넘게 낮음(쉬움)','지난 컷이 내 등급과 비슷하거나 조금 낮음(0~0.3)','지난 컷이 내 등급보다 조금 높음(0.3 이내)'];
+    var h = '<p class="desc">'+(me.k==='5' ? '5등급제 '+g.toFixed(2)+' → 9등급제 약 <b>'+g9.toFixed(2)+'</b>로 바꿔 비교했어요. ' : '')+
+      '모집단위·전형마다 가장 최근 해의 컷(70%컷이 없으면 50%컷이나 평균)과 비교해요. <b>수능 최저, 서류·면접 평가는 반영하지 않았어요.</b>'+(me.t===1?' 종합전형은 서류를 읽고 뽑아서 등급만으로 판단하기 어려워요.':'')+(me.t===2?' 논술전형은 논술 실력이 중요해서 등급은 참고만 하세요.':'')+'</p>';
+    [1,2,0].forEach(function(i){
+      var list = cat[i], lim = 30*((me.more[i]||0)+1);
+      h += '<div class="mecat c'+(i+1)+'">'+name[i]+' '+list.length+'곳 <span>'+why[i]+'</span></div>';
+      list.slice(0, lim).forEach(function(x, j){ var r = x[1];
+        h += '<button class="meit" data-c="'+i+'" data-j="'+j+'"><span><b>'+esc(cuts.u[r[0]].replace('대학교','대'))+'</b> · '+esc(r[4])+(r[5]?' <small>('+esc(r[5])+')</small>':'')+'<br><small>'+esc(cuts.l[r[3]])+'</small></span><span class="v">'+r[8].toFixed(2)+'<br><small>\''+String(r[6]).slice(2)+' '+B[r[7]]+'</small></span></button>'; });
+      if (list.length > lim) h += '<button class="rmore" data-more="'+i+'" style="margin-bottom:6px">'+name[i]+' 더 보기 ('+(list.length-lim)+'곳 남음)</button>';
+    });
+    out.innerHTML = h;
+    out.querySelectorAll('.meit').forEach(function(b){ b.addEventListener('click', function(){
+      var r = cat[+b.getAttribute('data-c')][+b.getAttribute('data-j')][1];
+      setMode('look'); pick({ u:cuts.u[r[0]], c:'', q:r[4], t:r[2] }); window.scrollTo(0, $('result').offsetTop); }); });
+    out.querySelectorAll('[data-more]').forEach(function(b){ b.addEventListener('click', function(){ var i = +b.getAttribute('data-more'); me.more[i] = (me.more[i]||0)+1; meDraw(); }); });
+  }
+  function info(n){ for (var i=0;i<idx.univ.length;i++) if (idx.univ[i].n===n) return idx.univ[i]; }
+  function refresh(){
+    var out = $('rout'); if (!out) return;
+    if (!st.u){   // 대학을 안 골랐으면: 학과 이름으로 모든 대학에서 찾기
+      $('rc').style.display = 'none';
+      var q = st.q.replace(/\s/g,'');
+      if (!q){ out.innerHTML = '<p class="desc">대학을 고르거나, 학과 이름으로 찾아보세요. 학과 이름으로 찾으면 그 학과가 있는 대학이 모두 나와요.</p>'; return; }
+      var hits = [];
+      idx.univ.forEach(function(u){ u.units.forEach(function(m){ if (m.replace(/\s/g,'').indexOf(q)>=0) hits.push([u.n, m]); }); });
+      out.innerHTML = '<p class="count">'+hits.length+'개'+(hits.length>80?' (앞 80개만 보여요. 더 자세히 쓰세요)':'')+'</p><div class="rhits">'+
+        hits.slice(0,80).map(function(h,i){ return '<button data-i="'+i+'"><b>'+esc(h[0].replace('대학교','대'))+'</b> · '+esc(h[1])+'</button>'; }).join('')+'</div>';
+      out.querySelectorAll('.rhits button').forEach(function(b){ b.addEventListener('click', function(){ var h = hits[+b.getAttribute('data-i')]; st.u = h[0]; st.q = h[1]; $('ru').value = h[0]; $('rq').value = h[1]; refresh(); window.scrollTo(0, $('result').offsetTop); }); });
+      return;
+    }
+    var u = info(st.u);
+    if (cache[u.id]) return draw();
+    out.innerHTML = '<p class="desc">'+esc(u.n)+' 자료를 여는 중…</p>';
+    load('u/'+u.id+'.bin', key).then(function(d){ cache[u.id] = d; if (st.u===u.n) draw(); })
+      .catch(function(){ out.innerHTML = '<p class="rerr">자료를 불러오지 못했어요. 다시 골라 주세요.</p>'; });
+  }
+  function fmt(v){ return v==null || v==='' ? '-' : (typeof v==='number' ? String(Math.round(v*100)/100) : esc(v)); }
+  function draw(){
+    var out = $('rout'), u = info(st.u), d = u && cache[u.id]; if (!d) return;
+    var F = idx.fields, T = d.tabs, I = {}; F.forEach(function(f,i){ I[f]=i; });
+    var camps = T.c.filter(function(x){ return x; }), rc = $('rc');
+    if (camps.length > 1){ rc.style.display = ''; rc.innerHTML = opt('', '모든 캠퍼스') + camps.map(function(c){ return opt(c, c+' 캠퍼스', c===st.c); }).join(''); }
+    else { rc.style.display = 'none'; st.c = ''; }
+    var q = st.q.replace(/\s/g,'');
+    var rows = d.rows.filter(function(r){
+      return (!st.c || T.c[r[I.c]]===st.c) && (st.t<0 || r[I.t]===st.t) && (st.sp || !SPECIAL.test(T.n[r[I.n]]));
+    });
+    // 학과 묶기: 띄어쓰기·가운뎃점만 다른 이름은 같은 학과, 카드 제목은 가장 최근 해의 이름
+    var uk = function(c, m){ return c+'|'+m.replace(/[\s·ㆍ․]/g,''); };
+    var g = {}, order = [], label = {}, ly = {};
+    rows.forEach(function(r){ var c = T.c[r[I.c]], k = uk(c, r[I.m]); if (!g[k]) { g[k] = []; order.push(k); } g[k].push(r);
+      if (!(ly[k] >= r[I.y])) { ly[k] = r[I.y]; label[k] = r[I.m]; } });
+    // 이름이 바뀐 학과: 예전 모집단위를 새 학과 카드 안에 따로 붙임(results.py의 links)
+    var olds = {}, linked = {};
+    (d.links || []).forEach(function(l){ var a = uk(l[0], l[1]), b = uk(l[0], l[2]); if (g[a] && g[b]) { (olds[b] = olds[b] || []).push(a); linked[a] = 1; } });
+    var hit = function(k){ return !q || label[k].replace(/\s/g,'').indexOf(q)>=0 || (olds[k] || []).some(function(a){ return label[a].replace(/\s/g,'').indexOf(q)>=0; }); };
+    order = order.filter(function(k){ return !linked[k] && hit(k); });
+    var lim = 25*st.more, h = '<p class="count">'+esc(u.n)+' · 학과(모집단위) '+order.length+'개'+(st.sp?'':' (특별전형 빼고)')+'</p>';
+    var YEARS = [2023, 2024, 2025, 2026];
+    var ROWS = [['경쟁률', I.k], ['모집', I.a], ['충원', I.f], ['평균', I.p], ['50%컷', I.h], ['70%컷', I.s]];
+    // 해마다 표기만 다른 같은 전형은 한 묶음(j): src/admission/results.py에서 규칙·전수 검사로 정함
+    var nk = function(r){ return T.j ? T.j[r[I.j]] : T.n[r[I.n]]; };
+    function body(rs){
+      var h = '', sub = {}, so = [];   // 전형별로 묶기
+      rs.forEach(function(r){ var n = r[I.t]+'|'+nk(r); if (!sub[n]) { sub[n] = []; so.push(n); } sub[n].push(r); });
+      so.sort(function(a,b){ var x = sub[a][0], y = sub[b][0]; return x[I.t]-y[I.t] || (nk(x)<nk(y)?-1:nk(x)>nk(y)?1:0); });
+      so.forEach(function(n){
+        var list = sub[n].slice().sort(function(a,b){ return b[I.y]-a[I.y]; }), top = list[0];
+        var by = {}; list.forEach(function(r){ (by[r[I.y]] = by[r[I.y]] || []).push(r); });
+        h += '<div class="rt">'+esc(TYPE[top[I.t]]+' · '+T.n[top[I.n]])+'</div><div class="tw"><table><tr><th></th>'+YEARS.map(function(y){ return '<th>'+y+'</th>'; }).join('')+'</tr>';
+        ROWS.forEach(function(m){
+          var cells = YEARS.map(function(y){ var rr = by[y]; if (!rr) return ''; var v = rr.map(function(r){ return r[m[1]]; }).filter(function(v){ return v!=null && v!==''; }); return v.map(fmt).join(' / '); });
+          if (!cells.some(Boolean)) return;
+          var cls = m[0]==='70%컷' ? ' class="g70"' : (m[0]==='충원' ? ' class="rf"' : '');
+          h += '<tr><td class="k">'+m[0]+'</td>'+cells.map(function(c){ return '<td'+cls+'>'+(c||'-')+'</td>'; }).join('')+'</tr>';
+        });
+        h += '</table></div>';
+        var more = list.map(function(r){
+          return '<b>'+r[I.y]+'</b> '+[T.n[r[I.n]]!==T.n[top[I.n]] && '전형 이름: '+T.n[r[I.n]], r[I.m]!==top[I.m] && '모집단위 이름: '+r[I.m], r[I.x], T.q[r[I.q]] && '성적 기준: '+T.q[r[I.q]], r[I.b]!=null && '지원 '+r[I.b]+'명', r[I.e]!=null && '등록 '+r[I.e]+'명', '출처: '+T.o[r[I.o]]].filter(Boolean).map(esc).join(' · ');
+        }).join('<br>');
+        h += '<details class="rdet"><summary>자세히 (성적 기준·출처)</summary><p>'+more+'</p></details>';
+      });
+      return h;
+    }
+    function yrs(rs){ var a = rs.map(function(r){ return r[I.y]; }), lo = Math.min.apply(null, a), hi = Math.max.apply(null, a); return '\''+String(lo).slice(2)+(hi>lo?'~\''+String(hi).slice(2):''); }
+    order.slice(0, lim).forEach(function(k){
+      var rs = g[k], r0 = rs[0], camp = T.c[r0[I.c]], dept = T.d[r0[I.d]];
+      var os = olds[k] || [];   // 예전 이름의 해들도 같은 표에 넣음(어느 해가 예전 이름인지는 '자세히'에 나옴)
+      os.forEach(function(a){ rs = rs.concat(g[a]); });
+      h += '<div class="rgrp"><h4>'+esc(label[k])+' <span>'+esc([camp, dept].filter(Boolean).join(' · '))+'</span></h4>'+
+        (os.length ? '<div class="rold">예전 이름: '+os.map(function(a){ return esc(label[a])+' <small>('+yrs(g[a])+')</small>'; }).join(', ')+'<br><small>학과 이름이 바뀌거나 합쳐져서 한 표에 모았어요. 자동으로 찾은 것이라 틀릴 수 있어요.</small></div>' : '')+
+        body(rs)+'</div>';
+    });
+    if (order.length > lim) h += '<button class="rmore" id="rmore">더 보기 ('+(order.length-lim)+'개 남음)</button>';
+    if (!order.length) h += '<p class="desc">조건에 맞는 자료가 없어요. 전형 거르기나 특별전형 체크를 바꿔 보세요.</p>';
+    out.innerHTML = h;
+    if ($('rmore')) $('rmore').addEventListener('click', function(){ st.more++; draw(); });
+  }
+  return { start:start, full:full, go:function(w){ want = w; }, mode:mode };
+})();
+
+function setMode(m){
+  document.querySelectorAll('#rm button').forEach(function(x){ x.classList.toggle('on', x.getAttribute('data-m')===m); });
+  $('rwrap').style.display = m==='conv' ? 'none' : ''; $('rconv').style.display = m==='conv' ? '' : 'none';
+  if (m!=='conv') R.mode(m);
+}
+document.querySelectorAll('#rm button').forEach(function(b){ b.addEventListener('click', function(){ setMode(b.getAttribute('data-m')); }); });
+// 주소의 ?u=대학&c=캠퍼스 로 바로 그 대학을 연다(2028 대입 한눈에의 대학 카드에서 넘어올 때)
+(function(){
+  var q = new URLSearchParams(location.search), u = q.get('u');
+  if (u) R.go({ u:u, c:q.get('c') || '' });
+  setMode(q.get('m') === 'me' ? 'me' : q.get('m') === 'conv' ? 'conv' : 'look');
+  R.start();
+})();
+</script>
+<!--JET-THEME 모든 하위 화면의 위쪽을 jetphysics.kr과 같은 밤하늘 띠로 바꿈. 고칠 때는 src/theme.html을 고치고 python3 src/theme.py-->
+<style>
+body{word-break:keep-all}
+.jt{position:relative;overflow:hidden;background:radial-gradient(120% 160% at 85% 0%,#1d3270 0%,#11204a 50%,#0b1020 100%);color:#fff}
+.jt::before{content:"";position:absolute;width:420px;height:420px;border-radius:50%;right:-120px;top:-220px;background:radial-gradient(circle,rgba(120,170,255,.28),rgba(120,170,255,0) 70%);animation:jtGlow 14s ease-in-out infinite alternate;pointer-events:none}
+.jt::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:22px;background:linear-gradient(to bottom,rgba(244,246,249,0),var(--bg,#f4f6f9));pointer-events:none}
+.jt canvas{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
+.jt-in{position:relative;max-width:1000px;margin:0 auto;padding:12px 16px 30px}
+.jt .jt-back{display:inline-flex!important;align-items:center;gap:4px;color:#cfe0ff!important;text-decoration:none;font-size:13px!important;font-weight:700;padding:6px 12px!important;border-radius:999px;background:rgba(120,160,255,.14);border:1px solid rgba(140,175,255,.28);transition:background .2s}
+.jt .jt-back:hover{background:rgba(120,160,255,.26)}
+.jt h1{color:#fff;font-size:clamp(21px,5.2vw,28px);margin:14px 0 6px;letter-spacing:-.5px;font-weight:800;line-height:1.25}
+.jt h1,.jt .jt-hint{animation:jtUp .6s cubic-bezier(.2,.7,.2,1) both}
+.jt .jt-hint{color:#c8d3ea!important;margin:0!important;font-size:14px;line-height:1.6;max-width:62em;animation-delay:.08s}
+.jt .jt-hint b,.jt .jt-hint strong{color:#fff}
+.jt .jt-hint a{color:#9fc0ff}
+@keyframes jtUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes jtGlow{to{transform:translate(-160px,60px)}}
+@media (prefers-reduced-motion:reduce){ .jt::before,.jt h1,.jt .jt-hint{animation:none} }
+</style>
+<script>
+(function(){
+  if (document.querySelector('.jt, .hero')) return;
+  var w = document.querySelector('.wrap'); if (!w) return;
+  var src = w.querySelector(':scope > header') || w, h1 = src.querySelector(':scope > h1'); if (!h1) return;
+  var back = null, el = h1.previousElementSibling; while (el){ if (el.tagName === 'A'){ back = el; break; } el = el.previousElementSibling; }
+  var hint = h1.nextElementSibling; if (!(hint && hint.tagName === 'P')) hint = null;
+  var hd = document.createElement('header'); hd.className = 'jt'; hd.innerHTML = '<canvas aria-hidden="true"></canvas><div class="jt-in"></div>';
+  var inn = hd.lastChild;
+  if (back){ back.removeAttribute('style'); back.classList.add('jt-back'); inn.appendChild(back); }
+  inn.appendChild(h1); if (hint){ hint.classList.add('jt-hint'); inn.appendChild(hint); }
+  if (src !== w && !src.children.length) src.remove();
+  document.body.insertBefore(hd, document.body.firstChild);
+  // 별: 한 번만 그림(시뮬레이션 계산을 방해하지 않게)
+  var cv = hd.firstChild, seed = 7;
+  function rnd(){ seed = (seed * 16807) % 2147483647; return seed / 2147483647; }
+  function draw(){ var r = hd.getBoundingClientRect(), d = Math.min(2, window.devicePixelRatio || 1); if (!r.width) return;
+    cv.width = r.width * d; cv.height = r.height * d; var c = cv.getContext('2d'); c.setTransform(d, 0, 0, d, 0, 0); seed = 7;
+    for (var i = 0, n = Math.round(r.width * r.height / 1500); i < n; i++){ var x = rnd() * r.width, y = rnd() * r.height, z = rnd();
+      c.fillStyle = 'rgba(220,232,255,' + (.25 + z * .6).toFixed(2) + ')'; var s = z > .9 ? 1.8 : 1.1; c.fillRect(x, y, s, s); } }
+  draw(); window.addEventListener('resize', draw);
+  if (window.ResizeObserver) new ResizeObserver(draw).observe(hd);
+})();
+</script>
+<!--/JET-THEME-->
+<!--JET-DARK 화면 밝기 버튼(◐ 자동 / ☀ 밝게 / ☾ 어둡게)과 어두운 화면 색 바꾸기. jetphysics.kr 전체가 localStorage의 jet-theme 하나를 같이 씀.
+  그림판(canvas)과 기출문제 그림은 흰 종이처럼 그대로 둠. 고칠 때는 src/dark.html을 고치고 python3 src/theme.py + build.py-->
+<style>
+.jt-mode{position:absolute;top:12px;right:14px;z-index:5;display:inline-flex;align-items:center;font:inherit;font-size:13px;font-weight:700;line-height:1.2;color:#cfe0ff;background:rgba(120,160,255,.14);border:1px solid rgba(140,175,255,.28);border-radius:999px;padding:6px 12px;cursor:pointer;-webkit-tap-highlight-color:transparent;white-space:nowrap}
+.jt-mode:hover{background:rgba(120,160,255,.26)}
+</style>
+<script>
+(function(){
+  if (window.__jetDark) return; window.__jetDark = 1;
+  var KEY = 'jet-theme', root = document.documentElement, mq = window.matchMedia ? matchMedia('(prefers-color-scheme: dark)') : null;
+  var ORDER = ['auto', 'light', 'dark'], NAME = { auto: '◐ 자동', light: '☀ 밝게', dark: '☾ 어둡게' }, btn = null;
+  function pref(){ var p; try { p = localStorage.getItem(KEY) || localStorage.getItem('tse-theme'); } catch (e) {} return ORDER.indexOf(p) >= 0 ? p : 'auto'; }
+  function dark(){ var p = pref(); return p === 'dark' || (p === 'auto' && !!mq && mq.matches); }
+
+  // ---------- 색 바꾸기: 밝은 바탕 → 어둡게, 어두운 글자 → 밝게, 밝은 테두리 → 어둡게 ----------
+  var NAMED = { white: 'rgb(255,255,255)', black: 'rgb(0,0,0)', whitesmoke: 'rgb(245,245,245)', ivory: 'rgb(255,255,240)', snow: 'rgb(255,250,250)' };
+  function parse(s){ s = String(s || '').trim().toLowerCase(); if (NAMED[s]) s = NAMED[s];
+    var h = /^#([0-9a-f]{3,8})$/.exec(s); if (h){ var x = h[1]; if (x.length < 6) x = x.split('').map(function (c){ return c + c; }).join(''); return { r: parseInt(x.slice(0, 2), 16), g: parseInt(x.slice(2, 4), 16), b: parseInt(x.slice(4, 6), 16), a: x.length >= 8 ? parseInt(x.slice(6, 8), 16) / 255 : 1 }; }
+    var m = /rgba?\(([^)]+)\)/.exec(s); if (!m) return null; var a = m[1].split(/[\s,\/]+/).filter(Boolean).map(parseFloat);
+    return { r: a[0], g: a[1], b: a[2], a: a.length > 3 ? (String(m[1]).indexOf('%') > 0 ? a[3] / 100 : a[3]) : 1 }; }
+  function lum(c){ return (.2126 * c.r + .7152 * c.g + .0722 * c.b) / 255; }
+  function sat(c){ return (Math.max(c.r, c.g, c.b) - Math.min(c.r, c.g, c.b)) / 255; }
+  function str(c){ return 'rgba(' + Math.round(c.r) + ',' + Math.round(c.g) + ',' + Math.round(c.b) + ',' + c.a + ')'; }
+  function mix(c, d, k){ return { r: c.r * k + d.r * (1 - k), g: c.g * k + d.g * (1 - k), b: c.b * k + d.b * (1 - k), a: c.a }; }
+  var BASE = { r: 18, g: 23, b: 33 }, WHITE = { r: 255, g: 255, b: 255 };
+  function cBg(v){ var c = parse(v); if (!c || c.a === 0 || lum(c) < .72) return null; if (sat(c) < .06) return lum(c) > .93 ? 'var(--panel)' : 'var(--bg)'; return str(mix(c, BASE, .13)); }
+  function cFg(v){ var c = parse(v); if (!c || c.a === 0 || lum(c) >= .5) return null; if (sat(c) < .15) return lum(c) < .3 ? 'var(--ink)' : 'var(--sub)'; return str(mix(c, WHITE, .5)); }
+  function cBd(v){ var c = parse(v); if (!c || c.a === 0 || lum(c) < .7) return null; return 'var(--line)'; }
+  function cGrad(v){ if (!v || v.indexOf('gradient') < 0) return null; var ch = false;
+    var o = v.replace(/rgba?\([^)]+\)/g, function (s){ var c = parse(s); if (c && lum(c) >= .72){ ch = true; return str(mix(c, BASE, .13)); } return s; }); return ch ? o : null; }
+  function conv(st){ var out = [], v;
+    if ((v = cBg(st.getPropertyValue('background-color')))) out.push('background-color:' + v);
+    if ((v = cGrad(st.getPropertyValue('background-image')))) out.push('background-image:' + v);
+    if ((v = cFg(st.getPropertyValue('color')))) out.push('color:' + v);
+    ['top', 'right', 'bottom', 'left'].forEach(function (s){ if ((v = cBd(st.getPropertyValue('border-' + s + '-color')))) out.push('border-' + s + '-color:' + v); });
+    if ((v = cBd(st.getPropertyValue('outline-color')))) out.push('outline-color:' + v);
+    return out; }
+
+  // 1) 페이지의 <style> 규칙을 읽어 어두운 화면용 규칙을 만듦(:where로 감싸 원래 규칙과 같은 우선순위 → .on 같은 상태 규칙이 그대로 이김)
+  var SKIP = /(^|[\s>+~,(])(header|\.jt\b|\.jt-|\.hero\b|\.scene\b|\.logo\b|#warp|:root|html)/, sheetEl = null, built = false;
+  function walk(rules, out){
+    for (var i = 0; i < rules.length; i++){ var r = rules[i];
+      if (r.type === 1){ if (SKIP.test(r.selectorText)) continue; var d = conv(r.style); if (!d.length) continue;
+        out.push(r.selectorText.split(/,(?![^(]*\))/).map(function (s){ return ':where(html[data-theme=dark]) ' + s.trim(); }).join(',') + '{' + d.join(';') + '}'); }
+      else if (r.type === 4 || r.type === 12){ var inner = []; walk(r.cssRules, inner); if (inner.length) out.push('@' + (r.type === 4 ? 'media ' + r.media.mediaText : 'supports ' + r.conditionText) + '{' + inner.join('') + '}'); } }
+  }
+  function build(){
+    if (root.hasAttribute('data-dark-native')) return;
+    var out = [];
+    for (var i = 0; i < document.styleSheets.length; i++){ var sh = document.styleSheets[i]; if (sheetEl && sh.ownerNode === sheetEl) continue;
+      var rules; try { rules = sh.cssRules; } catch (e) { continue; } if (rules) walk(rules, out); }
+    if (!sheetEl){ sheetEl = document.createElement('style'); sheetEl.setAttribute('data-jet-dark', ''); }
+    sheetEl.textContent = out.join('\n'); document.body.appendChild(sheetEl); built = true;
+  }
+  // 2) 글 안에 직접 적힌 색(style="…")도 바꿈. 밝은 화면으로 돌아가면 되돌림
+  var ORIG = new WeakMap(), touched = [];
+  function inlineFix(el){
+    if (el.nodeType !== 1 || !el.getAttribute('style') || el.closest('header,canvas,svg,img,video,.keep-light') || root.hasAttribute('data-dark-native')) return;
+    var st = el.style, set = ORIG.get(el) || {}, d = conv(st); if (!d.length) return;
+    d.forEach(function (x){ var k = x.slice(0, x.indexOf(':')), v = x.slice(x.indexOf(':') + 1); if (!(k in set)) set[k] = st.getPropertyValue(k); st.setProperty(k, v); });
+    if (!ORIG.has(el)){ ORIG.set(el, set); touched.push(el); }
+  }
+  function inlineAll(node){ if (node.nodeType !== 1) return; inlineFix(node); var l = node.querySelectorAll('[style]'); for (var i = 0; i < l.length; i++) inlineFix(l[i]); }
+  function inlineUndo(){ touched.forEach(function (el){ var s = ORIG.get(el); for (var k in s) s[k] ? el.style.setProperty(k, s[k]) : el.style.removeProperty(k); ORIG.delete(el); }); touched = []; }
+  var mo = null, rebuild = 0;
+  function watch(){ if (mo || !window.MutationObserver) return;
+    mo = new MutationObserver(function (ms){ if (!dark()) return;
+      ms.forEach(function (m){ if (m.type === 'attributes') inlineFix(m.target); else for (var i = 0; i < m.addedNodes.length; i++){ var n = m.addedNodes[i];
+        if (n.nodeName === 'STYLE' || n.nodeName === 'LINK'){ if (n !== sheetEl && !rebuild) rebuild = setTimeout(function (){ rebuild = 0; build(); }, 50); } else inlineAll(n); } }); });
+    mo.observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ['style'] }); }
+
+  function apply(){
+    var p = pref(), d = dark();
+    root.setAttribute('data-theme', d ? 'dark' : 'light');
+    if (btn){ btn.textContent = NAME[p]; btn.setAttribute('aria-label', '화면 밝기: ' + NAME[p].slice(2) + ', 누르면 바뀜'); }
+    if (d){ if (!built) build(); inlineAll(document.body); watch(); } else inlineUndo();
+  }
+  var hd = document.querySelector('header.jt, header.hero');
+  if (hd && !document.querySelector('.jt-mode')){
+    btn = document.createElement('button'); btn.type = 'button'; btn.className = 'jt-mode'; hd.appendChild(btn);
+    btn.addEventListener('click', function (){ var p = ORDER[(ORDER.indexOf(pref()) + 1) % 3]; try { localStorage.setItem(KEY, p); } catch (e) {} apply(); });
+  }
+  if (mq){ if (mq.addEventListener) mq.addEventListener('change', apply); else if (mq.addListener) mq.addListener(apply); }
+  window.addEventListener('storage', function (e){ if (e.key === KEY) apply(); });
+  window.addEventListener('pageshow', function (e){ if (e.persisted) apply(); });
+  apply();
+})();
+</script>
+<!--/JET-DARK-->
+</body>
+</html>

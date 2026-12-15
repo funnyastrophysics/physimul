@@ -143,6 +143,54 @@ for u, rows in univ.items():
     if bad: merged_log.extend(f'{u} 묶지 않음(같은 해에 함께 나옴): {t}/{j}' for t, j in sorted(bad))
 open(os.path.join(out, 'merged.txt'), 'w').write('\n'.join(merged_log) + '\n')
 
+# ── 학과(모집단위) 이름이 바뀐 곳 잇기 ──
+# 같은 대학·캠퍼스에서 어느 해까지만 있던 모집단위(옛)와 그 뒤에 처음 나온 모집단위(새)를 이름이 비슷하면 잇는다.
+# 숫자를 섞지 않고, 화면에서 새 학과 카드 안에 '예전 모집단위'로 따로 보여 준다(자동이라 틀린 짝이 있을 수 있음).
+#   비슷함: 학과·학부·전공 같은 끝말을 뺀 이름이 서로를 품거나, 두 글자 묶음이 1/3 넘게 겹치거나, 앞 두 글자와 단과대학이 같음.
+#   제외: 둘 다 괄호 속 세부 전공이 있는데 다름(관현악 비올라↔오보에 등), 초등·중등·유아가 엇갈림, 단과대학이 다른데 덜 비슷함
+SPECIAL = re.compile(r'농어촌|기회균형|기초|차상위|수급|특성화|특수교육|장애|재직|위탁|북한|이탈|서해|만학|보훈|사회배려|고른기회|저소득|다문화|군인|정원외|평생|선취업|조기취업|계약학과|재외|외국인|특기자|한부모|다자녀|자립|순직|소년소녀|아동복지|성인학습|자녀')
+LINK_SKIP = set()   # 잘못 이어진 짝: (대학, 옛 이름, 새 이름)
+def ukey(m): return re.sub(r'[\s·ㆍ․]', '', m)   # 띄어쓰기·가운뎃점만 다른 이름은 같은 학과
+def paren(m): return ''.join(re.findall(r'[(\[]([^)\]]*)[)\]]', ukey(m)))
+def ustem(m):
+    x = re.sub(r'\(.*?\)|\[.*?\]', '', m); x = re.sub(r'[\s·ㆍ․,/\-.]', '', x)
+    x = re.sub(r'(학과|학부|전공|계열|트랙|과)$', '', x)
+    return re.sub(r'(공학|과학|학)$', '', x) or x
+def bg(x): return {x[i:i+2] for i in range(len(x)-1)} or {x}
+LEVEL = ('초등', '중등', '유아')
+links = {}; link_log = []
+for u, rows in univ.items():
+    Y = collections.defaultdict(set); D = {}; NM = {}
+    for x in sorted(rows, key=lambda x: x['y']):
+        if x['t'] > 2 or SPECIAL.search(x['n']) or ',' in x['m'] or '모집단위군' in x['m']: continue
+        k = (x['c'], ukey(x['m'])); Y[k].add(x['y']); D.setdefault(k, x['d']); NM[k] = x['m']
+    out_l = []
+    for a in Y:
+        if max(Y[a]) >= 2026: continue
+        best = []
+        for b in Y:
+            if b == a or b[0] != a[0] or min(Y[b]) <= max(Y[a]): continue
+            if (u, NM[a], NM[b]) in LINK_SKIP: continue
+            pa, pb = paren(NM[a]), paren(NM[b])
+            if pa and pb and pa != pb: continue
+            la = {w for w in LEVEL if w in NM[a]}; lb = {w for w in LEVEL if w in NM[b]}
+            if la and lb and la != lb: continue
+            sa, sb = ustem(NM[a]), ustem(NM[b])
+            j = len(bg(sa) & bg(sb)) / len(bg(sa) | bg(sb)); cont = sa in sb or sb in sa
+            lead = len(sa) >= 2 and len(sb) >= 2 and sa[:2] == sb[:2]
+            sd = bool(D[a] and D[b] and D[a] == D[b]); dd = bool(D[a] and D[b] and D[a] != D[b])
+            if dd and not cont and j < 0.6: continue
+            if not (cont or j >= 0.34 or (lead and sd)): continue
+            best.append((j + 0.3 * cont + 0.2 * lead + 0.1 * sd, b))
+        if best:
+            top = max(sc for sc, _ in best)
+            for sc, b in best:
+                if sc >= top - 0.05:
+                    out_l.append([a[0], NM[a], NM[b]])
+                    link_log.append(f"{u} ({a[0] or '-'}) {NM[a]} ['{min(Y[a])%100}~'{max(Y[a])%100}] → {NM[b]} ['{min(Y[b])%100}~'{max(Y[b])%100}]")
+    links[u] = out_l
+open(os.path.join(out, 'links.txt'), 'w').write('\n'.join(link_log) + '\n')
+
 # 대학별 파일: 자주 반복되는 글(전형명·성적기준·출처·단과대학·캠퍼스)은 표로 빼서 크기를 줄임
 F = ['y', 'c', 't', 'n', 'd', 'm', 'a', 'b', 'k', 'e', 'f', 'p', 'h', 's', 'x', 'q', 'o', 'j']
 TAB = ['c', 'n', 'd', 'q', 'o', 'j']
@@ -155,7 +203,7 @@ for i, (name, rows) in enumerate(univ.items(), 1):
     rows.sort(key=lambda x: (x['m'], x['t'], x['n'], -x['y']))
     data = [[tid(f, x[f]) if f in TAB else x[f] for f in F] for x in rows]
     fid = f'{i:02d}'
-    json.dump({'name': name, 'tabs': tabs, 'rows': data}, open(os.path.join(out, 'u', fid + '.json'), 'w'), ensure_ascii=False, separators=(',', ':'))
+    json.dump({'name': name, 'tabs': tabs, 'rows': data, 'links': links.get(name, [])}, open(os.path.join(out, 'u', fid + '.json'), 'w'), ensure_ascii=False, separators=(',', ':'))
     years = collections.Counter(x['y'] for x in rows)
     index['univ'].append({'id': fid, 'n': name, 'g': sorted({x['g'] for x in rows}), 'rows': len(rows),
                           'years': {str(y): years[y] for y in sorted(years)}, 'units': sorted({x['m'] for x in rows})})
@@ -163,12 +211,11 @@ json.dump(index, open(os.path.join(out, 'index.json'), 'w'), ensure_ascii=False,
 
 # '내 등급으로 찾기'용: 대학·모집단위·캠퍼스·전형(묶음 j)마다 등급 숫자가 있는 가장 최근 해의 컷 하나
 #   기준 순서: 70%컷 → 50%컷 → 평균. cuts.json = { u: [대학 이름], g: [구분], l: [전형 이름], rows: [[대학, 구분, 유형, 전형이름, 모집단위, 캠퍼스, 학년도, 기준(0=70,1=50,2=평균), 값]] }
-SPECIAL = re.compile(r'농어촌|기회균형|기초|차상위|수급|특성화|특수교육|장애|재직|위탁|북한|이탈|서해|만학|보훈|사회배려|고른기회|저소득|다문화|군인|정원외|평생|선취업|조기취업|계약학과|재외|외국인|특기자|한부모|다자녀|자립|순직|소년소녀|아동복지|성인학습|자녀')
 cut = {'u': [], 'g': ['서울', '경기인천', '지거국'], 'l': [], 'rows': []}; lpos = {}
 for ui, (name, rows) in enumerate(univ.items()):
-    cut['u'].append(name); best = {}
+    cut['u'].append(name); best = {}; old = {(c, ukey(m)) for c, m, _ in links.get(name, [])}
     for x in rows:
-        if x['t'] > 2 or SPECIAL.search(x['n']): continue   # 교과·종합·논술의 일반 전형만
+        if x['t'] > 2 or SPECIAL.search(x['n']) or (x['c'], ukey(x['m'])) in old: continue   # 교과·종합·논술의 일반 전형만, 이름이 바뀐 예전 학과는 빼기
         for b, f in enumerate(('s', 'h', 'p')):
             v = x[f]
             if isinstance(v, float) and 1 <= v <= 9: break

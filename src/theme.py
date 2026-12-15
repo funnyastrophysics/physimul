@@ -5,7 +5,7 @@ here = os.path.dirname(os.path.abspath(__file__)); site = os.path.join(here, '..
 block = open(os.path.join(here, 'theme.html')).read().strip()
 srcs = {os.path.basename(p)[:-4] for p in glob.glob(os.path.join(here, '*.src'))}
 pages = [p for p in glob.glob(os.path.join(site, 'sim', '*', 'index.html')) if os.path.basename(os.path.dirname(p)) not in srcs]
-pages += glob.glob(os.path.join(site, 'tools', '*', 'index.html')) + [os.path.join(site, 'practice', f) for f in ('index.html', 'exam.html', 'map.html')] + [os.path.join(site, 'admission', 'index.html')]
+pages += glob.glob(os.path.join(site, 'tools', '*', 'index.html')) + [os.path.join(site, 'practice', f) for f in ('index.html', 'exam.html', 'map.html')] + [os.path.join(site, 'admission', 'index.html'), os.path.join(site, 'ipkyul', 'index.html')]
 dark = open(os.path.join(here, 'dark.html')).read()
 dark_head = re.search(r'<!--JET-DARK-HEAD.*?<!--/JET-DARK-HEAD-->', dark, re.S).group(0)
 dark_body = re.search(r'<!--JET-DARK .*?<!--/JET-DARK-->', dark, re.S).group(0)
