@@ -432,7 +432,12 @@
   function rd() { try { return localStorage.getItem(KEY) || ''; } catch (e) { return ''; } }
   function wr(v) { try { localStorage.setItem(KEY, v); } catch (e) {} }
   var all = parts.concat(Object.keys(SUBJ).map(function (k) { return 's-' + k; }));
-  if (location.hash === '#practice') { location.replace('practice/'); return; }   // 예전 연습문제 탭 주소
+  // 예전 연습문제 탭 주소(#practice)로 새로 들어오면 기출문제로 넘김. 뒤로 가기로 돌아온 때는 넘기지 않고 시뮬레이션 탭을 보여 줌(넘기면 뒤로 갈 수 없게 됨)
+  if (location.hash === '#practice') {
+    var nav = (performance.getEntriesByType && performance.getEntriesByType('navigation')[0]) || {};
+    if (nav.type !== 'back_forward') { location.replace('practice/'); return; }
+    try { history.replaceState(null, '', location.pathname); } catch (e) {}
+  }
   document.documentElement.classList.add('js');
   function show(id, keep) {
     var sec = secs.indexOf(id) >= 0 ? id : 'sim';

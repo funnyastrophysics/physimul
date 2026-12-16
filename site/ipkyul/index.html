@@ -243,7 +243,7 @@ var R = (function(){
     var groups = {'서울':[], '경기인천':[], '지거국':[]};
     idx.univ.forEach(function(u){ (groups[u.g[0]] || (groups[u.g[0]]=[])).push(u); });
     var sel = opt('', '대학을 고르세요 (또는 아래에서 학과 검색)');
-    Object.keys(groups).forEach(function(g){ sel += '<optgroup label="'+(g==='경기인천'?'경기·인천':g)+'">'+groups[g].map(function(u){ return opt(u.n, u.n+' ('+u.rows+'줄)', u.n===st.u); }).join('')+'</optgroup>'; });
+    Object.keys(groups).forEach(function(g){ sel += '<optgroup label="'+(g==='경기인천'?'경기·인천':g)+'">'+groups[g].map(function(u){ return opt(u.n, u.n+' ('+u.rows+'건)', u.n===st.u); }).join('')+'</optgroup>'; });
     box().innerHTML = '<div id="rlook"><button class="rreset" id="rreset">↺ 조건 초기화</button><div class="rctl"><select id="ru">'+sel+'</select><select id="rc" style="display:none"></select>'+
       '<input id="rq" type="search" placeholder="학과 이름 (예: 기계, 간호, 물리)"></div>'+
       '<div class="chips" id="rt"><button data-t="-1" class="on">전체</button>'+TYPE.slice(0,4).map(function(t,i){ return '<button data-t="'+i+'">'+t+'</button>'; }).join('')+'</div>'+
