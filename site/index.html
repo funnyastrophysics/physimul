@@ -55,6 +55,7 @@
   .hero h1{font-size:clamp(30px,7vw,44px);margin:22px 0 8px;letter-spacing:-1px;font-weight:800;background:linear-gradient(90deg,#fff 0%,#cfe0ff 60%,#8ab8ff 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
   .hero p{color:#c8d3ea;margin:0;font-size:15px;line-height:1.6}
   .nums{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:16px;font-size:13px;color:#9fb3da}
+  .plink a{color:var(--accent);font-weight:700;text-decoration:none}
   .nums b{display:block;font-size:24px;color:#fff;font-weight:800;letter-spacing:-.5px;font-variant-numeric:tabular-nums}
   .hero::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:40px;background:linear-gradient(to bottom,rgba(244,246,249,0),var(--bg))}
   .fade{opacity:0;transform:translateY(12px);animation:up .7s cubic-bezier(.2,.7,.2,1) forwards}
@@ -88,8 +89,8 @@
   <div class="hin">
     <a class="home" href="/">← JET Physics</a>
     <h1 class="fade d1">물리 수업 실험실</h1>
-    <p class="fade d2">시뮬레이션으로 보고, 휴대폰 센서로 재고, 문제로 확인해요.</p>
-    <div class="nums fade d3"><span><b data-n="55">55</b>시뮬레이션</span><span><b data-n="8">8</b>측정 도구</span><span><b data-n="5039">5,039</b>기출문제</span></div>
+    <p class="fade d2">시뮬레이션으로 보고, 휴대폰 센서로 재요.</p>
+    <div class="nums fade d3"><span><b data-n="55">55</b>시뮬레이션</span><span><b data-n="8">8</b>측정 도구</span></div>
   </div>
 </header>
 <div class="wrap">
@@ -97,7 +98,6 @@
   <nav class="tabs">
     <a href="#sim">시뮬레이션</a>
     <a href="#tools">측정 도구</a>
-    <a href="#practice">연습문제</a>
   </nav>
 
   <section id="sim">
@@ -392,29 +392,12 @@
     </div>
   </section>
 
-  <section id="practice">
-    <h2>연습문제</h2>
-    <p class="desc">수업을 듣는 학생만 이용할 수 있어요.</p>
-    <div class="grid">
-      <a class="item" href="practice/">
-        <h3>단원별 기출문제</h3>
-        <p>물리학, 역학과 에너지, 전자기와 양자의 단원별로 평가원(수능·모의평가)과 교육청(학력평가) 기출문제를 풀어요. 시뮬레이션 화면 아래에서도 관련 문제를 풀 수 있어요.</p>
-      </a>
-      <a class="item" href="practice/exam.html">
-        <h3>모의고사 만들기</h3>
-        <p>단원 고르기, 약점 위주, 수능형 실전(20문항·50점·30분) 가운데 골라 모의고사를 만들어요. 시험지 코드로 친구와 같은 문제를 풀 수도 있어요.</p>
-      </a>
-      <a class="item" href="practice/map.html">
-        <h3>나의 실력 지도</h3>
-        <p>내가 푼 기출문제로 단원·성취기준·주제마다 맞힌 비율을 색으로 보여 줘요. 약한 곳은 바로 약점 모의고사로 연습해요.</p>
-      </a>
-    </div>
-  </section>
+  <p class="desc plink" style="text-align:center;margin-top:8px">기출문제는 따로 있어요 → <a href="practice/">단원별 기출문제</a> · <a href="practice/exam.html">모의고사 만들기</a> · <a href="practice/map.html">나의 실력 지도</a></p>
 
   <footer>수업용 비영리 자료입니다.<br>© 2026 이정태. All Rights Reserved.</footer>
 </div>
 <script>
-// 탭(시뮬레이션/측정 도구/연습문제)과 과목 보기. 주소 끝의 #이름으로 상태를 기억해서, 시뮬레이션에서 '목록으로' 돌아오면 보던 화면이 다시 열린다.
+// 탭(시뮬레이션/측정 도구)과 과목 보기. 기출문제는 따로(practice/, 2026-12-16 분리). 주소 끝의 #이름으로 상태를 기억해서, 시뮬레이션에서 '목록으로' 돌아오면 보던 화면이 다시 열린다.
 // 과목 보기는 아래 SUBJ 표대로 '주제별 전체'의 카드를 복사해 늘어놓는다. 한 시뮬레이션이 여러 과목에 나올 수 있다.
 (function () {
   var SUBJ = {
@@ -436,7 +419,7 @@
       ['광학', ['optics', 'slit', 'polarization', 'michelson']],
       ['현대 물리', ['equivalence', 'relativity', 'photoelectric', 'atom', 'well', 'tunnel', 'blackbody', 'particles', 'spacetime']]]]
   };
-  var secs = ['sim', 'tools', 'practice'], parts = ['mech', 'em', 'wave', 'modern'], view = '', KEY = 'home-view', last = { subj: 's-phys', topic: 'mech' };
+  var secs = ['sim', 'tools'], parts = ['mech', 'em', 'wave', 'modern'], view = '', KEY = 'home-view', last = { subj: 's-phys', topic: 'mech' };
   var card = {}; document.querySelectorAll('.part .item').forEach(function (a) { var m = a.getAttribute('href').match(/sim\/([^/]+)\//); if (m) card[m[1]] = a; });
   var box = document.getElementById('bySubj');
   Object.keys(SUBJ).forEach(function (k) {
@@ -449,6 +432,7 @@
   function rd() { try { return localStorage.getItem(KEY) || ''; } catch (e) { return ''; } }
   function wr(v) { try { localStorage.setItem(KEY, v); } catch (e) {} }
   var all = parts.concat(Object.keys(SUBJ).map(function (k) { return 's-' + k; }));
+  if (location.hash === '#practice') { location.replace('practice/'); return; }   // 예전 연습문제 탭 주소
   document.documentElement.classList.add('js');
   function show(id, keep) {
     var sec = secs.indexOf(id) >= 0 ? id : 'sim';

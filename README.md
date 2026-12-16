@@ -88,7 +88,7 @@
 
 ```
 site/                 공개되는 웹사이트 (이 폴더만 공개됨)
-  index.html          첫 화면 (탭: 시뮬레이션 / 측정 도구 / 연습문제)
+  index.html          첫 화면 (탭: 시뮬레이션 / 측정 도구. 기출문제는 2026-12-16 따로 분리, 아래에 링크만)
   sim/<이름>/         시뮬레이션 55개
   tools/<이름>/       측정 도구 8개
   practice/           기출문제 (index.html, exam.html, panel.js, data/ 암호화된 문항)
