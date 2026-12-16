@@ -358,6 +358,10 @@ body{word-break:keep-all}
   var hd = document.createElement('header'); hd.className = 'jt'; hd.innerHTML = '<canvas aria-hidden="true"></canvas><div class="jt-in"></div>';
   var inn = hd.lastChild;
   if (back){ back.removeAttribute('style'); back.classList.add('jt-back'); inn.appendChild(back); }
+  // 교재 뷰어에서 들어왔을 때(주소 끝 ?book=교재이름): '← 교재로 돌아가기'. 교재에서 바로 왔으면 뒤로 가기(보던 쪽 그대로), 아니면 교재 열기
+  var bk = /[?&]book=([a-z]+)/.exec(location.search);
+  if (bk && back){ back.textContent = '← 교재로 돌아가기'; back.href = '/book/?b=' + bk[1];
+    back.addEventListener('click', function (e){ if (document.referrer.indexOf('/book/') >= 0 && history.length > 1){ e.preventDefault(); history.back(); } }); }
   inn.appendChild(h1); if (hint){ hint.classList.add('jt-hint'); inn.appendChild(hint); }
   if (src !== w && !src.children.length) src.remove();
   document.body.insertBefore(hd, document.body.firstChild);
