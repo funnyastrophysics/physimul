@@ -46,6 +46,10 @@
       <input type="range" id="kS" min="1" max="25" step="1" value="3"><div class="range"><span>1개</span><span>25개</span></div></div>
     <h3 class="sub">더한 사인파 하나하나 <small id="termsNote"></small></h3>
     <canvas id="terms" style="height:200px"></canvas>
+    <div class="m-custom">
+      <h3 class="sub">진폭 정하기 <small>0 ~ 1 사이로, 밀거나 숫자를 넣으세요</small></h3>
+      <div class="amps" id="amps"></div>
+    </div>
     <h3 class="sub">진동수별 세기 (스펙트럼) <small id="specNote"></small></h3>
     <canvas id="spec" style="height:170px"></canvas>
     <p class="note" id="noteTxt"></p>
@@ -121,6 +125,17 @@ h3.sub{font-size:15px;margin:14px 0 6px}
 .seg3 button.on{background:var(--accent);color:#fff}
 .quick{display:flex;flex-wrap:wrap;gap:6px}
 .quick .b{font-size:13px;padding:6px 10px}
+.amps{display:grid;grid-template-columns:1fr;gap:4px 18px}
+@media (min-width:700px){ .amps{grid-template-columns:1fr 1fr} }
+.amp{display:grid;grid-template-columns:62px 1fr 64px;align-items:center;gap:8px}
+.amp b{font-size:14px;color:var(--c)}
+.amp input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:28px;margin:0;background:transparent;cursor:pointer;touch-action:pan-y}
+.amp input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:99px;background:linear-gradient(90deg,var(--c) var(--p,0%),#e3e7ee var(--p,0%))}
+.amp input[type=range]::-moz-range-track{height:6px;border-radius:99px;background:linear-gradient(90deg,var(--c) var(--p,0%),#e3e7ee var(--p,0%))}
+.amp input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;margin-top:-8px;border-radius:50%;background:#fff;border:3px solid var(--c);box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.amp input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:#fff;border:3px solid var(--c);box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.amp input[type=number]{width:64px;font:inherit;font-size:14px;padding:5px 6px;border:1px solid var(--line);border-radius:7px;text-align:right;-webkit-user-select:text;user-select:text}
+.amp.off b{color:#9aa3b2}
 h3.sub small{font-size:12px;color:var(--sub);font-weight:400;margin-left:4px}
 .feats{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px}
 .ft{border:1px solid var(--line);border-radius:10px;padding:10px 12px}
@@ -190,7 +205,7 @@ function drawSum(ts){
   if (nt) T(ctx, '방금 더한 항: sin ' + (nt.n === 1 ? '' : nt.n) + 'x', A.L + A.pw - 6, A.top + 9, { size: 11, align: 'right', color: '#e0782f', bold: true });
 }
 function drawTerms(ts){
-  const show = ts.slice(0, 7), more = ts.length - show.length, rowH = 44, need = show.length * rowH + (more > 0 ? 24 : 4) + 18;
+  const show = ts.slice(0, 7), more = ts.length - show.length, rowH = 44, need = 7 * rowH + 24 + 18;   // 높이를 고정해서 누를 때 아래 화면이 밀리지 않게
   if (Math.abs(TC.clientHeight - need) > 1){ TC.style.height = need + 'px'; tc = fitCanvas(TC); }
   const { ctx, W, H } = tc; ctx.clearRect(0, 0, W, H);
   const L = 104, pw = W - L - 12, X = v => L + v / X1 * pw;
@@ -251,8 +266,8 @@ $('sndB').onclick = () => {
   const ac = audio(), o = ac.createOscillator(), g = ac.createGain(); o.frequency.value = 220; g.gain.value = 0; o.connect(g).connect(ac.destination); o.start(); g.gain.setTargetAtTime(.18, ac.currentTime, .05);
   snd = { ac, o, g }; soundUpdate(terms()); $('sndB').textContent = '■ 소리 끄기';
 };
-function changed(){
-  const ts = terms(); drawSum(ts); drawTerms(ts); drawSpec(ts); stats(ts); soundUpdate(ts); paintChips();
+function changed(skipNum){
+  const ts = terms(); drawSum(ts); drawTerms(ts); drawSpec(ts); stats(ts); soundUpdate(ts); paintChips(); if (mode === 'custom') paintAmps(skipNum);
   $('formula').innerHTML = formulaHtml(ts);
   $('kV').textContent = wave === 'sine' ? '1개 (더할 것 없음)' : $('kS').value + '개';
   $('termsNote').textContent = mode === 'make' && wave !== 'sine' ? '(괄호 안의 항, 전체에 ' + WAVES[wave].pre + '를 곱함)' : '';
@@ -281,6 +296,12 @@ let ampRule = '1';
 const ampOf = n => ampRule === 'n' ? 1 / n : ampRule === 'n2' ? 1 / (n * n) : 1;
 const r2 = v => Math.round(v * 100) / 100;
 $('chipsN').innerHTML = Array.from({ length: NC }, (_, i) => '<button data-n="' + (i + 1) + '" style="--c:' + hue(i + 1) + '">sin ' + (i ? (i + 1) : '') + 'x</button>').join('');
+$('amps').innerHTML = Array.from({ length: NC }, (_, i) => { const n = i + 1; return '<label class="amp" style="--c:' + hue(n) + '"><b>sin ' + (n === 1 ? '' : n) + 'x</b><input type="range" min="0" max="1" step="0.01" data-a="' + n + '" aria-label="sin ' + n + 'x 진폭"><input type="number" min="0" max="1" step="0.01" inputmode="decimal" data-v="' + n + '" aria-label="sin ' + n + 'x 진폭 숫자"></label>'; }).join('');
+function setAmp(n, v, keepNum){ v = Math.max(0, Math.min(1, isFinite(v) ? v : 0)); custom[n] = r2((custom[n] < 0 ? -1 : 1) * v); newN = v ? n : 0; changed(keepNum ? n : 0); }
+$('amps').addEventListener('input', e => { const t = e.target; if (t.dataset.a) setAmp(+t.dataset.a, +t.value); else if (t.dataset.v && t.value !== '') setAmp(+t.dataset.v, parseFloat(t.value), true); });
+$('amps').addEventListener('change', e => { const t = e.target; if (t.dataset.v) changed(); });
+function paintAmps(skip){ for (let n = 1; n <= NC; n++){ const v = Math.abs(custom[n]), r = $('amps').querySelector('[data-a="' + n + '"]'), num = $('amps').querySelector('[data-v="' + n + '"]');
+  if (document.activeElement !== r) r.value = v; r.style.setProperty('--p', v * 100 + '%'); if (n !== skip) num.value = v.toFixed(2); r.closest('.amp').classList.toggle('off', !v); } }
 function paintChips(){ document.querySelectorAll('#chipsN button').forEach(b => b.classList.toggle('on', Math.abs(custom[+b.dataset.n]) > 1e-6)); }
 $('chipsN').onclick = e => { const b = e.target.closest('button'); if (!b) return; const n = +b.dataset.n;
   custom[n] = Math.abs(custom[n]) > 1e-6 ? 0 : r2(ampOf(n)); newN = custom[n] ? n : 0; changed(); };
