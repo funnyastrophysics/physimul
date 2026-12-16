@@ -28,7 +28,7 @@
     '.pq a.pq-link{font-size:13px;color:#5b6475;margin-left:auto}.pq a.pq-sim{display:block;font-size:15px;color:#2f6fdf;font-weight:700;text-decoration:none;text-align:center;border:1px solid #2f6fdf;border-radius:8px;padding:10px 12px;margin:0 0 10px;background:#f3f7ff}' +
     '.pq .pq-chk{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:6px;margin:0 0 12px}.pq .pq-chk label{display:flex;gap:8px;align-items:center;border:1px solid #d9dde4;border-radius:8px;padding:9px 10px;font-size:14px;cursor:pointer}.pq .pq-chk label.on{border-color:#2f6fdf;background:#f3f7ff}.pq .pq-chk input{flex:none;width:18px;height:18px;margin:0}.pq .pq-chk small{color:#5b6475;margin-left:auto}' +
     '.pq h3{font-size:15px;margin:14px 0 6px}.pq .pq-bar{position:sticky;bottom:0;background:#fff;border-top:1px solid #d9dde4;margin:14px -14px -14px;padding:10px 14px;border-radius:0 0 12px 12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;z-index:5}.pq .pq-bar span{font-size:14px;color:#5b6475;margin-right:auto}' +
-    '.pq .pq-score{font-size:22px;font-weight:800;margin:6px 0}.pq .pq-omr{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:4px;margin:8px 0 4px}.pq .pq-omr a{display:block;text-align:center;font-size:13px;padding:6px 2px;border-radius:6px;border:1px solid #d9dde4;color:#1d2330;text-decoration:none}.pq .pq-omr a.ok{border-color:#2e9e6a;background:#e3f4ec}.pq .pq-omr a.no{border-color:#d64541;background:#fbe9e8}.pq .pq-omr a.on{border-color:#2f6fdf;background:#e8eefb}' + '.pq .pq-desc{font-size:13px;color:#5b6475;margin:-4px 0 10px;line-height:1.55}.pq h3.pq-codeh{margin-top:26px;padding-top:14px;border-top:1px solid #d9dde4}.pq .pq-codebox{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;border:1px dashed #9fb6e6;background:#f3f7ff;border-radius:10px;padding:10px 12px;margin:0 0 12px;font-size:14px}.pq .pq-codebox b{font-size:21px;letter-spacing:2px;font-family:ui-monospace,Menlo,Consolas,monospace;color:#1f3a68}.pq .pq-codebox button{padding:6px 12px;font-size:14px}.pq .pq-codebox small{flex-basis:100%;color:#5b6475;font-size:12px}.pq .pq-bar span.pq-late{color:#d64541;font-weight:700}.pq .pq-sum{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:6px 0 10px}.pq .pq-sum div{background:#f4f6f9;border-radius:10px;padding:10px 6px;text-align:center}.pq .pq-sum b{display:block;font-size:21px}.pq .pq-sum small{color:#5b6475;font-size:12px}.pq .pq-legend{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:12px;color:#5b6475;margin:0 0 12px}.pq .pq-legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}.pq .pq-weak{border:1px solid #f0c7c5;background:#fdf3f2;border-radius:10px;padding:10px 12px;margin:0 0 14px}.pq .pq-weak > b{display:block;margin:0 0 2px}.pq a.pq-btn{display:inline-block;margin-top:8px;background:#2f6fdf;color:#fff;font-weight:700;text-decoration:none;border-radius:8px;padding:9px 14px;font-size:14px}.pq .pq-unit{border:1px solid #d9dde4;border-radius:10px;padding:4px 12px;margin:0 0 10px}.pq .pq-sr{display:grid;grid-template-columns:minmax(0,1fr) minmax(70px,110px);gap:2px 10px;align-items:center;font-size:14px;padding:7px 0}.pq .pq-sr .nm{word-break:keep-all;line-height:1.4}.pq .pq-sr .nb{grid-column:1/-1;font-size:12px;color:#5b6475}.pq .pq-ut .nm{font-weight:800;font-size:15px}.pq .pq-sbar{height:9px;border-radius:99px;background:#e9ecf1;overflow:hidden}.pq .pq-sbar i{display:block;height:100%;border-radius:99px}.pq details.pq-std{border-top:1px solid #eef0f4}.pq details.pq-std summary{list-style:none;cursor:pointer}.pq details.pq-std summary::-webkit-details-marker{display:none}.pq details.pq-std summary .nm::before{content:"▸ ";color:#5b6475}.pq details.pq-std[open] summary .nm::before{content:"▾ "}.pq .pq-tp{padding-left:12px;border-left:3px solid #eef0f4;margin:0 0 8px 4px}.pq .pq-set{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;border:1px solid #d9dde4;border-radius:10px;padding:10px 12px;margin:0 0 8px}.pq .pq-seti{flex:1 1 220px;min-width:0}.pq .pq-seti b{display:block;font-size:15px}.pq .pq-seti small{display:block;font-size:12px;color:#5b6475;line-height:1.5}.pq .pq-seti small.pq-setc{font-family:ui-monospace,Menlo,Consolas,monospace}.pq .pq-setb{display:flex;gap:6px;flex-wrap:wrap}.pq .pq-setb button{padding:7px 11px;font-size:14px}.pq .pq-save{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:0 0 12px;font-size:14px}.pq .pq-save button{padding:8px 12px;font-size:14px;font-weight:700}.pq .pq-save small{color:#5b6475;font-size:12px}';
+    '.pq .pq-score{font-size:22px;font-weight:800;margin:6px 0}.pq .pq-omr{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:4px;margin:8px 0 4px}.pq .pq-omr a{display:block;text-align:center;font-size:13px;padding:6px 2px;border-radius:6px;border:1px solid #d9dde4;color:#1d2330;text-decoration:none}.pq .pq-omr a.ok{border-color:#2e9e6a;background:#e3f4ec}.pq .pq-omr a.no{border-color:#d64541;background:#fbe9e8}.pq .pq-omr a.on{border-color:#2f6fdf;background:#e8eefb}' + '.pq .pq-desc{font-size:13px;color:#5b6475;margin:-4px 0 10px;line-height:1.55}.pq h3.pq-codeh{margin-top:26px;padding-top:14px;border-top:1px solid #d9dde4}.pq .pq-codebox{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;border:1px dashed #9fb6e6;background:#f3f7ff;border-radius:10px;padding:10px 12px;margin:0 0 12px;font-size:14px}.pq .pq-codebox b{font-size:21px;letter-spacing:2px;font-family:ui-monospace,Menlo,Consolas,monospace;color:#1f3a68}.pq .pq-codebox button{padding:6px 12px;font-size:14px}.pq .pq-codebox small{flex-basis:100%;color:#5b6475;font-size:12px}.pq .pq-bar span.pq-late{color:#d64541;font-weight:700}.pq .pq-sum{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:6px 0 10px}.pq .pq-sum div{background:#f4f6f9;border-radius:10px;padding:10px 6px;text-align:center}.pq .pq-sum b{display:block;font-size:21px}.pq .pq-sum small{color:#5b6475;font-size:12px}.pq .pq-legend{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:12px;color:#5b6475;margin:0 0 12px}.pq .pq-legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}.pq .pq-weak{border:1px solid #f0c7c5;background:#fdf3f2;border-radius:10px;padding:10px 12px;margin:0 0 14px}.pq .pq-weak > b{display:block;margin:0 0 2px}.pq a.pq-btn{display:inline-block;margin-top:8px;background:#2f6fdf;color:#fff;font-weight:700;text-decoration:none;border-radius:8px;padding:9px 14px;font-size:14px}.pq .pq-unit{border:1px solid #d9dde4;border-radius:10px;padding:4px 12px;margin:0 0 10px}.pq .pq-sr{display:grid;grid-template-columns:minmax(0,1fr) minmax(70px,110px);gap:2px 10px;align-items:center;font-size:14px;padding:7px 0}.pq .pq-sr .nm{word-break:keep-all;line-height:1.4}.pq .pq-sr .nb{grid-column:1/-1;font-size:12px;color:#5b6475}.pq .pq-ut .nm{font-weight:800;font-size:15px}.pq .pq-sbar{height:9px;border-radius:99px;background:#e9ecf1;overflow:hidden}.pq .pq-sbar i{display:block;height:100%;border-radius:99px}.pq details.pq-std{border-top:1px solid #eef0f4}.pq details.pq-std summary{list-style:none;cursor:pointer}.pq details.pq-std summary::-webkit-details-marker{display:none}.pq details.pq-std summary .nm::before{content:"▸ ";color:#5b6475}.pq details.pq-std[open] summary .nm::before{content:"▾ "}.pq .pq-tp{padding-left:12px;border-left:3px solid #eef0f4;margin:0 0 8px 4px}.pq .pq-set{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;border:1px solid #d9dde4;border-radius:10px;padding:10px 12px;margin:0 0 8px}.pq .pq-seti{flex:1 1 220px;min-width:0}.pq .pq-seti b{display:block;font-size:15px}.pq .pq-seti small{display:block;font-size:12px;color:#5b6475;line-height:1.5}.pq .pq-seti small.pq-setc{font-family:ui-monospace,Menlo,Consolas,monospace}.pq .pq-setb{display:flex;gap:6px;flex-wrap:wrap}.pq .pq-setb button{padding:7px 11px;font-size:14px}.pq .pq-save{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:0 0 12px;font-size:14px}.pq .pq-save button{padding:8px 12px;font-size:14px;font-weight:700}.pq .pq-save small{color:#5b6475;font-size:12px}.pq .pq-subj{flex-wrap:wrap}.pq .pq-subj button{flex:1 1 30%;min-width:0;padding:9px 4px;font-size:14px}.pq .pq-vw button{padding:7px 6px;font-size:14px}.pq .pq-mapwrap{max-width:560px;margin:0 auto 8px}@media (max-width:420px){.pq .pq-mapwrap{margin:0 -10px 8px}}.pq svg.pq-world{display:block;width:100%;height:auto;border-radius:14px;font-family:inherit;user-select:none;-webkit-user-select:none}.pq .pq-pin{cursor:pointer;outline:none}.pq .pq-pin:focus circle:nth-of-type(1),.pq .pq-pin.on > circle{stroke:#1d2330}.pq .pq-spot{border:2px solid #2f6fdf;border-radius:12px;padding:12px;margin:0 0 12px;background:#f3f7ff}.pq .pq-spot > b{display:block;font-size:16px}.pq .pq-spot > small{display:block;color:#5b6475;font-size:12px;margin-bottom:4px}.pq .pq-spot.pq-next{border-style:dashed}';
 
   // 그림 크게 보기: 화면 전체를 덮는 창. 처음에는 화면 폭에 맞추고, +/− 로 키우며 위아래·옆으로 밀어 본다.
   // 휴대폰의 '뒤로' 버튼을 누르면 창만 닫힌다.
@@ -112,7 +112,9 @@
     }
     function open(code, onFail) {
       makeKey(code).then(function (k) {
-        return load(o.file, k).then(function (buf) { key = k; setCode(code.trim()); all = JSON.parse(new TextDecoder().decode(buf)); std = ''; tp = ''; lv = ''; mode = ''; apply(); cache = {}; show(); });
+        return load(o.file, k).then(function (buf) { key = k; setCode(code.trim()); all = JSON.parse(new TextDecoder().decode(buf)); std = ''; tp = ''; lv = ''; mode = '';
+          if (o.std && all.some(function (x) { return x.c === o.std; })) { std = o.std; if (hasBoth() && !pool().some(function (x) { return x.c === std; })) setOrg(getOrg() === 'edu' ? 'kice' : 'edu'); o.std = ''; }
+          apply(); cache = {}; show(); });
       }).catch(function (e) {
         if (e && e.message === 'key') { setCode(''); onFail('수업 코드가 맞지 않습니다. 대문자와 소문자, 띄어쓰기를 확인하세요.'); }
         else onFail('문제를 불러오지 못했습니다. 인터넷 연결을 확인하고 다시 눌러 주세요.'); });
@@ -608,32 +610,108 @@
     function row(name, st, cls) { var r = el('div', 'pq-sr' + (cls ? ' ' + cls : '')), nm = el('span', 'nm', name), b = el('div', 'pq-sbar'), i = el('i');
       i.style.width = (st.a == null ? 0 : Math.max(4, Math.round(st.a * 100))) + '%'; i.style.background = col(st.a); b.appendChild(i); r.appendChild(nm); r.appendChild(b);
       r.appendChild(el('span', 'nb', st.s ? '맞힌 비율 ' + Math.round(st.a * 100) + '% · 맞힘 ' + st.k + ' / 푼 문제 ' + st.s + ' · 전체 ' + st.n + '문제' : '아직 안 풀었어요 · 전체 ' + st.n + '문제')); return r; }
+    // ---------- 과목 탭(물리학·역학과 에너지·전자기와 양자) + 탐험 지도 / 목록 ----------
+    var SUBS = []; UK.forEach(function (u) { var s = o.units[u][0]; if (s !== '미분류' && SUBS.indexOf(s) < 0) SUBS.push(s); });
+    function pref(k, d) { try { return localStorage.getItem(k) || d; } catch (e) { return d; } }
+    function setPref(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+    var ALL = null, sel = null, openC = '';
     function draw(ls) {
-      head(); var g = getLog(), seen = {}, all = [];
-      ls.forEach(function (l, i) { l.forEach(function (x) { if (seen[x.id]) return; seen[x.id] = 1; x.u = UK[i]; all.push(x); }); });
-      var tot = stat(all, g), sum = el('div', 'pq-sum');
-      [[tot.s + '', '푼 문제'], [tot.s ? Math.round(tot.a * 100) + '%' : '-', '맞힌 비율'], [(function (v) { return (v < 10 ? Math.round(v * 10) / 10 : Math.round(v)) + '%'; })(tot.s / Math.max(1, tot.n) * 100), '전체 문제 중 푼 비율']].forEach(function (a) { var d = el('div'); d.appendChild(el('b', '', a[0])); d.appendChild(el('small', '', a[1])); sum.appendChild(d); });
+      if (ls) { var seen = {}; ALL = []; ls.forEach(function (l, i) { l.forEach(function (x) { if (seen[x.id]) return; seen[x.id] = 1; x.u = UK[i]; ALL.push(x); }); }); }
+      var sb = pref('pq-map-subj', SUBS[0]); if (SUBS.indexOf(sb) < 0) sb = SUBS[0];
+      var view = pref('pq-map-view', 'map') === 'list' ? 'list' : 'map';
+      head(); var g = getLog();
+      var tabs = el('div', 'pq-seg pq-subj'); SUBS.forEach(function (s) { var b = el('button', s === sb ? 'on' : '', s); b.type = 'button';
+        b.addEventListener('click', function () { setPref('pq-map-subj', s); openC = ''; draw(); }); tabs.appendChild(b); }); box.appendChild(tabs);
+      var units = UK.filter(function (u) { return o.units[u][0] === sb; }), items = ALL.filter(function (x) { return units.indexOf(x.u) >= 0; });
+      // 성취기준 묶음(단원 순서 → 성취기준 번호 순)
+      var stds = []; units.forEach(function (u) { var cs = {}, co = []; items.forEach(function (x) { if (x.u !== u || !x.c) return; if (!cs[x.c]) { cs[x.c] = []; co.push(x.c); } cs[x.c].push(x); }); co.sort();
+        co.forEach(function (c) { var st = stat(cs[c], g); st.c = c; st.u = u; st.items = cs[c]; st.e = (st.k + 1) / (st.s + 2); stds.push(st); }); });
+      var tot = stat(items, g), explored = stds.filter(function (a) { return a.s; }).length, sum = el('div', 'pq-sum');
+      [[tot.s + '', '푼 문제'], [tot.s ? Math.round(tot.a * 100) + '%' : '-', '맞힌 비율'], [explored + ' / ' + stds.length, '탐험한 곳(성취기준)']].forEach(function (a) { var d = el('div'); d.appendChild(el('b', '', a[0])); d.appendChild(el('small', '', a[1])); sum.appendChild(d); });
       box.appendChild(sum);
-      var lg = el('div', 'pq-legend'); [['#2e9e6a', '80% 이상'], ['#d6a400', '60~79%'], ['#e07b24', '40~59%'], ['#d64541', '40% 미만'], ['#c9ced8', '안 풂']].forEach(function (a) { var s = el('span'), i = el('i'); i.style.background = a[0]; s.appendChild(i); s.appendChild(document.createTextNode(a[1])); lg.appendChild(s); }); box.appendChild(lg);
-      if (!tot.s) { box.appendChild(el('p', 'pq-load', '아직 푼 문제가 없어요. 단원별 기출문제나 모의고사를 풀면 여기에 실력 지도가 생겨요.')); }
-      // 약한 곳: 성취기준마다 (맞힘+1)/(푼 문제+2)가 낮은 순, 2문제 이상 푼 곳 우선
-      var by = {}; all.forEach(function (x) { if (x.c) (by[x.c] = by[x.c] || []).push(x); });
-      var ws = Object.keys(by).map(function (c) { var st = stat(by[c], g); st.c = c; st.e = (st.k + 1) / (st.s + 2); return st; }).filter(function (a) { return a.s > 0 && a.a < .8; })
-        .sort(function (a, b) { return (b.s >= 2) - (a.s >= 2) || a.e - b.e; }).slice(0, 3);
-      if (ws.length) { var wb = el('div', 'pq-weak'); wb.appendChild(el('b', '', '먼저 다시 볼 곳'));
-        ws.forEach(function (a) { wb.appendChild(row('[' + a.c + '] ' + (o.codes[a.c] || ''), a)); });
+      // 다음 목적지: 2문제 이상 푼 곳 중 가장 약한 곳(80% 미만) → 없으면 아직 안 가 본 첫 곳 → 없으면 가장 약한 곳
+      var weak = stds.filter(function (a) { return a.s > 0 && a.a < .8; }).sort(function (a, b) { return (b.s >= 2) - (a.s >= 2) || a.e - b.e; });
+      var next = weak[0] || stds.filter(function (a) { return !a.s; })[0] || stds.slice().sort(function (a, b) { return a.e - b.e; })[0];
+      var vs = el('div', 'pq-seg pq-vw'); [['map', '🗺️ 탐험 지도'], ['list', '목록으로 보기']].forEach(function (a) { var b = el('button', a[0] === view ? 'on' : '', a[1]); b.type = 'button';
+        b.addEventListener('click', function () { setPref('pq-map-view', a[0]); draw(); }); vs.appendChild(b); }); box.appendChild(vs);
+      var lg = el('div', 'pq-legend'); [['#2e9e6a', '80% 이상'], ['#d6a400', '60~79%'], ['#e07b24', '40~59%'], ['#d64541', '40% 미만'], ['#c9ced8', '안 가 본 곳']].forEach(function (a) { var s = el('span'), i = el('i'); i.style.background = a[0]; s.appendChild(i); s.appendChild(document.createTextNode(a[1])); lg.appendChild(s); }); box.appendChild(lg);
+      if (view === 'map') mapView(units, stds, next, g); else listView(units, items, stds.slice(0), g, weak);
+      box.appendChild(el('p', 'pq-copy', '맞힌 비율은 문제마다 마지막으로 푼 결과로 계산해요. 학습 기록은 이 기기의 이 브라우저에만 저장돼요. 다른 기기에서는 보이지 않고, 인터넷 사용 기록을 지우면 함께 지워져요.'));
+    }
+    function listView(units, items, stds, g, weak) {
+      if (weak.length) { var wb = el('div', 'pq-weak'); wb.appendChild(el('b', '', '먼저 다시 볼 곳'));
+        weak.slice(0, 3).forEach(function (a) { wb.appendChild(row('[' + a.c + '] ' + (o.codes[a.c] || ''), a)); });
         var wa = el('a', 'pq-btn', '약점 모의고사 만들기 →'); wa.href = o.exam + '#weak'; wb.appendChild(wa); box.appendChild(wb); }
-      // 과목 → 단원 → 성취기준(누르면 주제)
-      var subj = {}, order = []; UK.forEach(function (u) { var s = o.units[u][0]; if (!subj[s]) { subj[s] = []; order.push(s); } subj[s].push(u); });
-      order.forEach(function (s) { box.appendChild(el('h3', '', s));
-        subj[s].forEach(function (u) { var items = all.filter(function (x) { return x.u === u; }); if (!items.length) return;
-          var card = el('div', 'pq-unit'); card.appendChild(row(o.units[u][1], stat(items, g), 'pq-ut'));
-          var cs = {}, co = []; items.forEach(function (x) { var c = x.c || ''; if (!cs[c]) { cs[c] = []; co.push(c); } cs[c].push(x); }); co.sort();
-          co.forEach(function (c) { var d = el('details', 'pq-std'), sm = el('summary'); sm.appendChild(row(c ? '[' + c + '] ' + (o.codes[c] || '') : '성취기준 없음', stat(cs[c], g))); d.appendChild(sm);
-            var ts = {}, to = []; cs[c].forEach(function (x) { var t = x.t || '주제 없음'; if (!ts[t]) { ts[t] = []; to.push(t); } ts[t].push(x); }); to.sort(function (a, b) { return a.localeCompare(b, 'ko'); });
-            var tp = el('div', 'pq-tp'); to.forEach(function (t) { tp.appendChild(row(t, stat(ts[t], g))); }); d.appendChild(tp); card.appendChild(d); });
-          box.appendChild(card); }); });
-      box.appendChild(el('p', 'pq-copy', '성취기준을 누르면 그 안의 주제(유형)별로 볼 수 있어요. 학습 기록은 이 기기의 이 브라우저에만 저장돼요. 다른 기기에서는 보이지 않고, 인터넷 사용 기록을 지우면 함께 지워져요.'));
+      units.forEach(function (u) { var its = items.filter(function (x) { return x.u === u; }); if (!its.length) return;
+        var card = el('div', 'pq-unit'); card.appendChild(row(o.units[u][1], stat(its, g), 'pq-ut'));
+        stds.filter(function (a) { return a.u === u; }).forEach(function (a) { var d = el('details', 'pq-std'), sm = el('summary'); sm.appendChild(row('[' + a.c + '] ' + (o.codes[a.c] || ''), a)); d.appendChild(sm);
+          d.appendChild(topics(a, g)); card.appendChild(d); });
+        box.appendChild(card); });
+    }
+    function topics(a, g) { var ts = {}, to = []; a.items.forEach(function (x) { var t = x.t || '주제 없음'; if (!ts[t]) { ts[t] = []; to.push(t); } ts[t].push(x); }); to.sort(function (p, q) { return p.localeCompare(q, 'ko'); });
+      var tp = el('div', 'pq-tp'); to.forEach(function (t) { tp.appendChild(row(t, stat(ts[t], g))); }); return tp; }
+    // 탐험 지도: 단원 = 섬, 성취기준 = 오솔길 위의 지점(한 줄에 3곳, 줄마다 방향을 바꿔 구불구불). 안 가 본 곳은 안개, 잘하는 곳(80% 이상, 3문제 이상)은 깃발
+    function mapView(units, stds, next, g) {
+      var NS = 'http://www.w3.org/2000/svg', W = 360, COLS = [64, 180, 296], ROW = 96, y = 18, parts = [], nodes = [], ports = [];
+      function mk(tag, at, txt) { var e = document.createElementNS(NS, tag); for (var k in at) e.setAttribute(k, at[k]); if (txt != null) e.textContent = txt; return e; }
+      var svg = mk('svg', { viewBox: '0 0 ' + W + ' 100', class: 'pq-world', role: 'img', 'aria-label': '탐험 지도' });
+      var defs = mk('defs', {}); defs.innerHTML = '<linearGradient id="pqsea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cfeaf7"/><stop offset="1" stop-color="#a7d3ec"/></linearGradient>'
+        + '<radialGradient id="pqfog"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>'; svg.appendChild(defs);
+      var sea = mk('rect', { x: 0, y: 0, width: W, height: 100, fill: 'url(#pqsea)', rx: 14 }); svg.appendChild(sea);
+      var waves = mk('g', { stroke: '#ffffff', 'stroke-opacity': '.55', fill: 'none', 'stroke-width': 1.4, 'stroke-linecap': 'round' }); svg.appendChild(waves);
+      var land = mk('g', {}), trail = mk('g', {}), pins = mk('g', {}); svg.appendChild(land); svg.appendChild(trail); svg.appendChild(pins);
+      units.forEach(function (u, ui) {
+        var ss = stds.filter(function (a) { return a.u === u; }); if (!ss.length) return;
+        var rows = Math.ceil(ss.length / 3), top = y, h = 72 + rows * ROW, cx = W / 2, cy = top + h / 2;
+        // 섬 모양: 모서리가 둥근 사각형 둘레에 물결(단원마다 모양이 조금 다름)
+        var pts = [], n = 44; for (var i = 0; i < n; i++) { var t = i / n * Math.PI * 2, c = Math.cos(t), s = Math.sin(t), r = 1 + .035 * Math.sin(t * 5 + ui * 1.7) + .025 * Math.sin(t * 9 + ui);
+          var px = cx + Math.sign(c) * Math.pow(Math.abs(c), .55) * (W / 2 - 14) * r, py = cy + Math.sign(s) * Math.pow(Math.abs(s), .55) * (h / 2 - 2) * r; pts.push(px.toFixed(1) + ',' + py.toFixed(1)); }
+        land.appendChild(mk('polygon', { points: pts.join(' '), fill: '#f1e2b3', stroke: '#d4bd84', 'stroke-width': 2 }));
+        var inner = pts.map(function (p) { var q = p.split(','), dx = q[0] - cx, dy = q[1] - cy; return (cx + dx * .9).toFixed(1) + ',' + (cy + dy * .86).toFixed(1); });
+        land.appendChild(mk('polygon', { points: inner.join(' '), fill: '#d9ecb9', opacity: '.85' }));
+        var st = stat([].concat.apply([], ss.map(function (a) { return a.items; })), g), ex = ss.filter(function (a) { return a.s; }).length;
+        land.appendChild(mk('text', { x: 30, y: top + 26, 'font-size': 15, 'font-weight': 800, fill: '#5a4320' }, (ui + 1) + '. ' + o.units[u][1]));
+        land.appendChild(mk('text', { x: W - 30, y: top + 26, 'font-size': 11.5, 'text-anchor': 'end', fill: '#7a6136' }, '탐험 ' + ex + '/' + ss.length + '곳' + (st.s ? ' · ' + Math.round(st.a * 100) + '%' : '')));
+        // 나무 몇 그루(꾸밈)
+        [[34, top + h - 26], [W - 36, top + 46], [W - 48, top + h - 30]].forEach(function (p, k) { land.appendChild(mk('text', { x: p[0], y: p[1], 'font-size': 15, 'text-anchor': 'middle', opacity: .8 }, k === 1 ? '🌲' : '🌳')); });
+        ss.forEach(function (a, i) { var r = Math.floor(i / 3), c = i % 3, col = r % 2 ? 2 - c : c, x = COLS[col], yy = top + 74 + r * ROW + (c === 1 ? 8 : 0); nodes.push({ a: a, x: x, y: yy }); });
+        ports.push([nodes[nodes.length - ss.length], nodes[nodes.length - 1]]);
+        y = top + h + 34;
+      });
+      var H = y - 10; svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H); sea.setAttribute('height', H);
+      for (var wy = 30; wy < H; wy += 46) for (var wx = (wy / 46 % 2) * 40 + 8; wx < W; wx += 80) waves.appendChild(mk('path', { d: 'M' + wx + ' ' + wy + ' q 6 -5 12 0 t 12 0' }));
+      // 오솔길(같은 섬 안)과 뱃길(섬과 섬 사이)
+      for (var i = 1; i < nodes.length; i++) { var p = nodes[i - 1], q = nodes[i], sameIsland = p.a.u === q.a.u;
+        var mx = (p.x + q.x) / 2 + (sameIsland ? 0 : 40), my = (p.y + q.y) / 2 + (sameIsland ? -14 : 0);
+        trail.appendChild(mk('path', { d: 'M' + p.x + ' ' + p.y + ' Q ' + mx + ' ' + my + ' ' + q.x + ' ' + q.y, fill: 'none', stroke: sameIsland ? '#a0743c' : '#3f7fb3', 'stroke-width': sameIsland ? 3 : 2.4, 'stroke-dasharray': sameIsland ? '7 6' : '3 6', 'stroke-linecap': 'round', opacity: .8 })); }
+      nodes.forEach(function (nd) { var a = nd.a, gx = mk('g', { class: 'pq-pin' + (openC === a.c ? ' on' : ''), tabindex: 0, role: 'button', 'aria-label': '[' + a.c + '] ' + (o.codes[a.c] || '') + (a.s ? ' 맞힌 비율 ' + Math.round(a.a * 100) + '%' : ' 아직 안 가 봄') });
+        if (next && a.c === next.c) { var ring = mk('circle', { cx: nd.x, cy: nd.y, r: 20, fill: 'none', stroke: '#2f6fdf', 'stroke-width': 3 });
+          ring.appendChild(mk('animate', { attributeName: 'r', values: '20;30;20', dur: '1.8s', repeatCount: 'indefinite' })); ring.appendChild(mk('animate', { attributeName: 'opacity', values: '1;0;1', dur: '1.8s', repeatCount: 'indefinite' }));
+          gx.appendChild(ring); gx.appendChild(mk('text', { x: nd.x, y: nd.y - 26, 'font-size': 10.5, 'font-weight': 800, 'text-anchor': 'middle', fill: '#1f4fb0' }, '★ 다음 목적지')); }
+        if (!a.s) gx.appendChild(mk('circle', { cx: nd.x, cy: nd.y, r: 28, fill: 'url(#pqfog)' }));
+        gx.appendChild(mk('circle', { cx: nd.x, cy: nd.y, r: 17, fill: col(a.s ? a.a : null), stroke: '#fff', 'stroke-width': 3 }));
+        gx.appendChild(mk('text', { x: nd.x, y: nd.y + 4.5, 'font-size': a.s ? 11.5 : 15, 'font-weight': 800, 'text-anchor': 'middle', fill: '#fff' }, a.s ? Math.round(a.a * 100) + '%' : '?'));
+        if (a.s >= 3 && a.a >= .8) { gx.appendChild(mk('line', { x1: nd.x + 12, y1: nd.y - 12, x2: nd.x + 12, y2: nd.y - 34, stroke: '#5a4320', 'stroke-width': 2 }));
+          gx.appendChild(mk('path', { d: 'M' + (nd.x + 12) + ' ' + (nd.y - 34) + ' l 14 5 l -14 5 z', fill: '#d64541' })); }
+        var nm = o.codes[a.c] || a.c, l1 = nm.slice(0, 8), l2 = nm.length > 8 ? nm.slice(8, 15) + (nm.length > 15 ? '…' : '') : '';
+        gx.appendChild(mk('text', { x: nd.x, y: nd.y + 33, 'font-size': 12, 'font-weight': 700, 'text-anchor': 'middle', fill: '#3b3324' }, l1));
+        if (l2) gx.appendChild(mk('text', { x: nd.x, y: nd.y + 47, 'font-size': 12, 'font-weight': 700, 'text-anchor': 'middle', fill: '#3b3324' }, l2));
+        var go = function () { openC = openC === a.c ? '' : a.c; draw(); var d = box.querySelector('.pq-spot'); if (d) d.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); };
+        gx.addEventListener('click', go); gx.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
+        pins.appendChild(gx); });
+      // 나침반(꾸밈)
+      var cmp = mk('g', { transform: 'translate(' + (W - 22) + ' ' + (H - 24) + ')', opacity: .75 }); cmp.appendChild(mk('circle', { r: 13, fill: '#fff', stroke: '#7a6136', 'stroke-width': 1.5 }));
+      cmp.appendChild(mk('path', { d: 'M0 -10 L3 0 L0 10 L-3 0 Z', fill: '#d64541' })); cmp.appendChild(mk('text', { y: -15, 'font-size': 8, 'text-anchor': 'middle', fill: '#5a4320', 'font-weight': 800 }, 'N')); svg.appendChild(cmp);
+      var wrap = el('div', 'pq-mapwrap'); wrap.appendChild(svg); box.appendChild(wrap);
+      box.appendChild(el('p', 'pq-desc', '지점을 누르면 그곳의 주제별 기록을 보고 바로 문제를 풀러 갈 수 있어요. 안개(?)는 문제를 풀면 걷히고, 80% 이상(3문제 이상) 맞힌 곳에는 깃발이 꽂혀요.'));
+      var a = openC ? stds.filter(function (x) { return x.c === openC; })[0] : null;
+      if (a) { var sp = el('div', 'pq-spot'); sp.appendChild(el('b', '', '[' + a.c + '] ' + (o.codes[a.c] || ''))); sp.appendChild(el('small', '', o.units[a.u][1]));
+        sp.appendChild(row('이 성취기준 전체', a)); if (!a.s) sp.appendChild(el('p', 'pq-desc', '아직 안 가 본 곳이에요. 문제를 풀면 안개가 걷혀요.'));
+        sp.appendChild(topics(a, g)); var gb = el('a', 'pq-btn', '여기 문제 풀러 가기 →'); gb.href = 'index.html#' + a.u + '/' + encodeURIComponent(a.c); sp.appendChild(gb);
+        box.appendChild(sp); }
+      else if (next) { var hint = el('div', 'pq-spot pq-next'); hint.appendChild(el('b', '', '★ 다음 목적지: [' + next.c + '] ' + (o.codes[next.c] || '')));
+        hint.appendChild(el('small', '', next.s ? '맞힌 비율 ' + Math.round(next.a * 100) + '% · 가장 약한 곳이에요' : '아직 안 가 본 곳이에요'));
+        var nb = el('a', 'pq-btn', '여기 문제 풀러 가기 →'); nb.href = 'index.html#' + next.u + '/' + encodeURIComponent(next.c); hint.appendChild(nb); box.appendChild(hint); }
     }
     var c = getCode(); if (c) { head(); box.appendChild(el('p', 'pq-load', '여는 중…')); open(c); } else gate();
   }
