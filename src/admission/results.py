@@ -247,8 +247,11 @@ for i, (name, rows) in enumerate(univ.items(), 1):
 json.dump(index, open(os.path.join(out, 'index.json'), 'w'), ensure_ascii=False, separators=(',', ':'))
 
 # '내 등급으로 찾기'용: 대학·모집단위·캠퍼스·전형(묶음 j)마다 등급 숫자가 있는 가장 최근 해의 컷 하나
+#   표본 수(2026-12-16): 등록인원, 없으면 모집인원+충원, 없으면 모집인원 → 줄 끝(10번째 칸). 원본 없이 붙일 때는 add_sizes.js
 #   기준 순서: 70%컷 → 50%컷 → 평균. cuts.json = { u: [대학 이름], g: [구분], l: [전형 이름], rows: [[대학, 구분, 유형, 전형이름, 모집단위, 캠퍼스, 학년도, 기준(0=70,1=50,2=평균), 값]] }
 cut = {'u': [], 'g': ['서울', '경기인천', '지거국'], 'l': [], 'rows': []}; lpos = {}
+def num(v): return v if isinstance(v, (int, float)) else (int(v.strip()) if isinstance(v, str) and v.strip().isdigit() else None)
+def size(x): e, a, f = num(x['e']), num(x['a']), num(x['f']); return e if e and e > 0 else (a + (f or 0) if a and a > 0 else None)
 for ui, (name, rows) in enumerate(univ.items()):
     cut['u'].append(name); best = {}; old = {(c, ukey(m)) for c, m, _ in links.get(name, [])}
     for x in rows:
@@ -261,7 +264,7 @@ for ui, (name, rows) in enumerate(univ.items()):
         if k not in best or (x['y'], -b) > (best[k][0]['y'], -best[k][1]): best[k] = (x, b, v)
     for (t, j, m, c), (x, b, v) in best.items():
         if x['n'] not in lpos: lpos[x['n']] = len(cut['l']); cut['l'].append(x['n'])
-        cut['rows'].append([ui, cut['g'].index(x['g']) if x['g'] in cut['g'] else 0, t, lpos[x['n']], m, c, x['y'], b, round(v, 2)])
+        cut['rows'].append([ui, cut['g'].index(x['g']) if x['g'] in cut['g'] else 0, t, lpos[x['n']], m, c, x['y'], b, round(v, 2), size(x)])
 json.dump(cut, open(os.path.join(out, 'cuts.json'), 'w'), ensure_ascii=False, separators=(',', ':'))
 open(os.path.join(out, 'fixes.txt'), 'w').write('\n'.join(fixes) + '\n')
 print(f'대학 {len(univ)}곳, 행 {sum(len(v) for v in univ.values())} (뺀 줄 {dropped}), 바로잡음 {len(fixes)}건')

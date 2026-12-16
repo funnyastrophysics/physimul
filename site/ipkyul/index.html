@@ -266,7 +266,8 @@ var R = (function(){
   function pick(w){ reset(); st.u = w.u; st.c = w.c || ''; st.q = w.q || ''; if ($('ru')) { $('ru').value = w.u; $('rq').value = st.q; if (w.t != null) setType(w.t); } refresh(); }
 
   // ── 내 등급으로 찾기: 모집단위·전형마다 가장 최근 컷(70% → 50% → 평균)과 비교 ──
-  var cuts = null, curMode = 'look', me = { g:'', k:'9', t:0, r:'', q:'', more:{} };
+  var cuts = null, curMode = 'look', me = { g:'', k:'9', t:0, r:'', q:'', more:{}, s:'near' };
+  try { if (localStorage.getItem('ipk-me-sort') === 'n') me.s = 'n'; } catch (e) {}
   function mode(m){ curMode = m; if (!idx) return; $('rlook').style.display = m==='look' ? '' : 'none'; $('rme').style.display = m==='me' ? '' : 'none'; if (m==='me') meLoad(); }
   function meUI(){
     $('rme').innerHTML = '<button class="rreset" id="mreset">↺ 조건 초기화</button>'+
@@ -274,13 +275,17 @@ var R = (function(){
       '<select id="mr"><option value="">모든 지역</option><option value="0">서울</option><option value="1">경기·인천</option><option value="2">지역거점국립대</option></select>'+
       '<input id="mq" type="search" placeholder="학과 이름 (비워 두면 모든 학과)"></div>'+
       '<div class="chips" id="mt"><button data-t="0" class="on">교과</button><button data-t="1">종합</button><button data-t="2">논술</button></div>'+
+      '<div class="chips" id="ms"><button data-s="near">내 등급과 가까운 순</button><button data-s="n">표본 많은 순</button></div>'+
       '<div id="mout"></div>';
     $('mg').value = me.g; $('mk').value = me.k; $('mr').value = me.r; $('mq').value = me.q;
     ['mg','mq'].forEach(function(id){ $(id).addEventListener('input', function(){ me[id==='mg'?'g':'q'] = this.value.trim(); me.more = {}; meDraw(); }); });
     ['mk','mr'].forEach(function(id){ $(id).addEventListener('change', function(){ me[id==='mk'?'k':'r'] = this.value; me.more = {}; meDraw(); }); });
     document.querySelectorAll('#mt button').forEach(function(b){ b.addEventListener('click', function(){ me.t = +b.getAttribute('data-t'); me.more = {};
       document.querySelectorAll('#mt button').forEach(function(x){ x.classList.toggle('on', x===b); }); meDraw(); }); });
-    $('mreset').addEventListener('click', function(){ me = { g:'', k:'9', t:0, r:'', q:'', more:{} }; meUI(); meDraw(); });
+    document.querySelectorAll('#ms button').forEach(function(b){ b.classList.toggle('on', b.getAttribute('data-s')===me.s);
+      b.addEventListener('click', function(){ me.s = b.getAttribute('data-s'); me.more = {}; try { localStorage.setItem('ipk-me-sort', me.s); } catch (e) {}
+        document.querySelectorAll('#ms button').forEach(function(x){ x.classList.toggle('on', x===b); }); meDraw(); }); });
+    $('mreset').addEventListener('click', function(){ me = { g:'', k:'9', t:0, r:'', q:'', more:{}, s:me.s }; meUI(); meDraw(); });
   }
   function meLoad(){
     if (cuts) return meDraw();
@@ -299,6 +304,8 @@ var R = (function(){
       if (d >= 0.3) cat[0].push([d,r]); else if (d >= 0) cat[1].push([d,r]); else if (d >= -0.3) cat[2].push([d,r]);
     });
     cat[0].sort(function(a,b){ return a[0]-b[0]; }); cat[1].sort(function(a,b){ return a[0]-b[0]; }); cat[2].sort(function(a,b){ return b[0]-a[0]; });
+    // 표본 많은 순: 그 컷을 만든 인원(등록인원, 없으면 모집+충원)이 많은 곳부터. 인원을 모르면 맨 뒤, 같으면 내 등급과 가까운 순 그대로
+    if (me.s === 'n') cat.forEach(function(c){ c.forEach(function(x, i){ x.o = i; }); c.sort(function(a,b){ var p = a[1][9], q = b[1][9]; return (q==null?-1:q) - (p==null?-1:p) || a.o - b.o; }); });
     var name = ['안정','적정','소신'], why = ['지난 컷이 내 등급보다 0.3 넘게 낮음(쉬움)','지난 컷이 내 등급과 비슷하거나 조금 낮음(0~0.3)','지난 컷이 내 등급보다 조금 높음(0.3 이내)'];
     var h = '<p class="desc">'+(me.k==='5' ? '5등급제 '+g.toFixed(2)+' → 9등급제 약 <b>'+g9.toFixed(2)+'</b>로 바꿔 비교했어요. ' : '')+
       '모집단위·전형마다 가장 최근 해의 컷(70%컷이 없으면 50%컷이나 평균)과 비교해요. <b>수능 최저, 서류·면접 평가는 반영하지 않았어요.</b>'+(me.t===1?' 종합전형은 서류를 읽고 뽑아서 등급만으로 판단하기 어려워요.':'')+(me.t===2?' 논술전형은 논술 실력이 중요해서 등급은 참고만 하세요.':'')+'</p>';
@@ -306,7 +313,7 @@ var R = (function(){
       var list = cat[i], lim = 30*((me.more[i]||0)+1);
       h += '<div class="mecat c'+(i+1)+'">'+name[i]+' '+list.length+'곳 <span>'+why[i]+'</span></div>';
       list.slice(0, lim).forEach(function(x, j){ var r = x[1];
-        h += '<button class="meit" data-c="'+i+'" data-j="'+j+'"><span><b>'+esc(cuts.u[r[0]])+'</b> · '+esc(r[4])+(r[5]?' <small>('+esc(r[5])+')</small>':'')+'<br><small>'+esc(cuts.l[r[3]])+'</small></span><span class="v">'+r[8].toFixed(2)+'<br><small>\''+String(r[6]).slice(2)+' '+B[r[7]]+'</small><br><small class="five">5등급≈'+CONV.to5(r[8]).toFixed(2)+'</small></span></button>'; });
+        h += '<button class="meit" data-c="'+i+'" data-j="'+j+'"><span><b>'+esc(cuts.u[r[0]])+'</b> · '+esc(r[4])+(r[5]?' <small>('+esc(r[5])+')</small>':'')+'<br><small>'+esc(cuts.l[r[3]])+' · '+(r[9]!=null ? '표본 '+r[9]+'명' : '표본 인원 모름')+'</small></span><span class="v">'+r[8].toFixed(2)+'<br><small>\''+String(r[6]).slice(2)+' '+B[r[7]]+'</small><br><small class="five">5등급≈'+CONV.to5(r[8]).toFixed(2)+'</small></span></button>'; });
       if (list.length > lim) h += '<button class="rmore" data-more="'+i+'" style="margin-bottom:6px">'+name[i]+' 더 보기 ('+(list.length-lim)+'곳 남음)</button>';
     });
     out.innerHTML = h;
