@@ -1,0 +1,346 @@
+푸리에 급수와 푸리에 변환
+  <h1>푸리에 급수와 푸리에 변환</h1>
+  <p class="hint" id="hintTxt"></p>
+  <div class="card">
+    <div class="tabs" id="tabs">
+      <button data-m="make">파형 만들기</button>
+      <button data-m="custom">직접 만들기</button>
+      <button data-m="feat">파형의 특징</button>
+      <button data-m="ft">푸리에 변환</button>
+    </div>
+    <div class="m-make m-custom">
+      <div class="seg4 m-make" id="pick">
+        <button data-w="sine">정현파</button><button data-w="square" class="on">사각파</button><button data-w="saw">톱니파</button><button data-w="tri">삼각파</button>
+      </div>
+      <div class="formula" id="formula"></div>
+      <canvas id="sum" style="height:230px"></canvas>
+      <div class="row">
+        <button class="b primary m-make" id="stepB">▶ 하나씩 더하기</button>
+        <button class="b" id="sndB">🔊 소리 듣기</button>
+        <label class="chk m-make"><input type="checkbox" id="cTarget" checked> 목표 파형</label>
+        <label class="chk"><input type="checkbox" id="cParts"> 각 항 겹쳐 보기</label>
+      </div>
+      <div class="row m-custom">
+        <button class="b" data-load="square">사각파처럼</button><button class="b" data-load="saw">톱니파처럼</button><button class="b" data-load="tri">삼각파처럼</button>
+        <button class="b" id="rndB">무작위</button><button class="b" id="zeroB">모두 0</button>
+      </div>
+      <div class="stats" id="stats"></div>
+    </div>
+    <div class="m-feat">
+      <canvas id="feat" style="height:420px"></canvas>
+      <div class="ear">
+        <h3 class="sub">우리 귀에는 이렇게 들려요 <small>누르면 같은 높이(220 Hz)로 들려줘요</small></h3>
+        <div class="scale"><span>부드러움</span><i></i><span>날카로움</span></div>
+        <div class="ears" id="featSnd"></div>
+      </div>
+    </div>
+  </div>
+  <div class="card m-make m-custom">
+    <div class="sl m-make"><div class="top"><span>더한 사인파의 수</span><b id="kV"></b></div>
+      <input type="range" id="kS" min="1" max="25" step="1" value="3"><div class="range"><span>1개</span><span>25개</span></div></div>
+    <h3 class="sub">더한 사인파 하나하나 <small id="termsNote"></small></h3>
+    <canvas id="terms" style="height:200px"></canvas>
+    <h3 class="sub">진동수별 세기 (스펙트럼) <small id="specNote"></small></h3>
+    <canvas id="spec" style="height:170px"></canvas>
+    <p class="note" id="noteTxt"></p>
+  </div>
+  <div class="card m-ft">
+    <h3 class="sub" style="margin-top:0">① 섞인 신호 <small>두 사인파를 더한 신호(시간에 따라)</small></h3>
+    <canvas id="ftSig" style="height:150px"></canvas>
+    <div class="controls" style="margin-top:8px">
+      <div class="sl"><div class="top"><span>첫째 진동수 f₁</span><b id="f1V"></b></div><input type="range" id="f1S" min="1" max="7" step="0.5" value="2"><div class="range"><span>1 Hz</span><span>7 Hz</span></div></div>
+      <div class="sl"><div class="top"><span>둘째 진동수 f₂</span><b id="f2V"></b></div><input type="range" id="f2S" min="1" max="7" step="0.5" value="5"><div class="range"><span>1 Hz</span><span>7 Hz</span></div></div>
+      <div class="sl"><div class="top"><span>둘째 사인파의 세기</span><b id="a2V"></b></div><input type="range" id="a2S" min="0" max="1" step="0.1" value="0.6"><div class="range"><span>0</span><span>1</span></div></div>
+    </div>
+    <h3 class="sub">② 원 둘레에 감기 <small>감는 빠르기를 바꿔 보세요</small></h3>
+    <canvas id="ftWind" style="height:300px"></canvas>
+    <div class="sl"><div class="top"><span>감는 빠르기 (1초에 몇 바퀴)</span><b id="fwV"></b></div><input type="range" id="fwS" min="0" max="8" step="0.05" value="0.8"><div class="range"><span>0</span><span>8 바퀴/s</span></div></div>
+    <div class="row"><button class="b primary" id="sweepB">▶ 천천히 돌려 보기</button></div>
+    <h3 class="sub">③ 푸리에 변환 결과 <small>감는 빠르기마다 무게 중심이 얼마나 쏠리는지</small></h3>
+    <canvas id="ftSpec" style="height:180px"></canvas>
+    <div class="stats" id="ftStats"></div>
+  </div>
+  <div class="card m-ft">
+    <h3 class="sub" style="margin-top:0">푸리에 변환이 뭐예요?</h3>
+    <p class="note" style="font-size:14px;color:var(--ink)"><b>푸리에 급수</b>는 사인파들을 <b>더해서</b> 원하는 파형을 만드는 방법이고, <b>푸리에 변환</b>은 그 반대로 여러 진동이 섞인 신호를 <b>나누어서</b> "어떤 진동수가 얼마나 들어 있는지"를 찾아내는 계산이에요. 시간에 따른 그래프(시간 영역)를 진동수에 따른 막대·곡선(진동수 영역, 스펙트럼)으로 바꾸는 것이죠. 거꾸로 스펙트럼에서 사인파들을 다시 더하면 원래 신호로 돌아오는데, 이것을 <b>역변환</b>이라고 해요.</p>
+    <p class="note" style="font-size:14px;color:var(--ink)"><b>어떻게 찾아낼까? (위의 그림)</b> 신호를 원 둘레에 감아요. 시간이 흐를수록 바늘이 돌고, 바늘 길이는 그 순간의 신호 값이에요. 감는 빠르기가 신호 속 진동수와 <b>딱 맞으면</b> 신호가 클 때(+)는 늘 같은 쪽에, 작을 때(−)는 늘 반대쪽에 감겨서 그림 전체가 한쪽으로 쏠리고, 무게 중심(주황 점)이 가운데에서 멀어져요. 맞지 않으면 골고루 감겨 무게 중심이 가운데에 머물러요. 감는 빠르기를 0부터 끝까지 바꾸며 무게 중심이 얼마나 멀어지는지 그린 것이 ③의 그래프, 곧 푸리에 변환이에요. 봉우리가 서는 곳이 신호에 들어 있는 진동수랍니다. 식으로는 F(f) = ∫ g(t) e<sup>−2πift</sup> dt 이고, e<sup>−2πift</sup>가 바로 '1초에 f바퀴 감기'를 뜻해요.</p>
+    <p class="note" style="font-size:14px;color:var(--ink)"><b>어디에 쓰일까?</b> 이 사이트의 측정 도구 <a href="../../tools/spectrum/">주파수 분석</a>과 악기 조율기(튜너), 음악 앱의 이퀄라이저, 목소리·소음 분리, MP3·JPEG 같은 압축(사람이 잘 못 느끼는 진동수를 덜어 냄), 휴대폰·와이파이 통신, 병원의 MRI, 빛을 나누어 별의 성분을 알아내는 분광학 등 거의 모든 신호 처리에 쓰여요.</p>
+  </div>
+  <div class="card m-feat">
+    <div class="feats">
+      <div class="ft"><h4><i style="background:#2f6fdf"></i>정현파 (사인파)</h4><ul>
+        <li><b>배음:</b> 없음. 기본 진동수 f 하나뿐인 가장 단순한 파동</li>
+        <li><b>소리:</b> 가장 맑고 부드러움, “우—” (소리굽쇠, 휘파람)</li>
+        <li><b>쓰임:</b> 가정용 교류 전기(60 Hz), 단진동, 전파의 반송파. 모든 파형을 만드는 '벽돌'</li></ul></div>
+      <div class="ft"><h4><i style="background:#e0782f"></i>사각파</h4><ul>
+        <li><b>배음:</b> 홀수 배음만(f, 3f, 5f …), 세기는 1/n로 천천히 줄어듦</li>
+        <li><b>소리:</b> 날카롭고 속이 빈 듯한 “삐—” (옛 게임기 소리, 클라리넷과 비슷)</li>
+        <li><b>쓰임:</b> 디지털 신호(0과 1), 컴퓨터의 시계 신호, LED 밝기 조절(PWM)</li>
+        <li><b>특징:</b> 값이 뚝 끊기는 곳에서 항을 아무리 많이 더해도 약 9 % 튀어나옴(깁스 현상)</li></ul></div>
+      <div class="ft"><h4><i style="background:#c0392b"></i>톱니파</h4><ul>
+        <li><b>배음:</b> 모든 배음(f, 2f, 3f …), 세기는 1/n</li>
+        <li><b>소리:</b> 가장 밝고 날카롭고 거친 “지잉—” (바이올린·금관 악기, 신시사이저)</li>
+        <li><b>쓰임:</b> 오실로스코프·옛 TV 화면을 왼쪽에서 오른쪽으로 쓸어 가는 신호, 전자 악기</li></ul></div>
+      <div class="ft"><h4><i style="background:#2e9e6a"></i>삼각파</h4><ul>
+        <li><b>배음:</b> 홀수 배음만, 세기는 1/n²로 빨리 줄어듦</li>
+        <li><b>소리:</b> 정현파에 가까운 부드러운 “후—” (플루트와 비슷)</li>
+        <li><b>쓰임:</b> 함수 발생기, 전자 악기의 떨림(비브라토) 신호</li>
+        <li><b>특징:</b> 꺾이기만 하고 끊기지는 않아서, 적은 항으로도 거의 똑같아짐</li></ul></div>
+    </div>
+    <p class="note"><b>왜 다르게 들릴까?</b> 네 소리는 높이(기본 진동수 f)가 같아도 함께 섞인 <b>높은 배음</b>의 양이 달라요. 높은 배음이 거의 없는 정현파·삼각파는 부드럽게, 높은 배음이 많은 사각파·톱니파는 날카롭게 들립니다. 짝수 배음이 빠진 사각파는 속이 빈 듯(콧소리처럼) 들리고, 모든 배음이 다 들어 있는 톱니파는 가장 꽉 차고 밝게 들려요. 사각파·톱니파는 같은 진폭이어도 훨씬 크게 들려서 조금 작게 틀었어요.</p>
+    <p class="note"><b>측정 도구로 직접 확인하기:</b> 기기 두 대를 준비해서, 한 대는 <a href="../../tools/tone/">소리 발생기</a>에서 파형(사각파·삼각파·톱니파)을 골라 소리를 내고, 다른 한 대는 <a href="../../tools/spectrum/">주파수 분석</a>을 켜서 마이크로 들어 보세요. 위쪽에는 파형이, 아래쪽에는 스펙트럼이 나와요. 사각파면 f, 3f, 5f …에, 톱니파면 f, 2f, 3f …에 봉우리가 서는지 확인해 보세요(주파수 분석이 바로 푸리에 변환을 하는 도구예요). 휴대폰 스피커와 마이크는 아주 낮거나 높은 소리를 잘 못 내고 못 들어서 파형 모서리가 둥글게 뭉개질 수 있지만, 배음의 봉우리는 잘 보여요. 440 Hz 정도로 해 보세요.</p>
+    <p class="note"><b>규칙:</b> 모양이 매끄러울수록 높은 배음이 빨리 사라지고(정현파 → 삼각파), 모서리가 날카롭거나 값이 뚝 끊길수록 높은 배음이 많이 필요합니다(사각파·톱니파). 같은 높이(기본 진동수)의 음이라도 배음의 구성이 다르면 소리 맵시(음색)가 달라집니다. 위의 단추로 네 소리를 같은 높이로 들어 비교해 보세요.</p>
+  </div>
+---CSS---
+.seg4{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-bottom:8px}
+.seg4 button{flex:1;font:inherit;font-size:14px;font-weight:700;padding:9px 4px;border:0;background:#fff;color:var(--sub);cursor:pointer}
+.seg4 button+button{border-left:1px solid var(--line)}
+.seg4 button.on{background:var(--accent);color:#fff}
+.formula{font-size:15px;line-height:1.7;padding:8px 10px;background:#f4f7fd;border-radius:8px;margin-bottom:6px}
+.formula .t{white-space:nowrap}
+.formula .new{background:#ffe7c2;border-radius:4px;padding:0 2px}
+h3.sub{font-size:15px;margin:14px 0 6px}
+h3.sub small{font-size:12px;color:var(--sub);font-weight:400;margin-left:4px}
+.feats{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px}
+.ft{border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.ft h4{margin:0 0 6px;font-size:16px;display:flex;align-items:center;gap:7px}
+.ft h4 i{width:12px;height:12px;border-radius:50%;display:inline-block}
+.ft ul{margin:0;padding-left:18px;font-size:14px;line-height:1.6;color:#3a4252}
+.ear{margin-top:8px}
+.scale{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700;color:var(--sub);margin:2px 0 8px}
+.scale i{flex:1;height:8px;border-radius:99px;background:linear-gradient(90deg,#2f6fdf,#2e9e6a,#e0782f,#c0392b)}
+.ears{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+@media (max-width:560px){ .ears{grid-template-columns:repeat(2,1fr)} }
+.ears button{font:inherit;text-align:left;border:1px solid var(--line);border-top:4px solid var(--c);border-radius:10px;background:#fff;padding:9px 10px;cursor:pointer;color:var(--ink)}
+.ears button b{display:block;font-size:15px;color:var(--c)}
+.ears button .feel{display:block;font-size:13px;font-weight:700;margin-top:3px}
+.ears button .like{display:block;font-size:12px;color:var(--sub);margin-top:3px;line-height:1.45}
+.ears button .pl{display:block;font-size:12px;margin-top:6px;color:var(--accent);font-weight:700}
+.ears button.on{background:#eef3fd;box-shadow:0 0 0 2px var(--c) inset}
+---SCRIPT---
+const SC = $('sum'), TC = $('terms'), PC = $('spec'), FC = $('feat');
+let s, tc, pc, fc; const rs = () => { s = fitCanvas(SC); tc = fitCanvas(TC); pc = fitCanvas(PC); fc = fitCanvas(FC); }; window.addEventListener('resize', rs);
+const PI = Math.PI, X1 = 4 * PI;   // 두 주기(0 ~ 4π)
+const WAVES = {
+  sine:   { name: '정현파', col: '#2f6fdf', pre: '', preV: 1, b: n => n === 1 ? 1 : 0, f: x => Math.sin(x), osc: 'sine' },
+  square: { name: '사각파', col: '#e0782f', pre: '4/π', preV: 4 / PI, b: n => n % 2 ? 1 / n : 0, f: x => Math.sin(x) >= 0 ? 1 : -1, osc: 'square' },
+  saw:    { name: '톱니파', col: '#c0392b', pre: '2/π', preV: 2 / PI, b: n => (n % 2 ? 1 : -1) / n, f: x => (((x + PI) % (2 * PI)) - PI) / PI, osc: 'sawtooth' },
+  tri:    { name: '삼각파', col: '#2e9e6a', pre: '8/π²', preV: 8 / (PI * PI), b: n => n % 2 ? ((n - 1) / 2 % 2 ? -1 : 1) / (n * n) : 0, f: x => 2 / PI * Math.asin(Math.sin(x)), osc: 'triangle' },
+};
+const NC = 10;   // 직접 만들기: sin x ~ sin 10x
+let mode = 'make', wave = 'square', custom = [0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0], stepT = null, newN = 0;
+const hue = n => 'hsl(' + ((215 + (n - 1) * 37) % 360) + ',70%,' + (n === 1 ? 45 : 48) + '%)';
+
+// 지금 더한 항들: [{n, b(상대 크기), a(실제 크기)}]
+function terms(){
+  if (mode === 'custom') return custom.map((a, n) => ({ n, b: a, a })).filter(t => t.n >= 1 && Math.abs(t.a) > 1e-6);
+  const W = WAVES[wave], k = wave === 'sine' ? 1 : +$('kS').value, out = [];
+  for (let n = 1; out.length < k && n < 200; n++){ const b = W.b(n); if (b) out.push({ n, b, a: b * W.preV }); }
+  return out;
+}
+const sumAt = (ts, x) => ts.reduce((v, t) => v + t.a * Math.sin(t.n * x), 0);
+function frac(t){ const m = Math.abs(t.b), sg = t.b < 0 ? '−' : '+', nx = (t.n === 1 ? '' : t.n) + 'x';
+  if (mode === 'custom') return { sg, txt: (Math.abs(m - 1) < 1e-6 ? '' : m.toFixed(2) + ' ') + 'sin ' + nx };
+  const d = Math.round(1 / m); return { sg, txt: (d === 1 ? '' : '1/' + d + ' ') + 'sin ' + nx }; }
+
+// x축 눈금: π 단위
+function piAxes(ctx, W, H, y0, y1, o){
+  o = o || {}; const L = o.L || 40, R = 12, top = o.top || 10, B = o.B || 26, pw = W - L - R, h = H - top - B;
+  const X = v => L + v / X1 * pw, Y = v => top + h - (v - y0) / (y1 - y0) * h;
+  ctx.strokeStyle = '#d9dde4'; ctx.lineWidth = 1; ctx.strokeRect(L, top, pw, h);
+  ['', 'π', '2π', '3π', '4π'].forEach((l, i) => { const x = X(i * PI); ctx.strokeStyle = '#eef0f4'; ctx.beginPath(); ctx.moveTo(x, top); ctx.lineTo(x, top + h); ctx.stroke(); if (!o.noX) T(ctx, i ? l : '0', x, top + h + 10, { size: 11 }); });
+  (o.yt || [-1, 0, 1]).forEach(v => { ctx.strokeStyle = v ? '#eef0f4' : '#c3c9d4'; ctx.beginPath(); ctx.moveTo(L, Y(v)); ctx.lineTo(L + pw, Y(v)); ctx.stroke(); T(ctx, String(v).replace('-', '−'), L - 5, Y(v), { size: 11, align: 'right' }); });
+  return { X, Y, L, pw, top, h };
+}
+function curve(ctx, A, fn, col, lw, dash){ const pts = []; for (let i = 0; i <= 400; i++){ const x = i / 400 * X1; pts.push([A.X(x), A.Y(fn(x))]); } line(ctx, pts, col, lw, dash); }
+
+function drawSum(ts){
+  const { ctx, W, H } = s; ctx.clearRect(0, 0, W, H);
+  let mx = 1; for (let i = 0; i <= 400; i++) mx = Math.max(mx, Math.abs(sumAt(ts, i / 400 * X1)));
+  const ym = mode === 'custom' ? Math.max(1.5, Math.ceil(mx * 1.15 * 2) / 2) : 1.5, yt = ym > 2.6 ? [-2, -1, 0, 1, 2] : [-1, 0, 1];
+  const A = piAxes(ctx, W, H, -ym, ym, { yt });
+  const Wv = WAVES[wave], col = mode === 'custom' ? '#1d2330' : Wv.col;
+  if (mode === 'make' && $('cTarget').checked) curve(ctx, A, Wv.f, 'rgba(90,100,120,.55)', 1.6, [6, 5]);
+  if ($('cParts').checked) ts.forEach(t => curve(ctx, A, x => t.a * Math.sin(t.n * x), hue(t.n), 1.2, [3, 3]));
+  const nt = ts.find(t => t.n === newN); if (nt) curve(ctx, A, x => nt.a * Math.sin(nt.n * x), '#e0782f', 2, [2, 3]);
+  curve(ctx, A, x => sumAt(ts, x), col, 2.8);
+  T(ctx, mode === 'make' ? '굵은 선: 더한 결과' + ($('cTarget').checked ? ',  점선: 목표 ' + Wv.name : '') : '굵은 선: 내가 만든 파형', A.L + 6, A.top + 9, { size: 11, align: 'left', color: SUB });
+  if (nt) T(ctx, '방금 더한 항: sin ' + (nt.n === 1 ? '' : nt.n) + 'x', A.L + A.pw - 6, A.top + 9, { size: 11, align: 'right', color: '#e0782f', bold: true });
+}
+function drawTerms(ts){
+  const show = ts.slice(0, 7), more = ts.length - show.length, rowH = 44, need = show.length * rowH + (more > 0 ? 24 : 4) + 18;
+  if (Math.abs(TC.clientHeight - need) > 1){ TC.style.height = need + 'px'; tc = fitCanvas(TC); }
+  const { ctx, W, H } = tc; ctx.clearRect(0, 0, W, H);
+  const L = 104, pw = W - L - 12, X = v => L + v / X1 * pw;
+  show.forEach((t, i) => {
+    const y0 = 8 + i * rowH + rowH / 2, amp = rowH * 0.4, isNew = t.n === newN;
+    if (isNew){ ctx.fillStyle = '#fff3e0'; ctx.fillRect(0, y0 - rowH / 2 + 1, W, rowH - 2); }
+    ctx.strokeStyle = '#e3e7ee'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(L, y0); ctx.lineTo(L + pw, y0); ctx.stroke();
+    const sc = mode === 'custom' ? 1 : 1;   // 상대 크기 b를 그대로 그림(sin x의 높이가 1)
+    const pts = []; for (let k = 0; k <= 300; k++){ const x = k / 300 * X1; pts.push([X(x), y0 - amp * t.b * sc * Math.sin(t.n * x)]); } line(ctx, pts, hue(t.n), 2);
+    const fr = frac(t); T(ctx, (i ? fr.sg + ' ' : (t.b < 0 ? '− ' : '')) + fr.txt, 8, y0, { size: 13, align: 'left', bold: true, color: hue(t.n) });
+  });
+  if (more > 0) T(ctx, '+ … (나머지 ' + more + '개)', 8, 8 + show.length * rowH + 10, { size: 13, align: 'left', color: SUB, bold: true });
+  ['0', 'π', '2π', '3π', '4π'].forEach((l, i) => T(ctx, l, X(i * PI), H - 8, { size: 10, color: SUB }));
+}
+let specA = null;
+function drawSpec(ts){
+  const { ctx, W, H } = pc; ctx.clearRect(0, 0, W, H);
+  const M = mode === 'custom' ? NC : Math.max(9, Math.min(25, ts.length ? ts[ts.length - 1].n : 1)), L = 34, R = 10, top = 10, B = 30, pw = W - L - R, h = H - top - B;
+  const signed = mode === 'custom', yz = signed ? top + h / 2 : top + h, sc = signed ? h / 2 : h, bw = pw / M;
+  specA = { L, bw, M, top, h, yz, sc };
+  ctx.strokeStyle = '#d9dde4'; ctx.strokeRect(L, top, pw, h); ctx.strokeStyle = '#c3c9d4'; ctx.beginPath(); ctx.moveTo(L, yz); ctx.lineTo(L + pw, yz); ctx.stroke();
+  const ref = mode === 'custom' ? 1 : (ts[0] ? Math.abs(ts[0].a) : 1);
+  for (let n = 1; n <= M; n++){
+    const t = ts.find(q => q.n === n), v = t ? (signed ? t.a : Math.abs(t.a) / ref) : 0, x = L + (n - 0.5) * bw;
+    if (mode === 'custom'){ ctx.fillStyle = '#f1f4f9'; ctx.fillRect(x - bw * .32, top, bw * .64, h); }
+    if (t){ ctx.fillStyle = hue(n); ctx.fillRect(x - bw * .32, yz, bw * .64, -v * sc); if (n === newN){ ctx.strokeStyle = '#e0782f'; ctx.lineWidth = 2; ctx.strokeRect(x - bw * .32, yz, bw * .64, -v * sc); } }
+    if (M <= 12 || n % 2 || n === 1) T(ctx, (n === 1 ? '' : n) + 'f', x, top + h + 10, { size: 10, color: SUB });
+  }
+  T(ctx, mode === 'custom' ? '+1' : '1', L - 5, top + 4, { size: 10, align: 'right' }); T(ctx, mode === 'custom' ? '−1' : '0', L - 5, top + h - 2, { size: 10, align: 'right' });
+  T(ctx, '진동수', L + pw / 2, H - 6, { size: 11, color: SUB });
+  $('specNote').textContent = mode === 'custom' ? '막대를 위아래로 끌어 세기를 정하세요' : '가장 낮은 진동수 f(기본 진동)의 세기를 1로 볼 때';
+}
+// 직접 만들기: 막대 끌기
+function setBar(x, y){ if (mode !== 'custom' || !specA) return false; const n = Math.floor((x - specA.L) / specA.bw) + 1; if (n < 1 || n > NC) return false;
+  let v = (specA.yz - y) / specA.sc; v = Math.max(-1, Math.min(1, v)); if (Math.abs(v) < 0.06) v = 0; custom[n] = Math.round(v * 20) / 20; newN = n; changed(); }
+pointer(PC, (x, y) => setBar(x, y), (x, y) => setBar(x, y), () => { newN = 0; changed(); });
+
+function formulaHtml(ts){
+  if (mode === 'custom') return 'y = ' + (ts.length ? ts.map((t, i) => '<span class="t' + (t.n === newN ? ' new' : '') + '">' + (i || t.b < 0 ? (t.b < 0 ? ' − ' : ' + ') : '') + frac(t).txt + '</span>').join('') : '0');
+  const W = WAVES[wave]; if (wave === 'sine') return 'y = sin x';
+  return 'y = ' + W.pre + ' ( ' + ts.map((t, i) => { const fr = frac(t); return '<span class="t' + (t.n === newN ? ' new' : '') + '">' + (i ? ' ' + fr.sg + ' ' : '') + fr.txt + '</span>'; }).join('') + (ts.length >= 25 ? ' + …' : '') + ' )';
+}
+function stats(ts){
+  let mx = 0, err = 0; const N = 800, tgt = WAVES[wave].f;
+  for (let i = 0; i < N; i++){ const x = (i + .5) / N * X1, v = sumAt(ts, x); mx = Math.max(mx, Math.abs(v)); err += (v - tgt(x)) ** 2; }
+  const top = ts.length ? ts[ts.length - 1].n : 0;
+  if (mode === 'custom'){ setStats([['더한 사인파', ts.length + '개'], ['가장 높은 진동수', top ? top + 'f' : '-'], ['최댓값', mx.toFixed(2)]]); return; }
+  const it = [['더한 사인파', ts.length + '개'], ['가장 높은 진동수', top === 1 ? 'f (기본 진동)' : top + 'f'], ['목표와의 차이(평균)', Math.sqrt(err / N).toFixed(3)]];
+  if (wave === 'square' || wave === 'saw') it.push(['가장 높이 튀어나온 값', mx.toFixed(3), ORANGE]);
+  setStats(it);
+}
+let snd = null;
+function soundUpdate(ts){ if (!snd) return; const M = Math.max(2, ...ts.map(t => t.n)) + 1, re = new Float32Array(M), im = new Float32Array(M); ts.forEach(t => im[t.n] = t.a);
+  if (!ts.length) im[1] = 1e-6; snd.o.setPeriodicWave(snd.ac.createPeriodicWave(re, im)); }
+$('sndB').onclick = () => {
+  if (snd){ snd.g.gain.setTargetAtTime(0, snd.ac.currentTime, .03); const o = snd.o; setTimeout(() => o.stop(), 200); snd = null; $('sndB').textContent = '🔊 소리 듣기'; return; }
+  const ac = audio(), o = ac.createOscillator(), g = ac.createGain(); o.frequency.value = 220; g.gain.value = 0; o.connect(g).connect(ac.destination); o.start(); g.gain.setTargetAtTime(.18, ac.currentTime, .05);
+  snd = { ac, o, g }; soundUpdate(terms()); $('sndB').textContent = '■ 소리 끄기';
+};
+function changed(){
+  const ts = terms(); drawSum(ts); drawTerms(ts); drawSpec(ts); stats(ts); soundUpdate(ts);
+  $('formula').innerHTML = formulaHtml(ts);
+  $('kV').textContent = wave === 'sine' ? '1개 (더할 것 없음)' : $('kS').value + '개';
+  $('termsNote').textContent = mode === 'make' && wave !== 'sine' ? '(괄호 안의 항, 전체에 ' + WAVES[wave].pre + '를 곱함)' : '';
+  if (mode === 'make') $('noteTxt').innerHTML = NOTE[wave];
+}
+const NOTE = {
+  sine: '정현파는 사인파 <b>하나</b>뿐이라 더할 것이 없습니다. 진동수가 f인 음 하나만 있는 가장 순수한 파동입니다. 다른 파형을 골라 사인파를 하나씩 더해 보세요.',
+  square: '🔊 [소리 듣기]를 켜고 [하나씩 더하기]를 누르면, 정현파처럼 부드럽던 소리가 항이 더해질수록 점점 날카로워져요.<br>사각파 = (4/π)(sin x + ⅓ sin 3x + ⅕ sin 5x + …). <b>홀수 배</b> 진동수의 사인파만, 세기를 1/n로 줄여 가며 더합니다. 더할수록 모서리가 날카로워지지만, 값이 뚝 끊기는 곳 바로 옆은 항을 아무리 많이 더해도 약 9 % 튀어나옵니다(<b>깁스 현상</b>). 튀어나온 곳의 폭이 좁아질 뿐 높이는 줄지 않습니다.',
+  saw: '톱니파 = (2/π)(sin x − ½ sin 2x + ⅓ sin 3x − …). <b>모든</b> 정수 배 진동수의 사인파를 세기 1/n로, 부호를 번갈아 더합니다. 배음이 가장 많아 소리가 가장 밝고 거칩니다. 뚝 떨어지는 곳에서는 사각파처럼 깁스 현상이 생깁니다.',
+  tri: '삼각파 = (8/π²)(sin x − ⅑ sin 3x + ¹⁄₂₅ sin 5x − …). 사각파처럼 <b>홀수 배</b>만 쓰지만 세기가 1/n²로 아주 빨리 줄어들어, 서너 개만 더해도 거의 똑같아집니다. 꺾이기는 해도 끊기지는 않기 때문입니다.',
+};
+function stopStep(){ if (stepT){ clearInterval(stepT); stepT = null; $('stepB').textContent = '▶ 하나씩 더하기'; } }
+$('stepB').onclick = () => {
+  if (stepT){ stopStep(); newN = 0; changed(); return; }
+  if (wave === 'sine') wave = 'square', setPick();
+  const goal = Math.max(+$('kS').value, 8); $('kS').value = 1; $('stepB').textContent = '■ 멈추기';
+  const tick = () => { const ts = terms(); newN = ts[ts.length - 1].n; changed(); if (+$('kS').value >= goal){ stopStep(); setTimeout(() => { newN = 0; changed(); }, 900); return; } $('kS').value = +$('kS').value + 1; };
+  tick(); stepT = setInterval(tick, 900);
+};
+function setPick(){ document.querySelectorAll('#pick button').forEach(b => b.classList.toggle('on', b.dataset.w === wave)); $('kS').disabled = wave === 'sine'; }
+document.querySelectorAll('#pick button').forEach(b => b.onclick = () => { stopStep(); wave = b.dataset.w; newN = 0; setPick(); changed(); });
+$('kS').addEventListener('input', () => { stopStep(); newN = 0; changed(); });
+['cTarget', 'cParts'].forEach(id => $(id).addEventListener('change', changed));
+document.querySelectorAll('[data-load]').forEach(b => b.onclick = () => { const W = WAVES[b.dataset.load]; for (let n = 1; n <= NC; n++) custom[n] = Math.round(W.b(n) * 100) / 100; newN = 0; changed(); });
+$('zeroB').onclick = () => { custom = custom.map(() => 0); newN = 0; changed(); };
+$('rndB').onclick = () => { for (let n = 1; n <= NC; n++) custom[n] = Math.random() < .55 ? Math.round((Math.random() * 2 - 1) / n * 20) / 20 : 0; custom[1] = 1; newN = 0; changed(); };
+
+// 파형의 특징: 네 파형의 모양과 스펙트럼
+function drawFeat(){
+  const { ctx, W, H } = fc; ctx.clearRect(0, 0, W, H);
+  const keys = ['sine', 'square', 'saw', 'tri'], rowH = H / 4, split = W * 0.58;
+  keys.forEach((k, i) => { const Wv = WAVES[k], y0 = i * rowH, mid = y0 + rowH / 2 + 6, amp = rowH * 0.26;
+    T(ctx, Wv.name, 6, y0 + 12, { size: 13, bold: true, align: 'left', color: Wv.col });
+    ctx.strokeStyle = '#e3e7ee'; ctx.beginPath(); ctx.moveTo(6, mid); ctx.lineTo(split - 14, mid); ctx.stroke();
+    const pts = []; for (let j = 0; j <= 300; j++){ const x = j / 300 * X1; pts.push([6 + j / 300 * (split - 20), mid - amp * Wv.f(x)]); } line(ctx, pts, Wv.col, 2.2);
+    const bw = (W - split - 8) / 12, base = y0 + rowH - 16, hh = rowH - 34;
+    for (let n = 1; n <= 12; n++){ const b = Math.abs(Wv.b(n)), x = split + (n - 1) * bw; ctx.fillStyle = '#f1f4f9'; ctx.fillRect(x + bw * .2, base - hh, bw * .6, hh); if (b){ ctx.fillStyle = Wv.col; ctx.fillRect(x + bw * .2, base, bw * .6, -b * hh); } }
+    T(ctx, 'f', split + bw * .5, base + 9, { size: 10, color: SUB }); T(ctx, '12f', split + 11.5 * bw, base + 9, { size: 10, color: SUB });
+    if (i < 3){ ctx.strokeStyle = '#eef0f4'; ctx.beginPath(); ctx.moveTo(0, y0 + rowH); ctx.lineTo(W, y0 + rowH); ctx.stroke(); }
+  });
+  T(ctx, '진동수별 세기', split + (W - split) / 2, 10, { size: 11, color: SUB });
+}
+let fsnd = null;
+const EAR = {
+  sine:   ['가장 부드럽고 맑아요', '“우—” 하는 둥근 소리', '소리굽쇠, 휘파람, 청력 검사 소리'],
+  tri:    ['부드럽지만 조금 더 또렷해요', '“후—” 하는 피리 같은 소리', '플루트, 오카리나'],
+  square: ['속이 빈 듯 거칠고 날카로워요', '“삐—” 하는 전자음', '옛날 게임기, 경보음, 클라리넷'],
+  saw:    ['가장 밝고 날카롭고 거칠어요', '“지잉—” 하고 윙윙거리는 소리', '바이올린, 트럼펫, 신시사이저'],
+};
+$('featSnd').innerHTML = ['sine', 'tri', 'square', 'saw'].map(k => '<button data-o="' + k + '" style="--c:' + WAVES[k].col + '"><b>' + WAVES[k].name + '</b><span class="feel">' + EAR[k][0] + '</span><span class="like">' + EAR[k][1] + '<br>' + EAR[k][2] + '</span><span class="pl">🔊 들어 보기</span></button>').join('');
+$('featSnd').onclick = e => { const b = e.target.closest('button'); if (!b) return; const k = b.dataset.o;
+  if (fsnd){ fsnd.g.gain.setTargetAtTime(0, fsnd.ac.currentTime, .03); const o = fsnd.o; setTimeout(() => o.stop(), 200); const was = fsnd.k; fsnd = null; document.querySelectorAll('#featSnd button').forEach(x => { x.classList.remove('on'); x.querySelector('.pl').textContent = '🔊 들어 보기'; }); if (was === k) return; }
+  const ac = audio(), o = ac.createOscillator(), g = ac.createGain(); o.type = WAVES[k].osc; o.frequency.value = 220; g.gain.value = 0; o.connect(g).connect(ac.destination); o.start();
+  g.gain.setTargetAtTime(k === 'square' || k === 'saw' ? .09 : .18, ac.currentTime, .05); fsnd = { ac, o, g, k }; b.classList.add('on'); b.querySelector('.pl').textContent = '■ 멈추기'; };
+
+// ---------- 푸리에 변환: 원 둘레에 감기 ----------
+const FS = $('ftSig'), FW = $('ftWind'), FP = $('ftSpec'); let fs, fw, fp, sweep = false, ftCurve = null, fwVal = 0.8;
+const TT = 3, NS = 900;   // 3초 동안의 신호
+const sig = t => Math.sin(2 * PI * +$('f1S').value * t) + +$('a2S').value * Math.sin(2 * PI * +$('f2S').value * t);
+function ftAt(f){ let re = 0, im = 0; for (let i = 0; i < NS; i++){ const t = (i + .5) / NS * TT, g = sig(t), a = 2 * PI * f * t; re += g * Math.cos(a); im -= g * Math.sin(a); } return [re / NS, im / NS]; }
+function ftPrep(){ ftCurve = []; for (let f = 0; f <= 8.0001; f += 0.025){ const [a, b] = ftAt(f); ftCurve.push([f, Math.hypot(a, b)]); } }
+function drawFT(){
+  if (!fs) return; const fwv = fwVal;
+  // ① 신호
+  { const { ctx, W, H } = fs; ctx.clearRect(0, 0, W, H); const L = 34, R = 10, top = 8, h = H - 34, pw = W - L - R, X = t => L + t / TT * pw, Y = v => top + h / 2 - v / 1.8 * h / 2;
+    ctx.strokeStyle = '#d9dde4'; ctx.strokeRect(L, top, pw, h); ctx.strokeStyle = '#c3c9d4'; ctx.beginPath(); ctx.moveTo(L, Y(0)); ctx.lineTo(L + pw, Y(0)); ctx.stroke();
+    for (let k = 0; k <= TT; k++) T(ctx, k + ' s', X(k), H - 14, { size: 10, color: SUB });
+    const pts = []; for (let i = 0; i <= 600; i++){ const t = i / 600 * TT; pts.push([X(t), Y(sig(t))]); } line(ctx, pts, '#2f6fdf', 2);
+  }
+  // ② 감기
+  { const { ctx, W, H } = fw; ctx.clearRect(0, 0, W, H); const cx = W / 2, cy = H / 2, R = Math.min(W, H) * .27;
+    ctx.strokeStyle = '#eef0f4'; ctx.beginPath(); ctx.arc(cx, cy, R, 0, 7); ctx.stroke(); ctx.beginPath(); ctx.moveTo(cx - R * 1.8, cy); ctx.lineTo(cx + R * 1.8, cy); ctx.moveTo(cx, cy - R * 1.8); ctx.lineTo(cx, cy + R * 1.8); ctx.stroke();
+    ctx.lineWidth = 1.3; ctx.strokeStyle = 'rgba(47,111,223,.75)'; ctx.beginPath();
+    for (let i = 0; i <= 1200; i++){ const t = i / 1200 * TT, g = sig(t), a = 2 * PI * fwv * t, x = cx + R * g * Math.cos(a), y = cy + R * g * Math.sin(a); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); } ctx.stroke();
+    const [re, im] = ftAt(fwv), mx = cx + R * re * 2, my = cy - R * im * 2;   // 보기 좋게 2배
+    arrow(ctx, cx, cy, mx, my, ORANGE, 2.5, 8); ctx.fillStyle = ORANGE; ctx.beginPath(); ctx.arc(mx, my, 6, 0, 7); ctx.fill();
+    T(ctx, '감는 빠르기 ' + fwv.toFixed(2) + ' 바퀴/s', 8, 14, { size: 12, align: 'left', bold: true, color: '#2f6fdf' });
+    T(ctx, '주황 점: 무게 중심(2배로 그림)', 8, 32, { size: 11, align: 'left', color: ORANGE }); }
+  // ③ 변환 결과
+  { const { ctx, W, H } = fp; ctx.clearRect(0, 0, W, H); const L = 34, R = 10, top = 10, h = H - 40, pw = W - L - R, X = f => L + f / 8 * pw, Y = v => top + h - v / .6 * h;
+    ctx.strokeStyle = '#d9dde4'; ctx.strokeRect(L, top, pw, h); for (let f = 0; f <= 8; f++){ T(ctx, String(f), X(f), top + h + 10, { size: 10, color: SUB }); }
+    T(ctx, '감는 빠르기 = 진동수 (Hz)', L + pw / 2, H - 8, { size: 11, color: SUB });
+    const shown = ftCurve.filter(q => q[0] <= fwv + 1e-9);
+    ctx.fillStyle = 'rgba(224,120,47,.12)'; ctx.beginPath(); ctx.moveTo(X(0), Y(0)); ftCurve.forEach(q => ctx.lineTo(X(q[0]), Y(q[1]))); ctx.lineTo(X(8), Y(0)); ctx.fill();
+    line(ctx, ftCurve.map(q => [X(q[0]), Y(q[1])]), 'rgba(224,120,47,.35)', 1.2, [4, 4]);
+    if (shown.length > 1) line(ctx, shown.map(q => [X(q[0]), Y(q[1])]), ORANGE, 2.4);
+    const cur = Math.hypot(...ftAt(fwv)); ctx.fillStyle = ORANGE; ctx.beginPath(); ctx.arc(X(fwv), Y(cur), 5, 0, 7); ctx.fill();
+    [['f1S', '#2f6fdf'], ['f2S', '#2f6fdf']].forEach(([id, c]) => { if (id === 'f2S' && +$('a2S').value === 0) return; const f = +$(id).value; ctx.setLineDash([2, 3]); ctx.strokeStyle = c; ctx.beginPath(); ctx.moveTo(X(f), top); ctx.lineTo(X(f), top + h); ctx.stroke(); ctx.setLineDash([]); T(ctx, f + ' Hz', X(f), top + 8, { size: 10, color: c, bold: true }); });
+    const peaks = ftCurve.filter((q, i, a) => i > 0 && i < a.length - 1 && q[1] > a[i - 1][1] && q[1] >= a[i + 1][1] && q[1] > Math.max(.12, .35 * Math.max(...ftCurve.map(z => z[1])))).map(q => q[0].toFixed(1) + ' Hz').join(', ');
+    $('ftStats').innerHTML = [['지금 감는 빠르기', fwv.toFixed(2) + ' 바퀴/s'], ['무게 중심까지 거리', cur.toFixed(3)], ['찾아낸 진동수(봉우리)', peaks || '-']].map(([k, v]) => '<div class="stat"><div class="k">' + k + '</div><div class="val">' + v + '</div></div>').join(''); }
+}
+['f1S', 'f2S', 'a2S'].forEach(id => $(id).addEventListener('input', () => { ftPrep(); drawFT(); }));
+$('fwS').addEventListener('input', () => { fwVal = +$('fwS').value; sweep = false; $('sweepB').textContent = '▶ 천천히 돌려 보기'; drawFT(); });
+bindLabels({ f1S: ['f1V', v => v + ' Hz'], f2S: ['f2V', v => v + ' Hz'], a2S: ['a2V', v => v.toFixed(1)], fwS: ['fwV', v => v.toFixed(2) + ' 바퀴/s'] });
+$('sweepB').onclick = () => { sweep = !sweep; if (sweep && fwVal >= 7.9) fwVal = 0; $('sweepB').textContent = sweep ? '■ 멈추기' : '▶ 천천히 돌려 보기'; };
+loop(dt => { if (!sweep || mode !== 'ft') return; let v = fwVal + dt * 0.45; if (v >= 8){ v = 8; sweep = false; $('sweepB').textContent = '▶ 천천히 돌려 보기'; } fwVal = v; $('fwS').value = v; $('fwV').textContent = v.toFixed(2) + ' 바퀴/s'; drawFT(); });
+
+const HINT = {
+  make: '사각파, 톱니파, 삼각파 같은 모양도 사인파(sin x, sin 2x, sin 3x …)를 알맞은 크기로 더하면 만들 수 있어요(푸리에 급수). 파형을 고르고 [하나씩 더하기]를 눌러 보세요.',
+  custom: '아래 스펙트럼의 막대를 위아래로 끌어 sin x ~ sin 10x의 세기를 정하면 나만의 파형이 만들어져요. 소리로도 들어 보세요.',
+  ft: '푸리에 변환은 섞인 신호 속에 어떤 진동수가 얼마나 들어 있는지 찾아내요. 신호를 원 둘레에 감으면서 감는 빠르기를 바꿔 보세요. 진동수가 맞는 순간 그림이 한쪽으로 쏠려요.',
+  feat: '네 파형의 모양과 진동수별 세기(스펙트럼), 소리를 비교해요. 같은 높이의 음이라도 배음 구성에 따라 소리 맵시가 달라요.',
+};
+setupTabs(m => { mode = m; stopStep(); newN = 0; $('hintTxt').textContent = HINT[m]; rs();
+  if (m === 'feat' || m === 'ft'){ if (snd) $('sndB').click(); }
+  if (m !== 'feat' && fsnd){ const on = $('featSnd').querySelector('.on'); on && on.click(); }
+  if (m !== 'ft') sweep = false;
+  if (m === 'feat') drawFeat();
+  else if (m === 'ft'){ fs = fitCanvas(FS); fw = fitCanvas(FW); fp = fitCanvas(FP); if (!ftCurve) ftPrep(); drawFT(); }
+  else { if (fsnd) $('featSnd').querySelector('.on') && $('featSnd').querySelector('.on').click();
+    if (m === 'custom') $('noteTxt').innerHTML = '막대 위쪽(+)은 sin nx를 그대로, 아래쪽(−)은 뒤집어서 더합니다. [사각파처럼] 단추를 누른 뒤 막대 하나를 빼거나 짝수 배음(2f, 4f …)을 넣어 보면 모양이 어떻게 달라지는지 알 수 있어요. 높은 진동수의 막대는 모서리를 날카롭게, 낮은 진동수의 막대는 큰 모양을 만듭니다.';
+    changed(); } });
+window.addEventListener('resize', () => { if (mode === 'feat') drawFeat(); else if (mode === 'ft'){ fs = fitCanvas(FS); fw = fitCanvas(FW); fp = fitCanvas(FP); drawFT(); } else changed(); });
+setPick();
