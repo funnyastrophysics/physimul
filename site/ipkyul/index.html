@@ -90,6 +90,7 @@
   .rinfo td small,.rinfo li small{color:var(--sub)}
   .rinfo ul{margin:0;padding-left:18px}
   .rinfo li{margin:4px 0}
+  .five{color:#7a35c9;font-weight:700}
   .rgrp .tw{border:0;border-radius:0;margin:0}
   .rgrp table{font-size:13px}
   .rgrp th,.rgrp td{padding:6px 5px}
@@ -197,7 +198,7 @@ var R = (function(){
   var CAMP = {'ERICA':'ERICA','다빈치':'안성'};
   var TYPE = ['교과','종합','논술','실기','기타'];
   var SPECIAL = /농어촌|기회균형|기초|차상위|수급|특성화|특수교육|장애|재직|위탁|북한|이탈|서해|만학|보훈|사회배려|고른기회|저소득|다문화|군인|정원외|평생|선취업|조기취업|계약학과|재외|외국인|특기자|한부모|다자녀|자립|순직|소년소녀|아동복지|성인학습|자녀/;
-  var meta = null, key = null, idx = null, cache = {}, st = { u:'', c:'', q:'', t:-1, sp:false, more:1 }, want = null, busy = false;
+  var meta = null, key = null, idx = null, cache = {}, st = { u:'', c:'', q:'', t:-1, sp:false, five:false, more:1 }, want = null, busy = false;
   function full(n){   // 대학별 카드 이름 → 입결 자료 이름, 캠퍼스
     var m = n.match(/^(.*?)(?:\((.*)\))?$/), base = m[1], camp = m[2] || '';
     if (camp && !CAMP[camp]) return null;
@@ -247,19 +248,21 @@ var R = (function(){
       '<input id="rq" type="search" placeholder="학과 이름 (예: 기계, 간호, 물리)"></div>'+
       '<div class="chips" id="rt"><button data-t="-1" class="on">전체</button>'+TYPE.slice(0,4).map(function(t,i){ return '<button data-t="'+i+'">'+t+'</button>'; }).join('')+'</div>'+
       '<label class="rchk"><input type="checkbox" id="rsp"> 특별전형(농어촌·기회균형·특성화고 등)도 보기</label>'+
+      '<label class="rchk"><input type="checkbox" id="r5"> 5등급제로 바꾸면? (등급을 예상치로 보기)</label>'+
       '<div id="rout" style="margin-top:10px"></div></div><div id="rme" style="display:none"></div>';
     $('rreset').addEventListener('click', function(){ reset(); refresh(); });
     $('ru').addEventListener('change', function(){ st.u = this.value; st.c = ''; st.more = 1; refresh(); });
     $('rc').addEventListener('change', function(){ st.c = this.value; st.more = 1; draw(); });
     $('rq').addEventListener('input', function(){ st.q = this.value.trim(); st.more = 1; refresh(); });
     $('rsp').addEventListener('change', function(){ st.sp = this.checked; st.more = 1; draw(); });
+    $('r5').addEventListener('change', function(){ st.five = this.checked; draw(); });
     document.querySelectorAll('#rt button').forEach(function(b){ b.addEventListener('click', function(){
       st.t = +b.getAttribute('data-t'); st.more = 1; document.querySelectorAll('#rt button').forEach(function(x){ x.classList.toggle('on', x===b); }); draw(); }); });
     meUI(); mode(curMode);
     if (want) { pick(want); want = null; } else refresh();
   }
   function setType(t){ st.t = t; document.querySelectorAll('#rt button').forEach(function(x){ x.classList.toggle('on', +x.getAttribute('data-t')===t); }); }
-  function reset(){ st = { u:'', c:'', q:'', t:-1, sp:false, more:1 }; if ($('ru')) { $('ru').value = ''; $('rq').value = ''; $('rsp').checked = false; setType(-1); } }
+  function reset(){ st = { u:'', c:'', q:'', t:-1, sp:false, five:false, more:1 }; if ($('ru')) { $('ru').value = ''; $('rq').value = ''; $('rsp').checked = false; $('r5').checked = false; setType(-1); } }
   function pick(w){ reset(); st.u = w.u; st.c = w.c || ''; st.q = w.q || ''; if ($('ru')) { $('ru').value = w.u; $('rq').value = st.q; if (w.t != null) setType(w.t); } refresh(); }
 
   // ── 내 등급으로 찾기: 모집단위·전형마다 가장 최근 컷(70% → 50% → 평균)과 비교 ──
@@ -303,7 +306,7 @@ var R = (function(){
       var list = cat[i], lim = 30*((me.more[i]||0)+1);
       h += '<div class="mecat c'+(i+1)+'">'+name[i]+' '+list.length+'곳 <span>'+why[i]+'</span></div>';
       list.slice(0, lim).forEach(function(x, j){ var r = x[1];
-        h += '<button class="meit" data-c="'+i+'" data-j="'+j+'"><span><b>'+esc(cuts.u[r[0]].replace('대학교','대'))+'</b> · '+esc(r[4])+(r[5]?' <small>('+esc(r[5])+')</small>':'')+'<br><small>'+esc(cuts.l[r[3]])+'</small></span><span class="v">'+r[8].toFixed(2)+'<br><small>\''+String(r[6]).slice(2)+' '+B[r[7]]+'</small></span></button>'; });
+        h += '<button class="meit" data-c="'+i+'" data-j="'+j+'"><span><b>'+esc(cuts.u[r[0]].replace('대학교','대'))+'</b> · '+esc(r[4])+(r[5]?' <small>('+esc(r[5])+')</small>':'')+'<br><small>'+esc(cuts.l[r[3]])+'</small></span><span class="v">'+r[8].toFixed(2)+'<br><small>\''+String(r[6]).slice(2)+' '+B[r[7]]+'</small><br><small class="five">5등급≈'+CONV.to5(r[8]).toFixed(2)+'</small></span></button>'; });
       if (list.length > lim) h += '<button class="rmore" data-more="'+i+'" style="margin-bottom:6px">'+name[i]+' 더 보기 ('+(list.length-lim)+'곳 남음)</button>';
     });
     out.innerHTML = h;
@@ -363,9 +366,12 @@ var R = (function(){
     (d.links || []).forEach(function(l){ var a = uk(l[0], l[1]), b = uk(l[0], l[2]); if (g[a] && g[b]) { (olds[b] = olds[b] || []).push(a); linked[a] = 1; } });
     var hit = function(k){ return !q || label[k].replace(/\s/g,'').indexOf(q)>=0 || (olds[k] || []).some(function(a){ return label[a].replace(/\s/g,'').indexOf(q)>=0; }); };
     order = order.filter(function(k){ return !linked[k] && hit(k); });
-    var lim = 25*st.more, h = campusInfo(u.n) + '<p class="count">'+esc(u.n)+' · 학과(모집단위) '+order.length+'개'+(st.sp?'':' (특별전형 빼고)')+'</p>';
+    var lim = 25*st.more, h = campusInfo(u.n) + '<p class="count">'+esc(u.n)+' · 학과(모집단위) '+order.length+'개'+(st.sp?'':' (특별전형 빼고)')+'</p>'+
+      (st.five ? '<div class="note" style="margin-bottom:10px"><b>5등급제 예상치(≈)</b>예요. 9등급제 입결을 경기도 고2 26,511명 자료(9↔5등급 환산기와 같은 표)로 바꾼 값이라, 실제 2028 입결과는 다를 수 있어요. 끄면 원래 9등급 숫자가 보여요.</div>' : '');
     var YEARS = [2023, 2024, 2025, 2026];
-    var ROWS = [['경쟁률', I.k], ['모집', I.a], ['충원', I.f], ['평균', I.p], ['50%컷', I.h], ['70%컷', I.s]];
+    var ROWS = [['경쟁률', I.k], ['모집', I.a], ['충원', I.f], ['평균', I.p, 1], ['50%컷', I.h, 1], ['70%컷', I.s, 1]];
+    // '5등급제로 바꾸면?': 9등급 숫자를 경기진협 환산표(CONV.to5)로 바꾼 예상치. 글자('1명 이하' 등)는 그대로
+    var fg = function(v){ return st.five && typeof v==='number' && v>=1 && v<=9 ? '≈'+CONV.to5(v).toFixed(2) : fmt(v); };
     // 해마다 표기만 다른 같은 전형은 한 묶음(j): src/admission/results.py에서 규칙·전수 검사로 정함
     var nk = function(r){ return T.j ? T.j[r[I.j]] : T.n[r[I.n]]; };
     function body(rs){
@@ -377,10 +383,10 @@ var R = (function(){
         var by = {}; list.forEach(function(r){ (by[r[I.y]] = by[r[I.y]] || []).push(r); });
         h += '<div class="rt">'+esc(TYPE[top[I.t]]+' · '+T.n[top[I.n]])+'</div><div class="tw"><table><tr><th></th>'+YEARS.map(function(y){ return '<th>'+y+'</th>'; }).join('')+'</tr>';
         ROWS.forEach(function(m){
-          var cells = YEARS.map(function(y){ var rr = by[y]; if (!rr) return ''; var v = rr.map(function(r){ return r[m[1]]; }).filter(function(v){ return v!=null && v!==''; }); return v.map(fmt).join(' / '); });
+          var cells = YEARS.map(function(y){ var rr = by[y]; if (!rr) return ''; var v = rr.map(function(r){ return r[m[1]]; }).filter(function(v){ return v!=null && v!==''; }); return v.map(m[2] ? fg : fmt).join(' / '); });
           if (!cells.some(Boolean)) return;
           var cls = m[0]==='70%컷' ? ' class="g70"' : (m[0]==='충원' ? ' class="rf"' : '');
-          h += '<tr><td class="k">'+m[0]+'</td>'+cells.map(function(c){ return '<td'+cls+'>'+(c||'-')+'</td>'; }).join('')+'</tr>';
+          h += '<tr><td class="k">'+m[0]+(m[2] && st.five ? '<br><small class="five">5등급</small>' : '')+'</td>'+cells.map(function(c){ return '<td'+cls+'>'+(c||'-')+'</td>'; }).join('')+'</tr>';
         });
         h += '</table></div>';
         var more = list.map(function(r){
