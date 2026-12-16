@@ -243,7 +243,7 @@ var R = (function(){
     var groups = {'서울':[], '경기인천':[], '지거국':[]};
     idx.univ.forEach(function(u){ (groups[u.g[0]] || (groups[u.g[0]]=[])).push(u); });
     var sel = opt('', '대학을 고르세요 (또는 아래에서 학과 검색)');
-    Object.keys(groups).forEach(function(g){ sel += '<optgroup label="'+(g==='경기인천'?'경기·인천':g)+'">'+groups[g].map(function(u){ return opt(u.n, u.n.replace('대학교','대')+' ('+u.rows+'줄)', u.n===st.u); }).join('')+'</optgroup>'; });
+    Object.keys(groups).forEach(function(g){ sel += '<optgroup label="'+(g==='경기인천'?'경기·인천':g)+'">'+groups[g].map(function(u){ return opt(u.n, u.n+' ('+u.rows+'줄)', u.n===st.u); }).join('')+'</optgroup>'; });
     box().innerHTML = '<div id="rlook"><button class="rreset" id="rreset">↺ 조건 초기화</button><div class="rctl"><select id="ru">'+sel+'</select><select id="rc" style="display:none"></select>'+
       '<input id="rq" type="search" placeholder="학과 이름 (예: 기계, 간호, 물리)"></div>'+
       '<div class="chips" id="rt"><button data-t="-1" class="on">전체</button>'+TYPE.slice(0,4).map(function(t,i){ return '<button data-t="'+i+'">'+t+'</button>'; }).join('')+'</div>'+
@@ -306,7 +306,7 @@ var R = (function(){
       var list = cat[i], lim = 30*((me.more[i]||0)+1);
       h += '<div class="mecat c'+(i+1)+'">'+name[i]+' '+list.length+'곳 <span>'+why[i]+'</span></div>';
       list.slice(0, lim).forEach(function(x, j){ var r = x[1];
-        h += '<button class="meit" data-c="'+i+'" data-j="'+j+'"><span><b>'+esc(cuts.u[r[0]].replace('대학교','대'))+'</b> · '+esc(r[4])+(r[5]?' <small>('+esc(r[5])+')</small>':'')+'<br><small>'+esc(cuts.l[r[3]])+'</small></span><span class="v">'+r[8].toFixed(2)+'<br><small>\''+String(r[6]).slice(2)+' '+B[r[7]]+'</small><br><small class="five">5등급≈'+CONV.to5(r[8]).toFixed(2)+'</small></span></button>'; });
+        h += '<button class="meit" data-c="'+i+'" data-j="'+j+'"><span><b>'+esc(cuts.u[r[0]])+'</b> · '+esc(r[4])+(r[5]?' <small>('+esc(r[5])+')</small>':'')+'<br><small>'+esc(cuts.l[r[3]])+'</small></span><span class="v">'+r[8].toFixed(2)+'<br><small>\''+String(r[6]).slice(2)+' '+B[r[7]]+'</small><br><small class="five">5등급≈'+CONV.to5(r[8]).toFixed(2)+'</small></span></button>'; });
       if (list.length > lim) h += '<button class="rmore" data-more="'+i+'" style="margin-bottom:6px">'+name[i]+' 더 보기 ('+(list.length-lim)+'곳 남음)</button>';
     });
     out.innerHTML = h;
@@ -325,7 +325,7 @@ var R = (function(){
       var hits = [];
       idx.univ.forEach(function(u){ u.units.forEach(function(m){ if (m.replace(/\s/g,'').indexOf(q)>=0) hits.push([u.n, m]); }); });
       out.innerHTML = '<p class="count">'+hits.length+'개'+(hits.length>80?' (앞 80개만 보여요. 더 자세히 쓰세요)':'')+'</p><div class="rhits">'+
-        hits.slice(0,80).map(function(h,i){ return '<button data-i="'+i+'"><b>'+esc(h[0].replace('대학교','대'))+'</b> · '+esc(h[1])+'</button>'; }).join('')+'</div>';
+        hits.slice(0,80).map(function(h,i){ return '<button data-i="'+i+'"><b>'+esc(h[0])+'</b> · '+esc(h[1])+'</button>'; }).join('')+'</div>';
       out.querySelectorAll('.rhits button').forEach(function(b){ b.addEventListener('click', function(){ var h = hits[+b.getAttribute('data-i')]; st.u = h[0]; st.q = h[1]; $('ru').value = h[0]; $('rq').value = h[1]; refresh(); window.scrollTo(0, $('result').offsetTop); }); });
       return;
     }
