@@ -99,6 +99,11 @@
   .hl{animation:hl 2.4s ease-out}
   tr.hl td{animation:hl 2.4s ease-out}
   .ri .dt .lk2{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:6px}
+  .seg2{display:flex;gap:6px;background:#e8ebf1;border-radius:14px;padding:4px;margin:0 0 10px;max-width:420px}
+  .seg2 button{flex:1;border:0;background:none;border-radius:11px;padding:9px 0;font:inherit;font-size:15px;font-weight:700;color:var(--sub);cursor:pointer}
+  .seg2 button small{font-weight:600;font-size:12px;opacity:.75;margin-left:2px}
+  .seg2 button.on{background:var(--panel);color:var(--accent);box-shadow:0 1px 3px rgba(16,24,40,.12)}
+  html[data-theme=dark] .seg2{background:#1f2633}
   footer.srcs{margin-top:28px;font-size:12px;color:var(--sub);border-top:1px solid var(--line);padding-top:12px}
   footer.srcs a{color:var(--sub)}
   footer.srcs li{margin:3px 0}
@@ -188,8 +193,8 @@
 
   <!-- ───────── 입결 ───────── -->
   <section id="results">
-    <h2>지난 입결 (2023~2026 수시)</h2>
-    <p class="desc">대학 입결 자료에서 의예·치의예·한의예·약학·수의예만 모았어요. 수업 시간에 안내받은 <b>수업 코드</b>로 열려요.</p>
+    <h2>지난 입결 (수시·정시)</h2>
+    <p class="desc">의예·치의예·한의예·약학·수의예의 지난 입시 결과예요. 수시는 대학 입결 자료(2023~2026), 정시는 각 대학이 낸 정시 결과(2024~2026)예요. 수업 시간에 안내받은 <b>수업 코드</b>로 열려요.</p>
     <div id="rbox"></div>
   </section>
 
@@ -200,6 +205,7 @@
       <li>베리타스알파 2028전형계획 분석 기사(2026.5.1.~5.20.) — 계열별 모집 규모, 의대 대학별 인원·지역인재·정시·지역의사제 전형 방법 (<a href="https://www.veritas-a.com/news/articleView.html?idxno=608303" target="_blank" rel="noopener">의대</a>, <a href="https://www.veritas-a.com/news/articleView.html?idxno=610600" target="_blank" rel="noopener">의대 정시</a>, <a href="https://www.veritas-a.com/news/articleView.html?idxno=608288" target="_blank" rel="noopener">치대</a>, <a href="https://www.veritas-a.com/news/articleView.html?idxno=608477" target="_blank" rel="noopener">한의대</a>, <a href="https://www.veritas-a.com/news/articleView.html?idxno=609448" target="_blank" rel="noopener">약대</a>, <a href="https://www.veritas-a.com/news/articleView.html?idxno=608302" target="_blank" rel="noopener">수의대</a>)</li>
       <li>대교협 2028 대입 연수 자료(<a href="../admission/">2028 대입 한눈에</a>와 같은 자료) — 수능 최저, 전형 변화</li>
       <li>치·한·약·수 대학별 인원: 각 대학 「2028학년도 대학입학전형 시행계획」(2026년 4~5월 공개)의 모집단위별 모집인원 표(정원 안)</li>
+      <li>정시 입결: 각 대학 「2025·2026학년도 정시 입시결과」 자료(24개 대학)</li>
       <li>입결: 각 대학이 공개한 수시 입시 결과(<a href="../ipkyul/">대학 입결</a>과 같은 자료)</li>
     </ul>
     전형계획은 바뀔 수 있어요(특히 의대 정원). 원서를 쓰기 전에 꼭 대학 모집요강을 확인하세요.
@@ -426,7 +432,7 @@ $('otherbox').innerHTML = OTHER.map(function(o){
 
 /* ───────────── 입결(수업 코드) ───────────── */
 var R = (function(){
-  var data = null, key = null, busy = false, st = { g:'의', t:0 };
+  var data = null, key = null, busy = false, st = { g:'의', t:0, m:'s' }, jd = null, jbusy = false;
   var GN = { '의':'의예', '치':'치의예', '한':'한의예', '약':'약학', '수':'수의예' };
   function getCode(){ try { return localStorage.getItem('pq-code') || ''; } catch(e){ return ''; } }
   function setCode(v){ try { v ? localStorage.setItem('pq-code', v) : localStorage.removeItem('pq-code'); } catch(e){} }
@@ -459,14 +465,68 @@ var R = (function(){
     return n; }
   function uname(r){ var n = data.u[r[1]].replace(/여자대학교$/,'여대').replace(/대학교$/,'대'); return n + (r[2] && !/^(서울)$/.test(r[2]) ? '('+r[2].replace(/자연과학캠퍼스\(수원\)/,'수원')+')' : ''); }
   function ui(){
-    var h = '<div class="chips" id="rg">'+Object.keys(GN).map(function(g){ return '<button data-v="'+g+'"'+(g===st.g?' class="on"':'')+'>'+GN[g]+'</button>'; }).join('')+'</div>'+
-      '<div class="chips" id="rt">'+['교과','종합','논술'].map(function(t,i){ return '<button data-v="'+i+'"'+(i===st.t?' class="on"':'')+'>'+t+'</button>'; }).join('')+'</div>'+
-      '<p class="desc" id="rcnt"></p><div class="rl" id="rl"></div>'+
-      '<p class="note">컷은 최종 등록자의 내신 등급(9등급제)이에요. 70%컷이 없으면 50%컷이나 평균을 보여 줘요. 대학마다 성적 계산 방법이 달라서 숫자를 그대로 비교하면 안 돼요. 수능 최저, 서류·면접 평가는 반영되지 않았어요.</p>';
+    var h = '<div class="seg2" id="rm"><button data-v="s"'+(st.m==='s'?' class="on"':'')+'>수시 <small>2023~2026</small></button><button data-v="j"'+(st.m==='j'?' class="on"':'')+'>정시 <small>2024~2026</small></button></div>'+
+      '<div class="chips" id="rg">'+Object.keys(GN).map(function(g){ return '<button data-v="'+g+'"'+(g===st.g?' class="on"':'')+'>'+GN[g]+'</button>'; }).join('')+'</div>';
+    if (st.m === 's') h += '<div class="chips" id="rt">'+['교과','종합','논술'].map(function(t,i){ return '<button data-v="'+i+'"'+(i===st.t?' class="on"':'')+'>'+t+'</button>'; }).join('')+'</div>';
+    h += '<p class="desc" id="rcnt"></p><div class="rl" id="rl"></div>';
+    h += st.m === 's' ? '<p class="note">컷은 최종 등록자의 내신 등급(9등급제)이에요. 70%컷이 없으면 50%컷이나 평균을 보여 줘요. 대학마다 성적 계산 방법이 달라서 숫자를 그대로 비교하면 안 돼요. 수능 최저, 서류·면접 평가는 반영되지 않았어요.</p>'
+      : '<p class="note">각 대학이 낸 정시 입시 결과(수능 성적)예요. 큰 숫자는 국어·수학·탐구 <b>백분위 평균</b>의 70%컷(없으면 80%컷이나 평균)이고, 높을수록 합격선이 높아요. 대학마다 계산법(반영 비율, 환산점수 만점, 최초합격자/등록자 기준)이 달라서 순서는 참고만 하세요. 백분위가 없는 대학은 아래쪽에 따로 두었어요. 2025·2026 결과가 있는 24개 대학만 들어 있어요.</p>';
     box().innerHTML = h;
+    $('rm').onclick = function(e){ var b = e.target.closest('button'); if(!b) return; st.m = b.getAttribute('data-v'); ui(); };
     $('rg').onclick = function(e){ var b = e.target.closest('button'); if(!b) return; st.g = b.getAttribute('data-v'); ui(); };
-    $('rt').onclick = function(e){ var b = e.target.closest('button'); if(!b) return; st.t = +b.getAttribute('data-v'); ui(); };
-    list();
+    if ($('rt')) $('rt').onclick = function(e){ var b = e.target.closest('button'); if(!b) return; st.t = +b.getAttribute('data-v'); ui(); };
+    if (st.m === 's') list(); else jlist();
+  }
+  // 정시 자료(jeong.bin)는 처음 정시를 누를 때 같은 열쇠로 연다
+  function jload(cb){
+    if (jd) return cb();
+    if (jbusy) return; jbusy = true; $('rl').innerHTML = '<p class="desc">불러오는 중…</p>';
+    fetch('data/jeong.bin').then(function(r){ if(!r.ok) throw 0; return r.arrayBuffer(); })
+      .then(function(buf){ return crypto.subtle.decrypt({ name:'AES-GCM', iv:new Uint8Array(buf,0,12) }, key, new Uint8Array(buf,12)); })
+      .then(function(b){ jd = JSON.parse(new TextDecoder().decode(b)).rows; jbusy = false; cb(); })
+      .catch(function(){ jbusy = false; $('rl').innerHTML = '<p class="desc">정시 자료를 불러오지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.</p>'; });
+  }
+  // [계열, 대학, 모집단위, 학년도, 전형, 군, 모집, 지원, 경쟁률, 충원, 성적들, 비고] 에서 대표 성적: 국수탐 백분위 70%컷 → 80% → 평균
+  function jhead(ms){
+    var pc = ms.filter(function(m){ return /백분위/.test(m[0]) && !/최초|국어|수학|탐구|영어|과탐|사탐|백분위 합/.test(m[0].replace(/국수탐|국\/수\/탐|국·수·탐/g,'')); });
+    var f = function(re){ for (var i=0;i<pc.length;i++) if (re.test(pc[i][0])) return pc[i]; return null; };
+    var p = f(/70/) || f(/80/) || f(/평균/) || pc[0];
+    if (p) return { v:p[1], l:p[0], pct:true };
+    var o = ms.filter(function(m){ return !/영어/.test(m[0]); }), g = function(re){ for (var i=0;i<o.length;i++) if (re.test(o[i][0])) return o[i]; return null; };
+    var q = g(/70/) || g(/75|80/) || g(/평균/) || o[0];
+    return q ? { v:q[1], l:q[0], pct:false } : null;
+  }
+  function jlist(){
+    jload(function(){
+      var rs = jd.filter(function(r){ return r[0] === st.g; }), grp = {}, order = [];
+      rs.forEach(function(r){ var k = r[1]+'|'+r[2]+'|'+r[4]; if(!grp[k]){ grp[k] = []; order.push(k); } grp[k].push(r); });
+      var items = order.map(function(k){ var l = grp[k].slice().sort(function(a,b){ return b[3]-a[3]; }), h = null, hy = null;
+        for (var i=0;i<l.length;i++){ var x = jhead(l[i][10]); if (x){ h = x; hy = l[i][3]; break; } }
+        return { l:l, top:l[0], h:h, hy:hy }; });
+      items.sort(function(a,b){ var pa = a.h && a.h.pct, pb = b.h && b.h.pct; if (pa !== pb) return pa ? -1 : 1; if (pa) return b.h.v - a.h.v; return a.top[1] < b.top[1] ? -1 : 1; });
+      var np = items.filter(function(it){ return it.h && it.h.pct; }).length;
+      $('rcnt').textContent = items.length ? GN[st.g]+' 정시 — '+items.length+'개 (백분위 높은 순 '+np+'개, 그 밖 '+(items.length-np)+'개). 누르면 해마다 결과가 보여요.' : '';
+      var DEF = {의:'의예과',치:'치의예과',한:'한의예과',약:'약학과',수:'수의예과'};
+      $('rl').innerHTML = items.length ? items.map(function(it, i){ var t = it.top, gap = (i === np && np > 0) ? '<p class="desc" style="margin:10px 2px 2px">백분위를 내지 않은 대학(환산점수·등급 등)</p>' : '';
+        return gap+'<div class="ri" data-i="'+i+'"><button><div class="nm">'+esc(t[1])+'<small>'+esc(t[4])+(t[2] !== DEF[st.g] ? ' · '+esc(t[2]) : '')+(t[5] ? ' · '+t[5]+'군' : '')+'</small></div>'+
+          '<div class="cut">'+(it.h ? (+it.h.v).toFixed(it.h.pct ? 2 : 2).replace(/\.?0+$/,'')+'<small>'+it.hy+' '+esc(short(it.h.l))+'</small>' : '<small>성적 비공개</small>')+'</div>'+
+          '<div class="mt">자료 '+it.l.map(function(r){ return r[3]; }).sort().join('·')+(t[6]!=null?' · '+t[3]+'년 '+t[6]+'명 모집':'')+(t[8]!=null?' · 경쟁률 '+t[8]:'')+'</div></button><div class="dt"></div></div>'; }).join('')
+        : '<p class="desc">이 계열의 정시 자료가 아직 없어요.</p>';
+      $('rl').onclick = function(e){ var b = e.target.closest('.ri > button'); if(!b) return; var el = b.parentNode, it = items[+el.getAttribute('data-i')];
+        if (!el.classList.contains('open') && !el.lastChild.innerHTML) el.lastChild.innerHTML = jdetail(it); el.classList.toggle('open'); };
+    });
+  }
+  function short(l){ return l.replace(/최종등록자\s*/,'').replace(/\(.*?\)/g,'').replace(/국\/수\/탐|국·수·탐|반영영역/,'국수탐').replace(/\s+/g,' ').trim().slice(0,22); }
+  function jdetail(it){
+    var ys = it.l.map(function(r){ return r[3]; }), by = {}; it.l.forEach(function(r){ by[r[3]] = r; });
+    var labs = []; it.l.forEach(function(r){ r[10].forEach(function(m){ if (labs.indexOf(m[0]) < 0) labs.push(m[0]); }); });
+    var row = function(name, f, cls){ return '<tr><td class="l"'+(cls||'')+'>'+name+'</td>'+ys.map(function(y){ var v = f(by[y]); return '<td>'+(v==null||v===''?'<span class="dim">-</span>':esc(v))+'</td>'; }).join('')+'</tr>'; };
+    var h = '<div class="tw"><table><tr><th></th>'+ys.map(function(y){ return '<th>'+y+'</th>'; }).join('')+'</tr>';
+    h += row('군', function(r){ return r[5] ? r[5]+'군' : null; }) + row('모집', function(r){ return r[6]; }) + row('경쟁률', function(r){ return r[8]; }) + row('충원', function(r){ return r[9]; });
+    h += labs.map(function(l){ return row(esc(l), function(r){ for (var i=0;i<r[10].length;i++) if (r[10][i][0] === l) return r[10][i][1]; return null; }, it.h && l === it.h.l ? ' style="font-weight:800;color:var(--accent)"' : ''); }).join('');
+    h += '</table></div>';
+    var notes = it.l.filter(function(r){ return r[11]; }).map(function(r){ return '<p>'+r[3]+': '+esc(r[11])+'</p>'; }).join('');
+    return h + notes + '<div class="lk2"><a href="#" data-uni="'+esc(it.top[1])+'" data-ug="'+it.top[0]+'">2028 입학 전형 보기 →</a></div>';
   }
   function list(){
     var rs = data.rows.filter(function(r){ return r[0] === st.g && r[5] === st.t; });
