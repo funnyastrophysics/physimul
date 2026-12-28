@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>메디컬 한눈에</title>
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<style>
+  :root{ --bg:#f4f6f9; --panel:#fff; --ink:#1d2330; --sub:#5b6475; --line:#d9dde4; --accent:#2f6fdf; --soft:#e8eefb; }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Pretendard","Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;background:var(--bg);color:var(--ink);-webkit-text-size-adjust:100%;line-height:1.55;word-break:keep-all}
+  .wrap{max-width:960px;margin:0 auto;padding:20px 14px 40px}
+  .home{display:inline-block;color:#2f6fdf;text-decoration:none;font-size:15px;font-weight:700;padding:6px 0}
+  header h1{font-size:25px;margin:8px 0 4px}
+  header p{color:var(--sub);margin:0 0 16px;font-size:14px}
+  nav.tabs{display:flex;gap:6px;margin-bottom:14px;position:sticky;top:0;background:var(--bg);padding:8px 0;z-index:3;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+  nav.tabs::-webkit-scrollbar{display:none}
+  nav.tabs a{flex:1 0 auto;text-align:center;padding:10px 12px;border-radius:10px;background:var(--panel);border:1px solid var(--line);color:var(--ink);text-decoration:none;font-weight:700;font-size:15px;white-space:nowrap}
+  @media (max-width:520px){ nav.tabs{gap:4px} nav.tabs a{padding:9px 6px;font-size:14px} }
+  nav.tabs a.on{background:var(--accent);border-color:var(--accent);color:#fff}
+  .js section{display:none}
+  .js section.show{display:block}
+  h2{font-size:20px;margin:4px 0 6px}
+  h3{font-size:17px;margin:24px 0 8px;padding-left:10px;border-left:4px solid var(--accent)}
+  .desc{color:var(--sub);font-size:14px;margin:0 0 12px}
+  .box{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:12px}
+  .box ul{margin:4px 0;padding-left:20px}
+  .box li{margin:4px 0}
+  .src{color:#8a93a3;font-size:12px;font-weight:400}
+  .note{color:var(--sub);font-size:12.5px;margin:6px 2px 12px}
+  b.k{color:var(--accent)}
+  /* 숫자 카드 */
+  .kgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:0 0 14px}
+  @media (max-width:760px){ .kgrid{grid-template-columns:repeat(2,1fr)} .kgrid .kc:first-child{grid-column:1/-1} }
+  .kc{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 12px 10px;cursor:pointer;text-align:left;font:inherit;color:inherit}
+  .kc:hover{border-color:var(--accent)}
+  .kc .t{font-weight:800;font-size:15px}
+  .kc .t small{font-weight:600;color:var(--sub);font-size:12px;margin-left:4px}
+  .kc .n{font-size:26px;font-weight:800;letter-spacing:-.5px;color:var(--accent);line-height:1.2;margin-top:4px}
+  .kc .n small{font-size:14px;font-weight:700;color:var(--ink);margin-left:2px}
+  .bar{display:flex;height:8px;border-radius:99px;overflow:hidden;background:#e3e8f2;margin:8px 0 4px}
+  .bar i{display:block;background:var(--accent)}
+  .bar i+i{background:#9db8ee}
+  .kc .s{font-size:12px;color:var(--sub)}
+  /* 칩 */
+  .chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+  .chips button{font:inherit;font-size:14px;padding:7px 12px;border-radius:999px;border:0;background:var(--soft);color:var(--accent);font-weight:700;cursor:pointer}
+  .chips button.on{background:var(--accent);color:#fff}
+  /* 표 */
+  .tw{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:0 0 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
+  table{border-collapse:collapse;font-size:13.5px;min-width:100%}
+  th,td{border-bottom:1px solid #eceef2;padding:7px 8px;text-align:center;white-space:nowrap}
+  th{background:#f0f3f8;font-weight:700}
+  td.l,th.l{text-align:left}
+  td.w{white-space:normal;min-width:220px;text-align:left}
+  tr:last-child td{border-bottom:0}
+  .stick td:first-child,.stick th:first-child{position:sticky;left:0;background:var(--panel);z-index:1;box-shadow:1px 0 0 #e3e6eb}
+  .stick th:first-child{background:#f0f3f8}
+  tr.sum td{font-weight:800;background:#f7f9fc}
+  .tag{display:inline-block;font-size:11.5px;font-weight:700;padding:1px 7px;border-radius:99px;background:var(--soft);color:var(--accent);margin:0 2px;white-space:nowrap}
+  .dim{color:#9aa2b1}
+  input.search{width:100%;font:inherit;font-size:16px;padding:11px 13px;border:1px solid var(--line);border-radius:10px;margin-bottom:10px;background:var(--panel);color:var(--ink)}
+  /* 대학 카드 */
+  .ul{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+  @media (max-width:640px){ .ul{grid-template-columns:1fr} }
+  .uc{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+  .uc h4{margin:0 0 4px;font-size:15px;display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+  .uc h4 span{font-size:12.5px;color:var(--sub);font-weight:600}
+  .uc ul{margin:0;padding-left:18px;font-size:13.5px}
+  .uc li{margin:2px 0}
+  /* 입결 */
+  .rgate{display:flex;gap:8px;max-width:420px}
+  .rgate input{flex:1;font:inherit;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);min-width:0}
+  .rgate button,.btn{font:inherit;font-size:15px;font-weight:700;padding:10px 16px;border:0;border-radius:10px;background:var(--accent);color:#fff;cursor:pointer;text-decoration:none;display:inline-block}
+  .rerr{color:#c0392b;font-size:13.5px;margin:6px 0 0;min-height:1em}
+  .rl{display:flex;flex-direction:column;gap:6px}
+  .ri{background:var(--panel);border:1px solid var(--line);border-radius:12px}
+  .ri>button{all:unset;box-sizing:border-box;display:grid;grid-template-columns:1fr auto;gap:4px 10px;width:100%;padding:10px 12px;cursor:pointer}
+  .ri .nm{font-weight:800;font-size:15px}
+  .ri .nm small{font-weight:600;color:var(--sub);font-size:12.5px;margin-left:4px}
+  .ri .cut{font-weight:800;color:var(--accent);font-size:17px;text-align:right}
+  .ri .cut small{display:block;font-size:11.5px;color:var(--sub);font-weight:600}
+  .ri .mt{grid-column:1/-1;font-size:12.5px;color:var(--sub)}
+  .ri .dt{padding:0 12px 12px;display:none}
+  .ri.open .dt{display:block}
+  .ri.open{border-color:var(--accent)}
+  .ri .dt p{font-size:12px;color:var(--sub);margin:6px 0}
+  .ri .dt a{color:var(--accent);font-weight:700;font-size:13.5px}
+  .g70{color:var(--accent);font-weight:800}
+  footer.srcs{margin-top:28px;font-size:12px;color:var(--sub);border-top:1px solid var(--line);padding-top:12px}
+  footer.srcs a{color:var(--sub)}
+  footer.srcs li{margin:3px 0}
+  .copy{margin-top:16px;font-size:12px;color:#8a93a3;text-align:center}
+  html[data-theme=dark] th,html[data-theme=dark] .stick th:first-child{background:#1f2633}
+  html[data-theme=dark] td{border-bottom-color:#262d3a}
+  html[data-theme=dark] tr.sum td{background:#1b2130}
+  html[data-theme=dark] .bar{background:#263049}
+  html[data-theme=dark] .bar i+i{background:#3c5a9c}
+</style>
+<!--JET-DARK-HEAD 화면 밝기를 페이지가 그려지기 전에 정함(깜빡임 방지). 고칠 때는 src/dark.html을 고치고 python3 src/theme.py + build.py--><script>(function(){var p;try{p=localStorage.getItem('jet-theme')||localStorage.getItem('tse-theme')}catch(e){}var d=p==='dark'||(p!=='light'&&!!window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.setAttribute('data-theme',d?'dark':'light')})();</script>
+<link rel="icon" href="/favicon.ico" sizes="32x32"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<script>/* 탭 제목은 늘 'JET Physics | 화면 이름'(나중에 바뀌는 제목도 따라 고침) */(function(){var B='JET Physics',busy=0;function fix(){if(busy)return;var t=(document.title||'').trim();if(t===B||t.indexOf(B+' | ')===0)return;t=t.replace(/\s*[·|-]\s*JET Physics\s*$/,'');busy=1;document.title=t?B+' | '+t:B;busy=0;}fix();document.addEventListener('DOMContentLoaded',function(){fix();var el=document.querySelector('title');if(el&&window.MutationObserver)new MutationObserver(fix).observe(el,{childList:true,characterData:true,subtree:true});});})();</script>
+<style>html[data-theme=dark]{--bg:#0e1218;--panel:#171c25;--card:#171c25;--ink:#e6e9ef;--sub:#9ba5b6;--line:#2a3140;--accent:#5b8cff;--soft:#1b2540;color-scheme:dark}html[data-theme=dark],html[data-theme=dark] body{background-color:var(--bg);color:var(--ink)}html[data-theme=dark] canvas:not(header canvas):not(#warp):not(.pg canvas):not(.no-paper){background-color:#fff}</style><!--/JET-DARK-HEAD-->
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a class="home" href="/jinro/">← 진로·진학 센터</a>
+    <h1>메디컬 한눈에</h1>
+    <p>2028학년도 의대·치대·한의대·약대·수의대 입시를 한곳에 모았어요. 2028 대학입학전형 시행계획(2026년 4월 발표) 기준이에요.</p>
+  </header>
+
+  <nav class="tabs">
+    <a href="#overview">한눈에</a>
+    <a href="#med">의대</a>
+    <a href="#rd">지역의사</a>
+    <a href="#other">치한약수</a>
+    <a href="#results">입결</a>
+  </nav>
+
+  <!-- ───────── 한눈에 ───────── -->
+  <section id="overview">
+    <h2>2028 메디컬 모집 규모</h2>
+    <p class="desc">정원 안 모집 인원이에요. 막대는 <b class="k">수시</b>와 정시의 비율이에요. 카드를 누르면 자세한 내용으로 가요.</p>
+    <div class="kgrid" id="kgrid"></div>
+
+    <h3>2028에 달라지는 점</h3>
+    <div class="box"><ul>
+      <li><b>지역의사제가 커져요.</b> 비수도권 31개 의대가 <b class="k">610명</b>을 뽑아요(2027년 488명 → 122명 늘어남). 졸업 뒤 그 지역에서 10년 일해야 해요. <a href="#rd">자세히</a></li>
+      <li><b>지역인재 자격이 엄격해져요.</b> 2028학년부터 의약계열 지역인재는 <b>중학교도 비수도권</b>에서 나와야 하고, 고등학교는 그 지역 학교여야 해요.</li>
+      <li><b>의대 지역인재 비율이 높아요.</b> 비수도권 의대는 정원의 <b class="k">67.5%</b>(1,712명, 지역의사제 포함)를 지역인재로 뽑아요. 정부 권고(60%)보다 높아요.</li>
+      <li><b>수시가 늘고 정시가 줄어요.</b> 의대 정시는 <b>27.2%</b>로 최근 5년 중 가장 낮아요(2024학년 38.0%).</li>
+      <li><b>학생부종합이 가장 커요.</b> 의대 모집의 37.1%가 학종이에요. 약대도 학종(537명)이 가장 큰 전형이 됐어요. 서류형과 면접형으로 나누는 대학이 많아요.</li>
+      <li><b>정시에서도 학생부를 봐요.</b> 서울대(교과평가 40%), 울산대, 충남대, 원광대, 연세대(미래), 경희대·이화여대·중앙대(수능+학생부 전형 따로) 등이에요. <a href="#med">자세히</a></li>
+      <li><b>수능 탐구가 통합사회·통합과학</b>으로 바뀌어서, 대학마다 두 과목을 반영하는 비율이 달라요(통합과학을 더 크게 보는 의대가 많아요).</li>
+    </ul></div>
+
+    <h3>논술 수능 최저(의약 모집단위)</h3>
+    <p class="desc">대교협 연수 자료(p.35) 기준이에요. <b>3합 4(2)</b>는 '3개 영역 등급 합이 4 이내, 탐구는 2과목 평균'이라는 뜻이에요.</p>
+    <div class="tw stick"><table id="t-nmin"></table></div>
+  </section>
+
+  <!-- ───────── 의대 ───────── -->
+  <section id="med">
+    <h2>의대 39곳</h2>
+    <p class="desc">2028 전형계획 기준 대학별 모집 인원이에요. <b>지역인재</b>는 지역의사제를 포함한 비수도권 지역인재 인원이고, <b>정시</b>는 모집군과 인원이에요. 표는 옆으로 밀어서 볼 수 있어요.</p>
+    <div class="chips" id="medreg"></div>
+    <div class="tw stick"><table id="t-med"></table></div>
+    <p class="note" id="med-note"></p>
+
+    <h3>대학별 주요 변화</h3>
+    <p class="desc">전형계획에서 눈에 띄는 변화를 대학별로 모았어요.</p>
+    <input class="search" id="medq" type="search" placeholder="대학 이름으로 찾기 (예: 중앙대)" autocomplete="off">
+    <div class="ul" id="medchg"></div>
+  </section>
+
+  <!-- ───────── 지역의사제 ───────── -->
+  <section id="rd">
+    <h2>지역의사제</h2>
+    <div class="box"><ul>
+      <li>비수도권 의대가 <b>그 지역 중·고교를 나온 학생</b>을 따로 뽑는 전형이에요. 졸업 뒤 <b>그 지역에서 10년 일하는 것</b>이 조건이에요(지역의사의 양성 및 지원 등에 관한 법률, 2027학년부터).</li>
+      <li><b>광역권</b>은 도 단위의 넓은 지역, <b>진료권</b>은 대학 근처의 작은 생활권(예: 강원의 춘천권·원주권·강릉권)이에요. 진료권은 그 권역 학교를 나와야 지원할 수 있어요.</li>
+      <li>2028학년은 31개교 <b class="k">610명</b>(광역권 173명, 진료권 437명)이에요. 수시 571명, 정시 39명(충북대·전남대·제주대)이에요.</li>
+    </ul></div>
+    <div class="chips" id="rdreg"></div>
+    <div class="tw stick"><table id="t-rd"></table></div>
+    <p class="note">대교협 발표(2026.4.29) 표예요. 2027학년 인원은 시행계획 변경 승인 뒤 확정 예정이었어요. 차의과학대(의학전문대학원)는 빠져 있어요.</p>
+  </section>
+
+  <!-- ───────── 치·한·약·수 ───────── -->
+  <section id="other">
+    <h2>치대 · 한의대 · 약대 · 수의대</h2>
+    <p class="desc">계열마다 모집 규모와 2028에 달라지는 점이에요. 대학별 자세한 인원은 각 대학 모집요강에서 확인하세요.</p>
+    <div id="otherbox"></div>
+  </section>
+
+  <!-- ───────── 입결 ───────── -->
+  <section id="results">
+    <h2>지난 입결 (2023~2026 수시)</h2>
+    <p class="desc">대학 입결 자료에서 의예·치의예·한의예·약학·수의예만 모았어요. 수업 시간에 안내받은 <b>수업 코드</b>로 열려요.</p>
+    <div id="rbox"></div>
+  </section>
+
+  <footer class="srcs">
+    <b>자료 출처</b>
+    <ul>
+      <li>한국대학교육협의회, 「2028학년도 대학입학전형시행계획 주요사항」·보도자료(2026.4.29.) — 지역의사제 대학별 표, 의대 지역인재 인원</li>
+      <li>베리타스알파 2028전형계획 분석 기사(2026.5.1.~5.20.) — 계열별 모집 규모, 의대 대학별 인원·지역인재·정시·지역의사제 전형 방법 (<a href="https://www.veritas-a.com/news/articleView.html?idxno=608303" target="_blank" rel="noopener">의대</a>, <a href="https://www.veritas-a.com/news/articleView.html?idxno=610600" target="_blank" rel="noopener">의대 정시</a>, <a href="https://www.veritas-a.com/news/articleView.html?idxno=608288" target="_blank" rel="noopener">치대</a>, <a href="https://www.veritas-a.com/news/articleView.html?idxno=608477" target="_blank" rel="noopener">한의대</a>, <a href="https://www.veritas-a.com/news/articleView.html?idxno=609448" target="_blank" rel="noopener">약대</a>, <a href="https://www.veritas-a.com/news/articleView.html?idxno=608302" target="_blank" rel="noopener">수의대</a>)</li>
+      <li>대교협 2028 대입 연수 자료(<a href="../admission/">2028 대입 한눈에</a>와 같은 자료) — 수능 최저, 전형 변화</li>
+      <li>입결: 각 대학이 공개한 수시 입시 결과(<a href="../ipkyul/">대학 입결</a>과 같은 자료)</li>
+    </ul>
+    전형계획은 바뀔 수 있어요(특히 의대 정원). 원서를 쓰기 전에 꼭 대학 모집요강을 확인하세요.
+  </footer>
+</div>
+
+<script>
+document.documentElement.classList.add('js');
+document.body.classList.add('js');
+function esc(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+function $(id){ return document.getElementById(id); }
+function fmt(n){ return n == null ? '' : Number(n).toLocaleString('ko-KR'); }
+
+/* ───────────── 계열별 규모 (정원 내, 2028 전형계획) ───────────── */
+var KIND = [
+  { g:'의', name:'의대', schools:39, total:3616, su:2633, jo:983, go:'med' },
+  { g:'치', name:'치대', schools:11, total:671, su:476, jo:195, go:'o-치' },
+  { g:'한', name:'한의대', schools:12, total:725, su:542, jo:183, go:'o-한' },
+  { g:'약', name:'약대', schools:37, total:1761, su:1132, jo:629, go:'o-약' },
+  { g:'수', name:'수의대', schools:10, total:496, su:351, jo:145, go:'o-수' }
+];
+$('kgrid').innerHTML = KIND.map(function(k){
+  var p = Math.round(k.su / k.total * 1000) / 10;
+  return '<button class="kc" data-go="'+k.go+'"><div class="t">'+k.name+'<small>'+k.schools+'개교</small></div><div class="n">'+fmt(k.total)+'<small>명</small></div>'+
+    '<div class="bar"><i style="width:'+p+'%"></i><i style="width:'+(100-p)+'%"></i></div><div class="s">수시 '+fmt(k.su)+' ('+p+'%) · 정시 '+fmt(k.jo)+'</div></button>';
+}).join('');
+
+/* ───────────── 논술 수능 최저(의약) : 대교협 연수 자료 p.35 ───────────── */
+var NMIN = [
+  ['연세대','약학','국수 포함 3합 5, 영 3, 한 4'],
+  ['성균관대','의예','4합 5(2)'],
+  ['한양대','의예','3합 4(2)'],
+  ['이화여대','의예 / 약학','4합 5 / 4합 6'],
+  ['중앙대','의예 / 약학','4합 5(2) / 4합 5'],
+  ['경희대','의·치·한·약','3합 4, 한 5'],
+  ['건국대','수의예','3합 4(2)'],
+  ['동국대','약학','3합 4, 한 4'],
+  ['숙명여대','약학','수 포함 3합 4'],
+  ['아주대','의예','4합 6(2)'],
+  ['인하대','의예','3합 3(2)'],
+  ['가천대','의예 / 한의예','3개 각 1등급 / 2개 각 1등급'],
+  ['가톨릭대','의예 / 약학','3합 4 / 3합 5'],
+  ['덕성여대','약학','수 포함 3합 5(2)'],
+  ['삼육대','약학','3합 5'],
+  ['고려대(세종)','약학','3합 5']
+];
+$('t-nmin').innerHTML = '<tr><th class="l">대학</th><th class="l">모집단위</th><th class="l">수능 최저</th></tr>' +
+  NMIN.map(function(r){ return '<tr><td class="l">'+r[0]+'</td><td class="l">'+r[1]+'</td><td class="l">'+r[2]+'</td></tr>'; }).join('');
+
+/* ───────────── 의대 39곳 ─────────────
+   [대학, 지역, 모집, 지역인재(지역의사 포함, 비수도권만), 지역의사, 정시군, 정시인원]  */
+var MED = [
+  ['서울대','서울',135,null,0,'나',30], ['연세대','서울',110,null,0,'가',34], ['고려대','서울',106,null,0,'가',39],
+  ['경희대','서울',110,null,0,'나',55], ['한양대','서울',110,null,0,'나',44], ['중앙대','서울',86,null,0,'나',37],
+  ['이화여대','서울',76,null,0,'나',53], ['가톨릭대','서울',93,null,0,'가',35],
+  ['성균관대','경기·인천',44,null,4,'가',15], ['아주대','경기·인천',47,null,7,'나',10], ['인하대','경기·인천',56,null,7,'가',16], ['가천대','경기·인천',49,null,9,'가',14],
+  ['강원대','강원',98,59,49,'가',25], ['연세대(미래)','강원',107,42,14,'나',19], ['한림대','강원',84,31,8,'나',25], ['가톨릭관동대','강원',57,21,8,'다',19],
+  ['충북대','충청',98,80,49,'나',39], ['건국대(글로컬)','충청',49,32,9,'나',26], ['충남대','충청',143,93,33,'가',32], ['순천향대','충청',105,63,23,'다',14],
+  ['단국대(천안)','충청',58,null,18,'다',16], ['건양대','충청',57,41,8,'가',6], ['을지대','충청',48,35,8,'나',9],
+  ['전북대','호남',169,112,27,'나',47], ['원광대','호남',114,96,21,'나',8], ['전남대','호남',163,138,38,'가',37], ['조선대','호남',149,112,24,'가',25],
+  ['경북대','대구·경북',143,100,33,'가',23], ['계명대','대구·경북',95,62,19,'다',12], ['영남대','대구·경북',92,59,16,'나',25], ['대구가톨릭대','대구·경북',56,38,16,'다',10], ['동국대(WISE)','대구·경북',55,33,6,'다',8],
+  ['부산대','부산·울산·경남',163,124,38,'나',48], ['동아대','부산·울산·경남',70,60,21,'가',23], ['고신대','부산·울산·경남',85,48,9,'다',18], ['인제대','부산·울산·경남',112,74,19,'가',33],
+  ['울산대','부산·울산·경남',45,29,6,'가',6], ['경상국립대','부산·울산·경남',104,77,28,'가',23],
+  ['제주대','제주',75,53,35,'나',28]
+];
+var REGS = ['전체','서울','경기·인천','강원','충청','호남','대구·경북','부산·울산·경남','제주'];
+var medReg = '전체';
+function medTable(){
+  var rs = MED.filter(function(r){ return medReg === '전체' || r[1] === medReg; }).slice().sort(function(a,b){ return b[2]-a[2]; });
+  var s = {n:0, jo:0, rd:0}; rs.forEach(function(r){ s.n += r[2]; s.jo += r[6]; s.rd += r[4]; });
+  var h = '<tr><th class="l">대학</th><th>지역</th><th>모집</th><th>지역인재</th><th>비율</th><th>지역의사</th><th>정시</th></tr>';
+  h += rs.map(function(r){
+    var ratio = r[3] != null ? (Math.round(r[3]/r[2]*1000)/10)+'%' : '';
+    return '<tr><td class="l"><b>'+r[0]+'</b></td><td>'+r[1]+'</td><td>'+r[2]+'</td><td>'+(r[3]!=null?r[3]:(r[1]==='서울'||r[1]==='경기·인천'?'<span class="dim">수도권</span>':'<span class="dim">-</span>'))+'</td><td>'+ratio+'</td><td>'+(r[4]||'<span class="dim">-</span>')+'</td><td>'+r[5]+'군 '+r[6]+'</td></tr>';
+  }).join('');
+  h += '<tr class="sum"><td class="l">합계 '+rs.length+'곳</td><td></td><td>'+fmt(s.n)+'</td><td></td><td></td><td>'+s.rd+'</td><td>'+s.jo+'</td></tr>';
+  $('t-med').innerHTML = h;
+  $('med-note').innerHTML = medReg === '전체' ? '정시 합계는 983명(가군 383 · 나군 503 · 다군 97)으로 발표됐어요. 대학별 숫자를 더하면 가군이 3명 많은데, 자료의 작은 차이예요. 단국대(천안)의 지역인재 인원은 자료에 나오지 않았어요. 경기·인천 대학의 지역의사는 경기 북부·인천 진료권 인원이에요.' : '';
+}
+function chipsFor(el, list, cur, on){
+  el.innerHTML = list.map(function(x){ return '<button data-v="'+x+'"'+(x===cur?' class="on"':'')+'>'+x+'</button>'; }).join('');
+  el.onclick = function(e){ var b = e.target.closest('button'); if (!b) return; [].forEach.call(el.children, function(c){ c.classList.toggle('on', c===b); }); on(b.getAttribute('data-v')); };
+}
+chipsFor($('medreg'), REGS, medReg, function(v){ medReg = v; medTable(); });
+medTable();
+
+/* 의대 대학별 주요 변화 */
+var MEDCHG = [
+  ['서울대', ['정시 지역균형 폐지, 일반전형 30명만', '정시 2단계: 수능 60 + 교과역량평가 <b>40</b>(20에서 두 배)']],
+  ['연세대', ['정시 2단계: 수능 85 + 서류 10 + 면접 5(서류 비율 조금 늘어남)']],
+  ['고려대', ['정시 수능(교과우수)은 <b>고3만</b> 지원, 백분위 사용', '정시 수능(일반)은 표준점수 사용']],
+  ['경희대', ['정시를 두 갈래로: 수능/학생부형 33명(수능 90 + 학생부 10) · 수능형 22명(수능 100)', '수능/학생부형은 수학·과학을 많이 들으면 가산점(최대 8점)', '수능: 국 30 · 수 40 · 통합사회 10 · 통합과학 20']],
+  ['이화여대', ['정시 <b>수능-학생부 전형 새로</b> 20명(수능 85 + 서류 15), 수능 전형 33명']],
+  ['중앙대', ['정시 <b>수능67 전형 새로</b>(수능 67 + 서류 33, 최저 4합 5·한 4)', '기존 정시는 수능89(수능 89 + 출결 11)', '학종 의예(CAU모두하나): 수능 최저·면접 새로']],
+  ['인하대', ['학종 의예(면접): 수능 최저 새로(3합 4)', '지역의사 7명(학종, 서류 → 면접 30)']],
+  ['울산대', ['정시 1단계 수능 80 + 학생부(정성평가) 20, 2단계 인적성면접(합격/불합격)']],
+  ['충남대', ['정시 수능 80 + 교과 15 + 비교과 5']],
+  ['원광대', ['정시 수능 80 + 학생부 정량평가 20']],
+  ['연세대(미래)', ['정시 교과·면접 새로: 수능 80 + 교과 10 + 면접 10', '정시 지원하려면 미적분Ⅱ와 과학 4과목 이상 이수']],
+  ['부산대', ['정시 수능 80 + 학업충실도평가 20(작년과 같음)', '지역의사 38명(학종)']],
+  ['전남대', ['정시 수능 지정 영역 폐지, 국 30 · 수 40 · 탐 10 · 영 20', '정시에 지역의사-광역 12명 새로']],
+  ['충북대', ['지역의사 49명(교과 33 + 정시 나군 16)']],
+  ['제주대', ['지역의사 35명을 교과·학종·정시 세 전형으로']],
+  ['강원대', ['지역인재를 모두 지역의사제로, 49명(교과 1단계 → 교과 80 + 서류 20)']],
+  ['순천향대', ['정시 국 25 · 수 30 · 영 25 · 탐 20(국어 ↑, 영어 ↓)']],
+  ['아주대', ['정시 국 20 · 수 40 · 영 10 · 사 5 · 과 25', '지역의사 수시에서 못 채운 인원은 정시 지역의사로']],
+  ['동아대', ['정시 수학 비율 ↑(국 20 · 수 30 · 영 20 · 사 10 · 과 20)']],
+  ['건국대(글로컬)', ['정시가 다군에서 <b>나군</b>으로 옮김']],
+  ['건양대', ['지역의사(학종) 수능 최저 없음']],
+  ['성균관대', ['지역의사 4명(학종 면접형, 수능 최저 없음)']]
+];
+function medChg(){
+  var q = ($('medq').value || '').trim();
+  var rs = MEDCHG.filter(function(c){ return !q || c[0].indexOf(q) >= 0; });
+  $('medchg').innerHTML = rs.length ? rs.map(function(c){
+    var m = MED.filter(function(r){ return r[0] === c[0]; })[0];
+    return '<div class="uc"><h4>'+c[0]+(m ? '<span>모집 '+m[2]+' · 정시 '+m[5]+'군</span>' : '')+'</h4><ul>'+c[1].map(function(x){ return '<li>'+x+'</li>'; }).join('')+'</ul></div>';
+  }).join('') : '<p class="desc">찾는 대학의 큰 변화가 자료에 없어요.</p>';
+}
+$('medq').addEventListener('input', medChg); medChg();
+
+/* ───────────── 지역의사제 31곳 (대교협 표 + 전형 방법) ─────────────
+   [대학, 지역, 광역28, 진료28, 광역27, 진료27, 전형 방법, 수능 최저] */
+var RD = [
+  ['강원대','강원',15,34,12,27,'교과: 교과 100(4배수) → 교과 80 + 서류 20','수 포함 3합 6(국수영과)'],
+  ['연세대(미래)','강원',4,10,3,8,'학종: 서류 80 + 면접 20','국수과 중 2합 3, 영 2, 한 4'],
+  ['한림대','강원',2,6,1,6,'학종: 서류(5배수) → 1단계 70 + 면접 30','3합 5(영어 넣으면 영 2)'],
+  ['가톨릭관동대','강원',2,6,0,6,'학종: 서류 100','있음'],
+  ['충북대','충청',15,34,12,27,'교과 33명(교과 100) + 정시 나군 16명(수능 100)','교과: 3합 6'],
+  ['건국대(글로컬)','충청',3,6,2,5,'교과: 교과(10배수) → 1단계 70 + 면접 30','국수영사과 중 4합 7, 한 4'],
+  ['충남대','충청',10,23,8,19,'학종: 서류 100','수 포함 3합 6'],
+  ['순천향대','충청',7,16,6,12,'교과: 교과(3배수) → 1단계 60 + 면접 40','3합 5(탐 2과목 평균)'],
+  ['단국대(천안)','충청',6,12,4,11,'학종: 서류(5배수) → 1단계 60 + 면접 40','수 포함 3합 6'],
+  ['건양대','충청',2,6,1,5,'학종: 서류(5배수) → 1단계 70 + 면접 30','없음'],
+  ['을지대','충청',2,6,1,5,'학종: 서류(4배수) → 1단계 70 + MMI 면접 30','탐 포함 3합 6'],
+  ['전북대','호남',8,19,6,15,'교과: 교과 100','수 포함 3합 6'],
+  ['원광대','호남',6,15,5,12,'학종: 서류(4배수) → 1단계 60 + 면접 40','수 포함 3합 6(국수영과)'],
+  ['전남대','호남',12,26,9,22,'학종 26명(서류 6배수 → 1단계 70 + 면접 30) + 정시 광역 12명(수능 100)','학종: 수·탐 포함 3합 6'],
+  ['조선대','호남',7,17,6,13,'교과: 교과 90 + 출결 10','수 포함 3합 6'],
+  ['경북대','대구·경북',10,23,8,18,'학종: 서류(5배수) → 1단계 70 + 면접 30','수 포함 3합 5'],
+  ['계명대','대구·경북',6,13,4,11,'광역 6명 교과(교과 80 + 출결 20 → 면접 20) + 진료권 13명 학종(서류 → 면접 30)','교과 수 포함 3합 4 / 학종 3합 5'],
+  ['영남대','대구·경북',5,11,4,9,'광역 5명 교과(교과 100) + 진료권 11명 학종(서류 → 면접 30)','교과 수 포함 3합 4 / 학종 3합 5'],
+  ['대구가톨릭대','대구·경북',5,11,4,9,'광역 5명 교과 + 진료권 11명 학종(둘 다 1단계 80 + 면접 20)','교과 3합 4 / 학종 3합 5'],
+  ['동국대(WISE)','대구·경북',0,6,0,5,'학종: 서류 → 1단계 70 + 면접 30(광역권 없음)','3합 5'],
+  ['부산대','부산·울산·경남',12,26,9,22,'학종: 서류(4배수) → 1단계 70 + 면접 30','수 포함 3합 4'],
+  ['경상국립대','부산·울산·경남',8,20,6,16,'학종: 서류(5배수) → 1단계 80 + 면접 20','3합 6'],
+  ['동아대','부산·울산·경남',6,15,5,12,'교과: 교과 80 + 서류 20','광역 3합 4 / 진료 3합 5'],
+  ['인제대','부산·울산·경남',6,13,4,11,'교과: 교과(5배수) → 1단계 80 + 면접 20','국수영과 각 2등급'],
+  ['고신대','부산·울산·경남',2,7,2,5,'교과: 교과(10배수) → 1단계 80 + 서류 10 + 면접 10','수 포함 3합 5'],
+  ['울산대','부산·울산·경남',1,5,0,5,'학종: 서류(4배수) → 1단계 50 + 면접 50','3합 5, 한 4'],
+  ['제주대','제주',11,24,9,19,'교과 22명(교과 100) + 학종 2명 + 정시 11명(수능 100)','교과: 수 포함 3합 6'],
+  ['가천대','경기·인천',0,9,0,7,'교과: 교과 100','있음'],
+  ['성균관대','경기·인천',0,4,0,3,'학종(면접형): 서류(6배수) → 1단계 70 + 면접 30','없음'],
+  ['아주대','경기·인천',0,7,0,6,'수시(못 채우면 정시 지역의사로)','모집요강 확인'],
+  ['인하대','경기·인천',0,7,0,6,'학종: 서류(3.5배수) → 1단계 70 + 면접 30','국수영과 3합 5']
+];
+var rdReg = '전체';
+function rdTable(){
+  var rs = RD.filter(function(r){ return rdReg === '전체' || r[1] === rdReg; }).slice().sort(function(a,b){ return (b[2]+b[3])-(a[2]+a[3]); });
+  var s = [0,0,0,0]; rs.forEach(function(r){ s[0]+=r[2]; s[1]+=r[3]; s[2]+=r[4]; s[3]+=r[5]; });
+  var h = '<tr><th class="l">대학</th><th>지역</th><th>광역권</th><th>진료권</th><th>2028 합계</th><th>2027</th><th class="l">전형 방법</th><th class="l">수능 최저</th></tr>';
+  h += rs.map(function(r){ var t = r[2]+r[3], t7 = r[4]+r[5];
+    return '<tr><td class="l"><b>'+r[0]+'</b></td><td>'+r[1]+'</td><td>'+(r[2]||'<span class="dim">-</span>')+'</td><td>'+r[3]+'</td><td><b>'+t+'</b></td><td>'+t7+(t>t7?' <span class="tag">+'+(t-t7)+'</span>':'')+'</td><td class="w">'+r[6]+'</td><td class="l">'+r[7]+'</td></tr>'; }).join('');
+  h += '<tr class="sum"><td class="l">합계 '+rs.length+'곳</td><td></td><td>'+s[0]+'</td><td>'+s[1]+'</td><td>'+(s[0]+s[1])+'</td><td>'+(s[2]+s[3])+'</td><td></td><td></td></tr>';
+  $('t-rd').innerHTML = h;
+}
+chipsFor($('rdreg'), REGS.filter(function(x){ return x !== '서울'; }), rdReg, function(v){ rdReg = v; rdTable(); });
+rdTable();
+
+/* ───────────── 치·한·약·수 ───────────── */
+var OTHER = [
+  { g:'치', name:'치대', head:'11개교 671명 · 2027년보다 3명 늘어남(연세대 +2, 부산대 +1)',
+    pts:['수시 476명(70.9%), 정시 195명(29.1%)', '연세대·강원대 교과전형에 <b>단계별 전형</b>(1단계 뒤 면접 등) 도입', '서울대·연세대·경희대 학종은 수능 최저 없음', '의약계열 지역인재 자격 강화(비수도권 중학교부터)'],
+    schools:'서울대(치의학과), 연세대, 경희대, 단국대(천안), 강원대(강릉), 원광대, 조선대, 전남대(학·석사통합), 전북대, 부산대(학·석사통합 포함), 경북대' },
+  { g:'한', name:'한의대', head:'12개교 725명 · 2027년과 같음',
+    pts:['수시 542명(74.8%), 정시 183명', '논술은 3개교: <b>대전대 한의예 새로(7명)</b>, 부산대 폐지', '가천대 한의예 논술 최저: 2개 영역 각 1등급', '경희대 의·치·한·약 논술 최저: 3합 4, 한 5'],
+    schools:'경희대, 원광대, 동국대(WISE), 대구한의대, 대전대, 동의대, 상지대, 세명대, 동신대, 우석대, 가천대, 부산대(한의학전문대학원 학·석사통합)' },
+  { g:'약', name:'약대', head:'37개교 1,761명 · 2027년보다 3명 줄어듦',
+    pts:['수시 1,132명(64.3%), 정시 629명(35.7%)', '학종이 537명으로 <b>가장 큰 전형</b>이 됨, 서류형·면접형으로 나누는 대학이 늘어남', '동덕여대: 교과 약학 최저 3합 6 → 5, 학종 창의약학 최저 3합 6 → 5(강화)', '한양대(ERICA): 학종 약학 최저 3합 6 새로', '삼육대: 정시 약학 수학·과학 가산점 폐지'],
+    schools:'' },
+  { g:'수', name:'수의대', head:'10개교 496명 · 2027년과 같음',
+    pts:['수시 351명(70.8%), 정시 145명(29.2%)', '경북대 학종 <b>지역인재 10명</b> 다시 생김', '건국대 수의예 학종 최저에서 한국사 기준 완화', '건국대 수의예 논술 최저: 3합 4(2)'],
+    schools:'서울대, 건국대, 강원대, 충북대, 충남대, 전북대, 전남대, 경북대, 경상국립대, 제주대' }
+];
+$('otherbox').innerHTML = OTHER.map(function(o){
+  return '<h3 id="o-'+o.g+'">'+o.name+'</h3><div class="box"><p style="margin:0 0 6px"><b>'+o.head+'</b></p><ul>'+o.pts.map(function(x){ return '<li>'+x+'</li>'; }).join('')+'</ul>'+
+    (o.schools ? '<p class="note" style="margin:8px 0 0">대학: '+o.schools+'</p>' : '<p class="note" style="margin:8px 0 0">대학이 많아 목록은 모집요강·대학어디가에서 확인하세요. 입결 탭에서 26곳의 지난 결과를 볼 수 있어요.</p>')+
+    '<p style="margin:8px 0 0"><a class="btn" style="font-size:13.5px;padding:7px 12px" href="#results" data-g="'+o.g+'">'+o.name+' 지난 입결 보기 →</a></p></div>';
+}).join('');
+
+/* ───────────── 입결(수업 코드) ───────────── */
+var R = (function(){
+  var data = null, key = null, busy = false, st = { g:'의', t:0 };
+  var GN = { '의':'의예', '치':'치의예', '한':'한의예', '약':'약학', '수':'수의예' };
+  function getCode(){ try { return localStorage.getItem('pq-code') || ''; } catch(e){ return ''; } }
+  function setCode(v){ try { v ? localStorage.setItem('pq-code', v) : localStorage.removeItem('pq-code'); } catch(e){} }
+  function b64(x){ var b = atob(x), a = new Uint8Array(b.length); for (var i=0;i<b.length;i++) a[i] = b.charCodeAt(i); return a; }
+  function box(){ return $('rbox'); }
+  function gate(msg){
+    busy = false;
+    box().innerHTML = '<div class="box"><p class="desc" style="margin:0 0 8px">수업 시간에 안내받은 <b>수업 코드</b>를 넣으세요. 기출문제·대학 입결과 같은 코드예요. 한 번 넣으면 이 기기에 기억돼요.</p>'+
+      '<div class="rgate"><input id="rcode" type="text" placeholder="수업 코드" autocomplete="off" autocapitalize="off" spellcheck="false"><button id="rgo">열기</button></div><p class="rerr" id="rerr"></p></div>';
+    $('rerr').textContent = msg || '';
+    var go = function(){ var v = $('rcode').value.trim(); if(!v){ $('rerr').textContent = '수업 코드를 넣으세요.'; return; } $('rgo').disabled = true; $('rgo').textContent = '여는 중…'; open(v); };
+    $('rgo').addEventListener('click', go); $('rcode').addEventListener('keydown', function(e){ if(e.key==='Enter') go(); });
+  }
+  function open(code){
+    busy = true;
+    fetch('data/meta.json').then(function(r){ if(!r.ok) throw new Error('net'); return r.json(); }, function(){ throw new Error('net'); }).then(function(m){
+      return crypto.subtle.importKey('raw', new TextEncoder().encode(code), 'PBKDF2', false, ['deriveKey']).then(function(k){
+        return crypto.subtle.deriveKey({ name:'PBKDF2', salt:b64(m.salt), iterations:m.iter, hash:'SHA-256' }, k, { name:'AES-GCM', length:256 }, false, ['decrypt']); });
+    }).then(function(k){ key = k; return fetch('data/med.bin').then(function(r){ if(!r.ok) throw new Error('net'); return r.arrayBuffer(); }, function(){ throw new Error('net'); }); })
+      .then(function(buf){ return crypto.subtle.decrypt({ name:'AES-GCM', iv:new Uint8Array(buf,0,12) }, key, new Uint8Array(buf,12)).catch(function(){ throw new Error('key'); }); })
+      .then(function(b){ data = JSON.parse(new TextDecoder().decode(b)); setCode(code); busy = false; ui(); })
+      .catch(function(e){ if (e && e.message==='key'){ setCode(''); gate('수업 코드가 맞지 않아요. 대문자·소문자, 띄어쓰기를 확인하세요.'); } else gate('자료를 불러오지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.'); });
+  }
+  // 한 줄의 대표 컷: 70%컷 → 50%컷 → 평균
+  function cut(r){ return r[13] != null ? [r[13], '70%컷'] : r[12] != null ? [r[12], '50%컷'] : r[11] != null ? [r[11], '평균'] : null; }
+  function uname(r){ var n = data.u[r[1]].replace(/여자대학교$/,'여대').replace(/대학교$/,'대'); return n + (r[2] && !/^(서울)$/.test(r[2]) ? '('+r[2].replace(/자연과학캠퍼스\(수원\)/,'수원')+')' : ''); }
+  function ui(){
+    var h = '<div class="chips" id="rg">'+Object.keys(GN).map(function(g){ return '<button data-v="'+g+'"'+(g===st.g?' class="on"':'')+'>'+GN[g]+'</button>'; }).join('')+'</div>'+
+      '<div class="chips" id="rt">'+['교과','종합','논술'].map(function(t,i){ return '<button data-v="'+i+'"'+(i===st.t?' class="on"':'')+'>'+t+'</button>'; }).join('')+'</div>'+
+      '<p class="desc" id="rcnt"></p><div class="rl" id="rl"></div>'+
+      '<p class="note">컷은 최종 등록자의 내신 등급(9등급제)이에요. 70%컷이 없으면 50%컷이나 평균을 보여 줘요. 대학마다 성적 계산 방법이 달라서 숫자를 그대로 비교하면 안 돼요. 수능 최저, 서류·면접 평가는 반영되지 않았어요.</p>';
+    box().innerHTML = h;
+    $('rg').onclick = function(e){ var b = e.target.closest('button'); if(!b) return; st.g = b.getAttribute('data-v'); ui(); };
+    $('rt').onclick = function(e){ var b = e.target.closest('button'); if(!b) return; st.t = +b.getAttribute('data-v'); ui(); };
+    list();
+  }
+  function list(){
+    var rs = data.rows.filter(function(r){ return r[0] === st.g && r[5] === st.t; });
+    var grp = {}, order = [];
+    rs.forEach(function(r){ var k = r[1]+'|'+r[2]+'|'+r[3]+'|'+r[6]; if(!grp[k]){ grp[k] = []; order.push(k); } grp[k].push(r); });
+    var items = order.map(function(k){
+      var l = grp[k].slice().sort(function(a,b){ return b[4]-a[4]; }), top = l[0], c = null, cy = null;
+      for (var i=0;i<l.length;i++){ var x = cut(l[i]); if (x){ c = x; cy = l[i][4]; break; } }
+      return { k:k, l:l, top:top, c:c, cy:cy };
+    });
+    items.sort(function(a,b){ if(!a.c) return 1; if(!b.c) return -1; return a.c[0]-b.c[0]; });
+    $('rcnt').textContent = items.length ? GN[st.g]+' · '+['교과','종합','논술'][st.t]+' — '+items.length+'개 전형, 컷이 낮은(좋은) 순서예요. 누르면 해마다 결과가 보여요.' : '';
+    $('rl').innerHTML = items.length ? items.map(function(it, i){
+      var t = it.top;
+      return '<div class="ri" data-i="'+i+'"><button><div class="nm">'+esc(uname(t))+'<small>'+esc(it.top[6])+(t[3].replace(/\s/g,'') !== {의:'의예과',치:'치의예과',한:'한의예과',약:'약학과',수:'수의예과'}[st.g] ? ' · '+esc(t[3]) : '')+'</small></div>'+
+        '<div class="cut">'+(it.c ? it.c[0]+'<small>'+it.cy+' '+it.c[1]+'</small>' : '<small>컷 없음</small>')+'</div>'+
+        '<div class="mt">'+(function(){ var ys = it.l.map(function(r){ return r[4]; }), lo = Math.min.apply(null, ys), hi = Math.max.apply(null, ys); return '자료 '+(lo===hi?lo:lo+'~'+hi); })()+(t[8]!=null?' · '+t[4]+'년 '+t[8]+'명 모집':'')+(t[9]!=null?' · 경쟁률 '+t[9]:'')+'</div></button><div class="dt"></div></div>';
+    }).join('') : '<p class="desc">이 전형 유형의 자료가 없어요.</p>';
+    $('rl').onclick = function(e){
+      var b = e.target.closest('.ri > button'); if(!b) return; var el = b.parentNode, it = items[+el.getAttribute('data-i')];
+      if (!el.classList.contains('open') && !el.lastChild.innerHTML) el.lastChild.innerHTML = detail(it);
+      el.classList.toggle('open');
+    };
+  }
+  function detail(it){
+    var ys = data.years.slice().reverse(), by = {};
+    it.l.forEach(function(r){ if (!by[r[4]]) by[r[4]] = r; });
+    var ROWS = [['모집', 8], ['경쟁률', 9], ['충원', 10], ['평균', 11], ['50%컷', 12], ['70%컷', 13]];
+    var h = '<div class="tw"><table><tr><th></th>'+ys.map(function(y){ return '<th>'+y+'</th>'; }).join('')+'</tr>';
+    h += ROWS.map(function(m){ return '<tr><td class="l"'+(m[0]==='70%컷'?' style="font-weight:800"':'')+'>'+m[0]+'</td>'+ys.map(function(y){ var r = by[y], v = r ? r[m[1]] : null; return '<td'+(m[0]==='70%컷'&&v!=null?' class="g70"':'')+'>'+(v==null||v===''?'<span class="dim">-</span>':esc(v))+'</td>'; }).join('')+'</tr>'; }).join('');
+    h += '</table></div>';
+    var t = it.top, q = t[14] ? '<p>성적 기준('+t[4]+'): '+esc(t[14].split(';')[0])+'</p>' : '';
+    var nm = data.u[t[1]], camp = t[2];
+    return h + q + '<a href="../ipkyul/?u='+encodeURIComponent(nm)+(camp?'&c='+encodeURIComponent(camp):'')+'">'+esc(uname(t))+' 전체 입결 보기 →</a>';
+  }
+  function start(){
+    if (data || busy) return;
+    if (location.protocol.indexOf('http') !== 0 || !window.crypto || !crypto.subtle || !window.fetch){ box().innerHTML = '<p class="desc">이 화면은 https 주소에서만 열려요.</p>'; return; }
+    var c = getCode(); if (c) open(c); else gate();
+  }
+  return { start:start, pick:function(g){ st.g = g; st.t = 0; if (data) ui(); } };
+})();
+
+/* ───────────── 탭 ───────────── */
+(function(){
+  var tabs = document.querySelectorAll('nav.tabs a'), ids = ['overview','med','rd','other','results'];
+  function show(id, quiet){
+    if (ids.indexOf(id) < 0) id = 'overview';
+    ids.forEach(function(x){ $(x).classList.toggle('show', x === id); });
+    [].forEach.call(tabs, function(a){ a.classList.toggle('on', a.getAttribute('href') === '#'+id); });
+    if (!quiet) history.replaceState(null, '', '#'+id);
+    if (id === 'results') R.start();
+  }
+  [].forEach.call(tabs, function(a){ a.addEventListener('click', function(e){ e.preventDefault(); show(a.getAttribute('href').slice(1)); window.scrollTo(0,0); }); });
+  document.addEventListener('click', function(e){
+    var k = e.target.closest('[data-go]');
+    if (k){ var g = k.getAttribute('data-go'); if (g.indexOf('o-') === 0){ show('other'); var el = $(g); if (el) el.scrollIntoView({ block:'start' }); } else { show(g); window.scrollTo(0,0); } return; }
+    var a = e.target.closest('a[data-g]');
+    if (a){ e.preventDefault(); R.pick(a.getAttribute('data-g')); show('results'); window.scrollTo(0,0); }
+  });
+  window.addEventListener('hashchange', function(){ show(location.hash.slice(1), true); });
+  show(location.hash.slice(1), true);
+})();
+</script>
+<p class="copy">© 2026 이정태. All Rights Reserved. 수업용 비영리 자료입니다.</p>
+<!--JET-THEME 모든 하위 화면의 위쪽을 jetphysics.kr과 같은 밤하늘 띠로 바꿈. 고칠 때는 src/theme.html을 고치고 python3 src/theme.py-->
+<style>
+body{word-break:keep-all}
+.jt{position:relative;overflow:hidden;background:radial-gradient(120% 160% at 85% 0%,#1d3270 0%,#11204a 50%,#0b1020 100%);color:#fff}
+.jt::before{content:"";position:absolute;width:420px;height:420px;border-radius:50%;right:-120px;top:-220px;background:radial-gradient(circle,rgba(120,170,255,.28),rgba(120,170,255,0) 70%);animation:jtGlow 14s ease-in-out infinite alternate;pointer-events:none}
+.jt::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:22px;background:linear-gradient(to bottom,rgba(244,246,249,0),var(--bg,#f4f6f9));pointer-events:none}
+.jt canvas{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
+.jt-in{position:relative;max-width:1000px;margin:0 auto;padding:12px 16px 30px}
+.jt .jt-back{display:inline-flex!important;align-items:center;gap:4px;color:#cfe0ff!important;text-decoration:none;font-size:13px!important;font-weight:700;padding:6px 12px!important;border-radius:999px;background:rgba(120,160,255,.14);border:1px solid rgba(140,175,255,.28);transition:background .2s}
+.jt .jt-back:hover{background:rgba(120,160,255,.26)}
+.jt h1{color:#fff;font-size:clamp(21px,5.2vw,28px);margin:14px 0 6px;letter-spacing:-.5px;font-weight:800;line-height:1.25}
+.jt h1,.jt .jt-hint{animation:jtUp .6s cubic-bezier(.2,.7,.2,1) both}
+.jt .jt-hint{color:#c8d3ea!important;margin:0!important;font-size:14px;line-height:1.6;max-width:62em;animation-delay:.08s}
+.jt .jt-hint b,.jt .jt-hint strong{color:#fff}
+.jt .jt-hint a{color:#9fc0ff}
+@keyframes jtUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes jtGlow{to{transform:translate(-160px,60px)}}
+@media (prefers-reduced-motion:reduce){ .jt::before,.jt h1,.jt .jt-hint{animation:none} }
+</style>
+<script>
+(function(){
+  if (document.querySelector('.jt, .hero')) return;
+  var w = document.querySelector('.wrap'); if (!w) return;
+  var src = w.querySelector(':scope > header') || w, h1 = src.querySelector(':scope > h1'); if (!h1) return;
+  var back = null, el = h1.previousElementSibling; while (el){ if (el.tagName === 'A'){ back = el; break; } el = el.previousElementSibling; }
+  var hint = h1.nextElementSibling; if (!(hint && hint.tagName === 'P')) hint = null;
+  var hd = document.createElement('header'); hd.className = 'jt'; hd.innerHTML = '<canvas aria-hidden="true"></canvas><div class="jt-in"></div>';
+  var inn = hd.lastChild;
+  if (back){ back.removeAttribute('style'); back.classList.add('jt-back'); inn.appendChild(back); }
+  // 교재 뷰어에서 들어왔을 때(주소 끝 ?book=교재이름): '← 교재로 돌아가기'. 교재에서 바로 왔으면 뒤로 가기(보던 쪽 그대로), 아니면 교재 열기
+  var bk = /[?&]book=([a-z]+)/.exec(location.search);
+  if (bk && back){ back.textContent = '← 교재로 돌아가기'; back.href = '/book/?b=' + bk[1];
+    back.addEventListener('click', function (e){ if (document.referrer.indexOf('/book/') >= 0 && history.length > 1){ e.preventDefault(); history.back(); } }); }
+  inn.appendChild(h1); if (hint){ hint.classList.add('jt-hint'); inn.appendChild(hint); }
+  if (src !== w && !src.children.length) src.remove();
+  document.body.insertBefore(hd, document.body.firstChild);
+  // 별: 한 번만 그림(시뮬레이션 계산을 방해하지 않게)
+  var cv = hd.firstChild, seed = 7;
+  function rnd(){ seed = (seed * 16807) % 2147483647; return seed / 2147483647; }
+  function draw(){ var r = hd.getBoundingClientRect(), d = Math.min(2, window.devicePixelRatio || 1); if (!r.width) return;
+    cv.width = r.width * d; cv.height = r.height * d; var c = cv.getContext('2d'); c.setTransform(d, 0, 0, d, 0, 0); seed = 7;
+    for (var i = 0, n = Math.round(r.width * r.height / 1500); i < n; i++){ var x = rnd() * r.width, y = rnd() * r.height, z = rnd();
+      c.fillStyle = 'rgba(220,232,255,' + (.25 + z * .6).toFixed(2) + ')'; var s = z > .9 ? 1.8 : 1.1; c.fillRect(x, y, s, s); } }
+  draw(); window.addEventListener('resize', draw);
+  if (window.ResizeObserver) new ResizeObserver(draw).observe(hd);
+})();
+</script>
+<!--/JET-THEME-->
+<!--JET-DARK 화면 밝기 버튼(◐ 자동 / ☀ 밝게 / ☾ 어둡게)과 어두운 화면 색 바꾸기. jetphysics.kr 전체가 localStorage의 jet-theme 하나를 같이 씀.
+  그림판(canvas)과 기출문제 그림은 흰 종이처럼 그대로 둠. 고칠 때는 src/dark.html을 고치고 python3 src/theme.py + build.py-->
+<style>
+.jt-mode{position:absolute;top:12px;right:14px;z-index:5;display:inline-flex;align-items:center;font:inherit;font-size:13px;font-weight:700;line-height:1.2;color:#cfe0ff;background:rgba(120,160,255,.14);border:1px solid rgba(140,175,255,.28);border-radius:999px;padding:6px 12px;cursor:pointer;-webkit-tap-highlight-color:transparent;white-space:nowrap}
+.jt-mode:hover{background:rgba(120,160,255,.26)}
+</style>
+<script>
+(function(){
+  if (window.__jetDark) return; window.__jetDark = 1;
+  var KEY = 'jet-theme', root = document.documentElement, mq = window.matchMedia ? matchMedia('(prefers-color-scheme: dark)') : null;
+  var ORDER = ['auto', 'light', 'dark'], NAME = { auto: '◐ 자동', light: '☀ 밝게', dark: '☾ 어둡게' }, btn = null;
+  function pref(){ var p; try { p = localStorage.getItem(KEY) || localStorage.getItem('tse-theme'); } catch (e) {} return ORDER.indexOf(p) >= 0 ? p : 'auto'; }
+  function dark(){ var p = pref(); return p === 'dark' || (p === 'auto' && !!mq && mq.matches); }
+
+  // ---------- 색 바꾸기: 밝은 바탕 → 어둡게, 어두운 글자 → 밝게, 밝은 테두리 → 어둡게 ----------
+  var NAMED = { white: 'rgb(255,255,255)', black: 'rgb(0,0,0)', whitesmoke: 'rgb(245,245,245)', ivory: 'rgb(255,255,240)', snow: 'rgb(255,250,250)' };
+  function parse(s){ s = String(s || '').trim().toLowerCase(); if (NAMED[s]) s = NAMED[s];
+    var h = /^#([0-9a-f]{3,8})$/.exec(s); if (h){ var x = h[1]; if (x.length < 6) x = x.split('').map(function (c){ return c + c; }).join(''); return { r: parseInt(x.slice(0, 2), 16), g: parseInt(x.slice(2, 4), 16), b: parseInt(x.slice(4, 6), 16), a: x.length >= 8 ? parseInt(x.slice(6, 8), 16) / 255 : 1 }; }
+    var m = /rgba?\(([^)]+)\)/.exec(s); if (!m) return null; var a = m[1].split(/[\s,\/]+/).filter(Boolean).map(parseFloat);
+    return { r: a[0], g: a[1], b: a[2], a: a.length > 3 ? (String(m[1]).indexOf('%') > 0 ? a[3] / 100 : a[3]) : 1 }; }
+  function lum(c){ return (.2126 * c.r + .7152 * c.g + .0722 * c.b) / 255; }
+  function sat(c){ return (Math.max(c.r, c.g, c.b) - Math.min(c.r, c.g, c.b)) / 255; }
+  function str(c){ return 'rgba(' + Math.round(c.r) + ',' + Math.round(c.g) + ',' + Math.round(c.b) + ',' + c.a + ')'; }
+  function mix(c, d, k){ return { r: c.r * k + d.r * (1 - k), g: c.g * k + d.g * (1 - k), b: c.b * k + d.b * (1 - k), a: c.a }; }
+  var BASE = { r: 18, g: 23, b: 33 }, WHITE = { r: 255, g: 255, b: 255 };
+  function cBg(v){ var c = parse(v); if (!c || c.a === 0 || lum(c) < .72) return null; if (sat(c) < .06) return lum(c) > .93 ? 'var(--panel)' : 'var(--bg)'; return str(mix(c, BASE, .13)); }
+  function cFg(v){ var c = parse(v); if (!c || c.a === 0 || lum(c) >= .5) return null; if (sat(c) < .15) return lum(c) < .3 ? 'var(--ink)' : 'var(--sub)'; return str(mix(c, WHITE, .5)); }
+  function cBd(v){ var c = parse(v); if (!c || c.a === 0 || lum(c) < .7) return null; return 'var(--line)'; }
+  function cGrad(v){ if (!v || v.indexOf('gradient') < 0) return null; var ch = false;
+    var o = v.replace(/rgba?\([^)]+\)/g, function (s){ var c = parse(s); if (c && lum(c) >= .72){ ch = true; return str(mix(c, BASE, .13)); } return s; }); return ch ? o : null; }
+  function conv(st){ var out = [], v;
+    if ((v = cBg(st.getPropertyValue('background-color')))) out.push('background-color:' + v);
+    if ((v = cGrad(st.getPropertyValue('background-image')))) out.push('background-image:' + v);
+    if ((v = cFg(st.getPropertyValue('color')))) out.push('color:' + v);
+    ['top', 'right', 'bottom', 'left'].forEach(function (s){ if ((v = cBd(st.getPropertyValue('border-' + s + '-color')))) out.push('border-' + s + '-color:' + v); });
+    if ((v = cBd(st.getPropertyValue('outline-color')))) out.push('outline-color:' + v);
+    return out; }
+
+  // 1) 페이지의 <style> 규칙을 읽어 어두운 화면용 규칙을 만듦(:where로 감싸 원래 규칙과 같은 우선순위 → .on 같은 상태 규칙이 그대로 이김)
+  var SKIP = /(^|[\s>+~,(])(header|\.jt\b|\.jt-|\.hero\b|\.scene\b|\.logo\b|#warp|:root|html)/, sheetEl = null, built = false;
+  function walk(rules, out){
+    for (var i = 0; i < rules.length; i++){ var r = rules[i];
+      if (r.type === 1){ if (SKIP.test(r.selectorText)) continue; var d = conv(r.style); if (!d.length) continue;
+        out.push(r.selectorText.split(/,(?![^(]*\))/).map(function (s){ return ':where(html[data-theme=dark]) ' + s.trim(); }).join(',') + '{' + d.join(';') + '}'); }
+      else if (r.type === 4 || r.type === 12){ var inner = []; walk(r.cssRules, inner); if (inner.length) out.push('@' + (r.type === 4 ? 'media ' + r.media.mediaText : 'supports ' + r.conditionText) + '{' + inner.join('') + '}'); } }
+  }
+  function build(){
+    if (root.hasAttribute('data-dark-native')) return;
+    var out = [];
+    for (var i = 0; i < document.styleSheets.length; i++){ var sh = document.styleSheets[i]; if (sheetEl && sh.ownerNode === sheetEl) continue;
+      var rules; try { rules = sh.cssRules; } catch (e) { continue; } if (rules) walk(rules, out); }
+    if (!sheetEl){ sheetEl = document.createElement('style'); sheetEl.setAttribute('data-jet-dark', ''); }
+    sheetEl.textContent = out.join('\n'); document.body.appendChild(sheetEl); built = true;
+  }
+  // 2) 글 안에 직접 적힌 색(style="…")도 바꿈. 밝은 화면으로 돌아가면 되돌림
+  var ORIG = new WeakMap(), touched = [];
+  function inlineFix(el){
+    if (el.nodeType !== 1 || !el.getAttribute('style') || el.closest('header,canvas,svg,img,video,.keep-light') || root.hasAttribute('data-dark-native')) return;
+    var st = el.style, set = ORIG.get(el) || {}, d = conv(st); if (!d.length) return;
+    d.forEach(function (x){ var k = x.slice(0, x.indexOf(':')), v = x.slice(x.indexOf(':') + 1); if (!(k in set)) set[k] = st.getPropertyValue(k); st.setProperty(k, v); });
+    if (!ORIG.has(el)){ ORIG.set(el, set); touched.push(el); }
+  }
+  function inlineAll(node){ if (node.nodeType !== 1) return; inlineFix(node); var l = node.querySelectorAll('[style]'); for (var i = 0; i < l.length; i++) inlineFix(l[i]); }
+  function inlineUndo(){ touched.forEach(function (el){ var s = ORIG.get(el); for (var k in s) s[k] ? el.style.setProperty(k, s[k]) : el.style.removeProperty(k); ORIG.delete(el); }); touched = []; }
+  var mo = null, rebuild = 0;
+  function watch(){ if (mo || !window.MutationObserver) return;
+    mo = new MutationObserver(function (ms){ if (!dark()) return;
+      ms.forEach(function (m){ if (m.type === 'attributes') inlineFix(m.target); else for (var i = 0; i < m.addedNodes.length; i++){ var n = m.addedNodes[i];
+        if (n.nodeName === 'STYLE' || n.nodeName === 'LINK'){ if (n !== sheetEl && !rebuild) rebuild = setTimeout(function (){ rebuild = 0; build(); }, 50); } else inlineAll(n); } }); });
+    mo.observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ['style'] }); }
+
+  function apply(){
+    var p = pref(), d = dark();
+    root.setAttribute('data-theme', d ? 'dark' : 'light');
+    if (btn){ btn.textContent = NAME[p]; btn.setAttribute('aria-label', '화면 밝기: ' + NAME[p].slice(2) + ', 누르면 바뀜'); }
+    if (d){ if (!built) build(); inlineAll(document.body); watch(); } else inlineUndo();
+  }
+  var hd = document.querySelector('header.jt, header.hero');
+  if (hd && !document.querySelector('.jt-mode')){
+    btn = document.createElement('button'); btn.type = 'button'; btn.className = 'jt-mode'; hd.appendChild(btn);
+    btn.addEventListener('click', function (){ var p = ORDER[(ORDER.indexOf(pref()) + 1) % 3]; try { localStorage.setItem(KEY, p); } catch (e) {} apply(); });
+  }
+  if (mq){ if (mq.addEventListener) mq.addEventListener('change', apply); else if (mq.addListener) mq.addListener(apply); }
+  window.addEventListener('storage', function (e){ if (e.key === KEY) apply(); });
+  window.addEventListener('pageshow', function (e){ if (e.persisted) apply(); });
+  apply();
+})();
+</script>
+<!--/JET-DARK-->
+</body>
+</html>
