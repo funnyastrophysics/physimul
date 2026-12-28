@@ -90,6 +90,15 @@
   .ri .dt p{font-size:12px;color:var(--sub);margin:6px 0}
   .ri .dt a{color:var(--accent);font-weight:700;font-size:13.5px}
   .g70{color:var(--accent);font-weight:800}
+  .uc h4 small{font-weight:600;color:var(--sub);font-size:12.5px;margin-left:4px}
+  .uc .ln{font-size:13.5px;margin:2px 0}
+  .uc .jl{font-size:12.5px;color:var(--sub);margin:4px 0 0}
+  .uc .nn{font-size:13px;color:var(--sub);margin:2px 0 0}
+  .miss{font-size:13px;color:var(--sub);margin:8px 2px 4px}
+  @keyframes hl{0%,60%{box-shadow:0 0 0 3px var(--accent);background:var(--soft)}100%{box-shadow:0 0 0 0 transparent}}
+  .hl{animation:hl 2.4s ease-out}
+  tr.hl td{animation:hl 2.4s ease-out}
+  .ri .dt .lk2{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:6px}
   footer.srcs{margin-top:28px;font-size:12px;color:var(--sub);border-top:1px solid var(--line);padding-top:12px}
   footer.srcs a{color:var(--sub)}
   footer.srcs li{margin:3px 0}
@@ -173,7 +182,7 @@
   <!-- ───────── 치·한·약·수 ───────── -->
   <section id="other">
     <h2>치대 · 한의대 · 약대 · 수의대</h2>
-    <p class="desc">계열마다 모집 규모와 2028에 달라지는 점이에요. 대학별 자세한 인원은 각 대학 모집요강에서 확인하세요.</p>
+    <p class="desc">계열마다 모집 규모와 2028에 달라지는 점, 그리고 대학별 2028 모집 인원이에요.</p>
     <div id="otherbox"></div>
   </section>
 
@@ -190,6 +199,7 @@
       <li>한국대학교육협의회, 「2028학년도 대학입학전형시행계획 주요사항」·보도자료(2026.4.29.) — 지역의사제 대학별 표, 의대 지역인재 인원</li>
       <li>베리타스알파 2028전형계획 분석 기사(2026.5.1.~5.20.) — 계열별 모집 규모, 의대 대학별 인원·지역인재·정시·지역의사제 전형 방법 (<a href="https://www.veritas-a.com/news/articleView.html?idxno=608303" target="_blank" rel="noopener">의대</a>, <a href="https://www.veritas-a.com/news/articleView.html?idxno=610600" target="_blank" rel="noopener">의대 정시</a>, <a href="https://www.veritas-a.com/news/articleView.html?idxno=608288" target="_blank" rel="noopener">치대</a>, <a href="https://www.veritas-a.com/news/articleView.html?idxno=608477" target="_blank" rel="noopener">한의대</a>, <a href="https://www.veritas-a.com/news/articleView.html?idxno=609448" target="_blank" rel="noopener">약대</a>, <a href="https://www.veritas-a.com/news/articleView.html?idxno=608302" target="_blank" rel="noopener">수의대</a>)</li>
       <li>대교협 2028 대입 연수 자료(<a href="../admission/">2028 대입 한눈에</a>와 같은 자료) — 수능 최저, 전형 변화</li>
+      <li>치·한·약·수 대학별 인원: 각 대학 「2028학년도 대학입학전형 시행계획」(2026년 4~5월 공개)의 모집단위별 모집인원 표(정원 안)</li>
       <li>입결: 각 대학이 공개한 수시 입시 결과(<a href="../ipkyul/">대학 입결</a>과 같은 자료)</li>
     </ul>
     전형계획은 바뀔 수 있어요(특히 의대 정원). 원서를 쓰기 전에 꼭 대학 모집요강을 확인하세요.
@@ -263,7 +273,7 @@ function medTable(){
   var h = '<tr><th class="l">대학</th><th>지역</th><th>모집</th><th>지역인재</th><th>비율</th><th>지역의사</th><th>정시</th></tr>';
   h += rs.map(function(r){
     var ratio = r[3] != null ? (Math.round(r[3]/r[2]*1000)/10)+'%' : '';
-    return '<tr><td class="l"><b>'+r[0]+'</b></td><td>'+r[1]+'</td><td>'+r[2]+'</td><td>'+(r[3]!=null?r[3]:(r[1]==='서울'||r[1]==='경기·인천'?'<span class="dim">수도권</span>':'<span class="dim">-</span>'))+'</td><td>'+ratio+'</td><td>'+(r[4]||'<span class="dim">-</span>')+'</td><td>'+r[5]+'군 '+r[6]+'</td></tr>';
+    return '<tr data-u="'+r[0]+'"><td class="l"><b>'+r[0]+'</b></td><td>'+r[1]+'</td><td>'+r[2]+'</td><td>'+(r[3]!=null?r[3]:(r[1]==='서울'||r[1]==='경기·인천'?'<span class="dim">수도권</span>':'<span class="dim">-</span>'))+'</td><td>'+ratio+'</td><td>'+(r[4]||'<span class="dim">-</span>')+'</td><td>'+r[5]+'군 '+r[6]+'</td></tr>';
   }).join('');
   h += '<tr class="sum"><td class="l">합계 '+rs.length+'곳</td><td></td><td>'+fmt(s.n)+'</td><td></td><td></td><td>'+s.rd+'</td><td>'+s.jo+'</td></tr>';
   $('t-med').innerHTML = h;
@@ -359,6 +369,40 @@ function rdTable(){
 chipsFor($('rdreg'), REGS.filter(function(x){ return x !== '서울'; }), rdReg, function(v){ rdReg = v; rdTable(); });
 rdTable();
 
+/* ───────────── 치·한·약·수 대학별 2028 모집 인원 ─────────────
+   각 대학 2028학년도 대학입학전형 시행계획(2026년 4~5월 공개)의 모집단위별 표에서 정원 안 인원만 옮김.
+   [계열, 대학, 모집단위, 합계, 수시 전형들[[0교과/1종합/2논술, 이름, 인원]], 정시, 정시 군, 지역인재, 수능 최저(수시)]
+   합계가 null이면 시행계획에 학과별 인원이 없음, 수시 전형이 null이면 합계만 나옴 */
+var UNI = [["약", "가천대", "약학과", 30, [[2, "논술", 6], [0, "학생부우수자", 3], [1, "가천의약학", 10]], 11, "가", 0, "3합 5(국수영과)"], ["약", "가톨릭대", "약학과", 30, [[1, "학교장추천", 14], [2, "논술", 6]], 10, "가", 0, "3합 5(국수영·통합과학)"], ["약", "강원대", "약학과", null], ["약", "경북대", "약학과", 32, [[0, "교과우수자", 8], [0, "지역인재 기초생활수급자등", 1], [1, "지역인재", 18]], 5, "가", 19, "수 포함 3합 5"], ["약", "경상국립대", "약학과", 32, [[0, "일반", 5], [0, "지역인재", 5], [1, "일반(면접)", 5], [1, "지역인재", 4], [1, "지역인재 기초생활수급자등", 1]], 12, "가", 16, "교과 3합 5~6, 종합 3합 6(수 필수)"], ["약", "고려대(세종)", "약학과", 33, [[2, "논술", 5], [1, "일반(면접형)", 7], [1, "지역인재", 10], [1, "지역인재-사회배려자", 1]], 10, "가", 17, "3합 5(국수영과)"], ["약", "덕성여대", "약학과", 80, [[0, "고교추천", 20], [1, "덕성인재Ⅱ", 27], [2, "논술", 5]], 28, "가", 0, "교과·논술 수 포함 3합 5, 종합 수 포함 3합 6"], ["약", "동덕여대", "약학과", 40, [[1, "동덕창의리더", 8], [0, "학생부교과우수자", 8]], 24, "가", 0, "3합 5(국수과)"], ["약", "부산대", "약학부", 61, [[0, "교과지역", 14], [0, "지역저소득층", 2], [1, "서류", 10], [1, "면접지역", 15]], 20, "가", 41, "교과 수 포함 3합 4, 종합 수 포함 3합 5"], ["약", "삼육대", "약학과", 30, [[0, "학교장추천", 3], [1, "세움인재", 7], [1, "재림목회자", 3], [2, "논술우수자", 5]], 12, "나", 0, "3합 5(국영수과)"], ["약", "서울대", "약학계열", 63, [[1, "지역균형", 21], [1, "일반", 29], [1, "기회균형(사회통합)", 3]], 10, "나", 0, "수시 없음"], ["수", "서울대", "수의예과", 40, [[1, "지역균형", 6], [1, "일반", 17], [1, "기회균형(사회통합)", 2]], 15, "나", 0, "수시 없음"], ["치", "서울대", "치의학과(학·석사통합)", 45, [[1, "지역균형", 10], [1, "일반", 25]], 10, "나", 0, "수시 없음"], ["수", "건국대", "수의예과", 69, [[0, "KU지역균형", 5], [1, "KU자기추천", 24], [1, "기회균형", 3], [2, "KU논술", 6]], 31, "가", 0, "교과·논술 3합 4(한국사 포함 5개 중, 탐 2과목 평균), 종합 없음"], ["수", "강원대", "수의학과", null], ["치", "강원대", "치의예과(강릉)", null], ["수", "충북대", "수의예과", null], ["수", "충남대", "수의예과", 54, [[0, "일반", 10], [0, "지역인재", 14], [1, "종합Ⅰ 면접", 5], [1, "종합Ⅰ 서류", 5]], 20, "가", 24, "수학+상위 2개 합 6(교과), 7(종합)"], ["수", "전북대", "수의예과", 50, [[1, "큰사람", 3], [1, "지역인재2(전북)", 6], [0, "일반학생", 11], [0, "지역인재1(호남)", 4], [0, "지역인재2(전북)", 14], [0, "지역인재기회균형(호남)", 2]], 10, "나", 26, "수 포함 3합 7"], ["치", "전북대", "치의예과", 40, [[1, "큰사람", 4], [0, "일반학생", 3], [0, "지역인재1(호남)", 5], [0, "지역인재2(전북)", 19], [0, "지역인재기회균형(호남)", 1]], 8, "가", 30, "교과 일반 수 포함 3합 5, 지역 3합 6, 종합 3합 6"], ["수", "전남대", "수의예과", null], ["치", "전남대", "치의학과(학·석사통합)", 35, null], ["수", "경북대", "수의예과", 57, [[0, "교과우수자", 10], [0, "지역인재", 14], [1, "일반학생", 10], [1, "지역인재", 10], [2, "논술(AAT)", 3]], 10, "나", 24, "수 포함 3합 5"], ["치", "경북대", "치의예과", 60, [[0, "교과우수자", 4], [0, "지역인재", 11], [0, "지역인재 기초생활수급자등", 2], [1, "일반학생", 9], [1, "지역인재", 16], [1, "지역인재 학교장추천", 3], [2, "논술(AAT)", 3]], 12, "나", 32, "수 포함 3합 4"], ["수", "경상국립대", "수의예과", 50, [[0, "일반", 10], [0, "지역인재", 20], [1, "일반(면접)", 8], [1, "지역인재", 3], [1, "지역인재 기초생활수급자등", 1]], 8, "가", 27, "교과 수 포함 3합 6, 종합 3합 7"], ["수", "제주대", "수의예과", 40, [[0, "일반학생", 10], [0, "지역인재", 14], [1, "일반학생", 2], [1, "지역인재", 3]], 11, "다", 17, "교과 수 포함 3합 7, 종합 없음"], ["치", "연세대", "치의예과", 60, [[0, "추천형", 12], [1, "종합인재형", 16], [1, "탐구인재형", 12], [1, "기회균형", 2]], 18, "가", 0, "추천형·종합인재형 수학 포함 1등급 2개, 영 3, 한 4 / 탐구인재형 없음"], ["치", "부산대", "치의예과", 81, [[0, "교과우수", 16], [0, "교과지역", 10], [0, "지역저소득층", 2], [1, "면접", 15], [1, "면접지역", 13]], 25, "나", 35, "교과 수 포함 3합 4, 종합 3합 5"], ["약", "성균관대", "약학과", 65, [[1, "융합인재(서류형)", 10], [1, "탐구인재(서류형)", 20], [2, "논술(수리형)", 5]], 30, "가", 0, "논술 3합 5, 종합 없음"], ["약", "숙명여대", "약학부", 80, [[1, "숙명인재(면접형)", 15], [0, "지역균형선발", 5], [2, "논술우수자", 4]], 56, "나", 0, "지역균형 수 포함 3합 5, 논술 수 포함 3합 4"], ["약", "아주대", "약학과", 30, [[1, "ACE(면접형)", 15], [2, "논술우수자", 5]], 10, "나", 0, "3합 5"], ["약", "연세대", "약학과", 30, [[0, "추천형", 6], [1, "종합인재형", 5], [1, "탐구인재형", 4], [1, "기회균형", 1], [2, "논술", 5]], 9, "가", 0, "추천형·종합인재형 수학 포함 1등급 2개, 영 3, 한 4 / 논술 국수 포함 3합 5"], ["약", "전남대", "약학부", null], ["약", "전북대", "약학과", 30, [[1, "큰사람", 2], [1, "지역인재1(호남)", 1], [0, "일반학생", 5], [0, "지역인재1(호남)", 8], [0, "지역인재2(전북)", 7], [0, "지역인재기회균형(호남)", 1]], 6, "나", 17, "수 포함 3합 7"], ["약", "제주대", "약학과", 30, [[0, "일반학생", 3], [0, "지역인재", 5], [0, "지역인재고른기회", 1], [1, "일반학생", 6], [1, "지역인재", 7]], 8, "다", 13, "교과 수 포함 3합 7, 종합 없음"], ["약", "중앙대", "약학부", 120, [[0, "지역균형", 10], [1, "탐구형 학종(Core)", 20], [1, "모두의 학종(All)", 15], [1, "최저 있는 학종(Up)", 8], [2, "모두의 논술", 16], [2, "재학생 논술", 8]], 43, "가", 0, "지역균형·Up·논술 4합 5, 한 4"], ["약", "차의과학대", "약학과", 30, [[0, "CHA학생부교과", 6], [0, "지역균형선발", 6], [1, "CHA세대인재면접", 6]], 12, "나", 0, "수 포함 3합 6"], ["약", "충남대", "약학과", 50, [[0, "일반", 6], [0, "지역인재", 22], [0, "지역인재 저소득층", 2], [1, "종합Ⅰ 면접", 6], [1, "종합Ⅰ 서류", 2]], 12, "나", 24, "수학+상위 2개 합 5(교과), 6(종합)"], ["약", "충북대", "약학과·제약학과", null], ["약", "한양대(ERICA)", "약학과", 30, [[0, "지역균형선발", 5], [1, "서류형", 15]], 10, "나", 0, "교과 3합 5, 종합 3합 6(새로)"], ["한", "가천대", "한의예과", 30, [[2, "논술", 8], [0, "학생부우수자", 6]], 16, "가", 0, "2개 영역 각 1등급"], ["한", "부산대", "한의학전문대학원(학·석사통합)", 25, [[0, "교과우수", 10], [1, "면접지역", 10]], 5, "가", 10, "교과 수 포함 3합 4, 종합 3합 5"], ["치", "경희대", "치의예과", 80, [[0, "지역균형", 8], [1, "네오르네상스 면접형", 10], [1, "네오르네상스 서류형", 9], [2, "논술우수자", 13]], 40, "나", 0, ""], ["한", "경희대", "한의예과(자연)", 68, [[0, "지역균형", 4], [1, "네오르네상스 면접형", 8], [1, "네오르네상스 서류형", 8], [2, "논술우수자", 14]], 34, "나", 0, ""], ["한", "경희대", "한의예과(인문)", 40, [[0, "지역균형", 4], [1, "네오르네상스 면접형", 6], [1, "네오르네상스 서류형", 6], [2, "논술우수자", 6]], 18, "나", 0, ""], ["약", "경희대", "약학과", 40, [[0, "지역균형", 4], [1, "네오르네상스 면접형", 5], [1, "네오르네상스 서류형", 4], [2, "논술우수자", 7]], 20, "나", 0, ""], ["약", "이화여대", "약학전공", 90, [[1, "미래인재-서류", 9], [1, "미래인재-면접", 10], [1, "고른기회", 1], [2, "논술", 5]], 65, "가", 0, "논술 4합 6"], ["약", "이화여대", "미래산업약학전공", 30, [[1, "미래인재-면접", 10]], 20, "가", 0, ""], ["약", "동국대", "약학과", 30, [[1, "Do Dream", 14], [0, "학교장추천인재", 4], [2, "논술", 5]], 7, "나", 0, "논술 3합 4, 한 4"]];
+var UNIMISS = {
+  '치':'단국대(천안), 원광대, 조선대',
+  '한':'원광대, 동국대(WISE), 대구한의대, 대전대, 동의대, 상지대, 세명대, 동신대, 우석대',
+  '수':'',
+  '약':'경성대, 계명대, 대구가톨릭대, 목포대, 순천대, 영남대, 우석대, 원광대, 인제대, 조선대 등'
+};
+var TN = ['교과','종합','논술'];
+function uniCards(o){
+  var rs = UNI.filter(function(r){ return r[0] === o.g; }).slice().sort(function(a,b){ return (b[3]==null?-1:b[3]) - (a[3]==null?-1:a[3]); });
+  var known = rs.filter(function(r){ return r[3] != null; }), sum = 0, us = {};
+  known.forEach(function(r){ sum += r[3]; us[r[1]] = 1; });
+  var h = '<h4 style="margin:18px 0 6px;font-size:15px">'+o.name+' 대학별 2028 모집 인원</h4><p class="desc">각 대학 시행계획의 정원 안 인원이에요. 여기 나온 '+Object.keys(us).length+'곳을 더하면 '+fmt(sum)+'명(전체 '+fmt(KIND.filter(function(k){ return k.g===o.g; })[0].total)+'명)이에요.</p><div class="ul">';
+  h += rs.map(function(r){
+    var top = '<h4><b>'+esc(r[1])+'<small>'+esc(r[2])+'</small></b><span>'+(r[3]!=null ? r[3]+'명' : '')+'</span></h4>';
+    if (r[3] == null) return '<div class="uc" data-u="'+esc(r[1])+'" data-g="'+r[0]+'">'+top+'<p class="nn">시행계획에 학과별 인원이 나오지 않았어요. 대학 모집요강에서 확인하세요.</p></div>';
+    if (!r[4]) return '<div class="uc" data-u="'+esc(r[1])+'" data-g="'+r[0]+'">'+top+'<p class="nn">시행계획에 합계만 있고 전형별 인원은 나오지 않았어요.</p></div>';
+    var t = [0,0,0]; r[4].forEach(function(x){ t[x[0]] += x[2]; });
+    var su = r[3] - r[5];
+    return '<div class="uc" data-u="'+esc(r[1])+'" data-g="'+r[0]+'">'+top+
+      '<div class="bar"><i style="width:'+(su/r[3]*100)+'%"></i><i style="width:'+(r[5]/r[3]*100)+'%"></i></div>'+
+      '<p class="ln"><b>수시 '+su+'</b> ('+t.map(function(n,i){ return n ? TN[i]+' '+n : ''; }).filter(Boolean).join(' · ')+') · <b>정시 '+r[5]+'</b>'+(r[5] ? ' ('+r[6]+'군)' : '')+(r[7] ? ' · 지역인재 '+r[7] : '')+'</p>'+
+      '<p class="jl">'+r[4].map(function(x){ return esc(x[1])+' '+x[2]; }).join(' · ')+'</p>'+
+      (r[8] ? '<p class="jl">수능 최저: '+esc(r[8])+'</p>' : '')+'</div>';
+  }).join('');
+  h += '</div>';
+  if (UNIMISS[o.g]) h += '<p class="miss">시행계획을 구하지 못한 곳: '+UNIMISS[o.g]+'. 대학 입학처 홈페이지에서 확인하세요.</p>';
+  return h;
+}
+
 /* ───────────── 치·한·약·수 ───────────── */
 var OTHER = [
   { g:'치', name:'치대', head:'11개교 671명 · 2027년보다 3명 늘어남(연세대 +2, 부산대 +1)',
@@ -376,8 +420,8 @@ var OTHER = [
 ];
 $('otherbox').innerHTML = OTHER.map(function(o){
   return '<h3 id="o-'+o.g+'">'+o.name+'</h3><div class="box"><p style="margin:0 0 6px"><b>'+o.head+'</b></p><ul>'+o.pts.map(function(x){ return '<li>'+x+'</li>'; }).join('')+'</ul>'+
-    (o.schools ? '<p class="note" style="margin:8px 0 0">대학: '+o.schools+'</p>' : '<p class="note" style="margin:8px 0 0">대학이 많아 목록은 모집요강·대학어디가에서 확인하세요. 입결 탭에서 26곳의 지난 결과를 볼 수 있어요.</p>')+
-    '<p style="margin:8px 0 0"><a class="btn" style="font-size:13.5px;padding:7px 12px" href="#results" data-g="'+o.g+'">'+o.name+' 지난 입결 보기 →</a></p></div>';
+    '<p style="margin:8px 0 0"><a class="btn" style="font-size:13.5px;padding:7px 12px" href="#results" data-g="'+o.g+'">'+o.name+' 지난 입결 보기 →</a></p></div>'+
+    uniCards(o);
 }).join('');
 
 /* ───────────── 입결(수업 코드) ───────────── */
@@ -408,6 +452,11 @@ var R = (function(){
   }
   // 한 줄의 대표 컷: 70%컷 → 50%컷 → 평균
   function cut(r){ return r[13] != null ? [r[13], '70%컷'] : r[12] != null ? [r[12], '50%컷'] : r[11] != null ? [r[11], '평균'] : null; }
+  // 입결의 대학 이름 → 위쪽 표·카드의 이름 (예: 한양대학교 + ERICA → 한양대(ERICA))
+  function ukey(r){ var n = data.u[r[1]].replace(/여자대학교$/,'여대').replace(/대학교$/,'대'), c = r[2] || '';
+    var m = { 'ERICA':'(ERICA)', '미래':'(미래)', 'WISE':'(WISE)', '글로컬':'(글로컬)', '세종':'(세종)' };
+    for (var k in m) if (c.indexOf(k) >= 0) return n + m[k];
+    return n; }
   function uname(r){ var n = data.u[r[1]].replace(/여자대학교$/,'여대').replace(/대학교$/,'대'); return n + (r[2] && !/^(서울)$/.test(r[2]) ? '('+r[2].replace(/자연과학캠퍼스\(수원\)/,'수원')+')' : ''); }
   function ui(){
     var h = '<div class="chips" id="rg">'+Object.keys(GN).map(function(g){ return '<button data-v="'+g+'"'+(g===st.g?' class="on"':'')+'>'+GN[g]+'</button>'; }).join('')+'</div>'+
@@ -451,7 +500,7 @@ var R = (function(){
     h += '</table></div>';
     var t = it.top, q = t[14] ? '<p>성적 기준('+t[4]+'): '+esc(t[14].split(';')[0])+'</p>' : '';
     var nm = data.u[t[1]], camp = t[2];
-    return h + q + '<a href="../ipkyul/?u='+encodeURIComponent(nm)+(camp?'&c='+encodeURIComponent(camp):'')+'">'+esc(uname(t))+' 전체 입결 보기 →</a>';
+    return h + q + '<div class="lk2"><a href="#" data-uni="'+esc(ukey(t))+'" data-ug="'+t[0]+'">2028 입학 전형 보기 →</a><a href="../ipkyul/?u='+encodeURIComponent(nm)+(camp?'&c='+encodeURIComponent(camp):'')+'">'+esc(uname(t))+' 전체 입결 보기 →</a></div>';
   }
   function start(){
     if (data || busy) return;
@@ -477,6 +526,15 @@ var R = (function(){
     if (k){ var g = k.getAttribute('data-go'); if (g.indexOf('o-') === 0){ show('other'); var el = $(g); if (el) el.scrollIntoView({ block:'start' }); } else { show(g); window.scrollTo(0,0); } return; }
     var a = e.target.closest('a[data-g]');
     if (a){ e.preventDefault(); R.pick(a.getAttribute('data-g')); show('results'); window.scrollTo(0,0); }
+  });
+  // 입결 카드의 '2028 입학 전형 보기': 의대는 의대 표의 그 줄, 치·한·약·수는 대학 카드로 가서 잠깐 반짝임
+  document.addEventListener('click', function(e){
+    var a = e.target.closest('a[data-uni]'); if (!a) return; e.preventDefault();
+    var u = a.getAttribute('data-uni'), g = a.getAttribute('data-ug'), el = null;
+    if (g === '의'){ show('med'); if (medReg !== '전체'){ medReg = '전체'; chipsFor($('medreg'), REGS, medReg, function(v){ medReg = v; medTable(); }); medTable(); }
+      el = document.querySelector('#t-med tr[data-u="'+u+'"]'); }
+    else { show('other'); el = document.querySelector('.uc[data-g="'+g+'"][data-u="'+u+'"]') || $('o-'+g); }
+    if (el){ el.scrollIntoView({ block:'center' }); el.classList.remove('hl'); void el.offsetWidth; el.classList.add('hl'); [].forEach.call(document.querySelectorAll('.hl'), function(x){ if (x !== el) x.classList.remove('hl'); }); clearTimeout(el._hl); el._hl = setTimeout(function(){ el.classList.remove('hl'); }, 2600); }
   });
   window.addEventListener('hashchange', function(){ show(location.hash.slice(1), true); });
   show(location.hash.slice(1), true);
