@@ -99,7 +99,8 @@
 }
 
 // ── 대단원 도입 쪽 ──
-#let unit-opener(num, title, en, parts: (), standards: ()) = {
+// links: 단원 연계 ((구분, 단원), ...). 구분은 "중학교 과학", "통합과학", "물리학", "이어서 배울 과목" 등
+#let unit-opener(num, title, en, parts: (), standards: (), links: ()) = {
   pagebreak(weak: true, to: "odd")
   unit-title.update(""); sub-title.update("")
   [#metadata((num: num, title: title, en: en)) <unit-start>]
@@ -157,14 +158,34 @@
     } else {
       for (i, p) in parts.enumerate() { part-block(i, p, i == 0) }
     }
-    v(9mm)
+    // 단원 연계: 이전 학년(중학교 과학·통합과학)과 앞뒤 과목에서 이어지는 단원
+    // 차례가 두 단이 될 만큼 큰 단원(고급 물리학)은 연계 상자와 성취기준을 좁게 짠다
+    let dense = parts.len() > 3 or nsec > 9
+    if links.len() > 0 {
+      v(if dense { 5mm } else { 7mm })
+      block(width: 100%, stroke: 0.6pt + t.line, inset: (x: 4mm, y: if dense { 2.4mm } else { 3mm }), radius: 2pt, {
+        text(font: HEAD, size: 10pt, fill: t.deep)[단원 연계]
+        h(2mm)
+        text(size: 7.5pt, fill: GRAY)[이전에 배운 단원과 이어서 배울 단원]
+        v(if dense { 1.6mm } else { 2mm })
+        set text(size: if dense { 8pt } else { 8.6pt })
+        let cell((k, v)) = (box(fill: if k.starts-with("이어서") { t.main } else { t.deep.transparentize(15%) }, inset: (x: 1.6mm, y: 0.8mm), radius: 2pt, text(size: 7.5pt, fill: white, weight: "bold")[#k]), v)
+        if links.len() >= 4 {
+          // 항목이 많으면 두 단(구분·단원 짝 두 개씩)
+          grid(columns: (auto, 1fr, auto, 1fr), column-gutter: 2.5mm, row-gutter: 1.8mm, align: left + horizon, ..links.map(cell).flatten())
+        } else {
+          grid(columns: (auto, 1fr), column-gutter: 3mm, row-gutter: 2mm, align: left + horizon, ..links.map(cell).flatten())
+        }
+      })
+      v(if dense { 4mm } else { 6mm })
+    } else { v(9mm) }
     block(width: 100%, fill: t.soft, inset: 4mm, radius: 2pt, {
       text(font: HEAD, size: 10pt, fill: t.deep)[이 단원의 성취기준]
       v(1.5mm)
-      set text(size: 8.3pt)
-      set par(leading: 0.95em)
+      set text(size: if dense { 8pt } else { 8.3pt })
+      set par(leading: if dense { 0.85em } else { 0.95em })
       for s in standards {
-        block(below: 3.6mm, grid(columns: (22mm, 1fr), gutter: 1mm, text(fill: t.deep, weight: "bold")[[#s.at(0)]], s.at(1)))
+        block(below: if dense { 2.4mm } else { 3.6mm }, grid(columns: (22mm, 1fr), gutter: 1mm, text(fill: t.deep, weight: "bold")[[#s.at(0)]], s.at(1)))
       }
     })
   }
