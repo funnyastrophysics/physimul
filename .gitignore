@@ -5,3 +5,6 @@ practice-src/
 기출문제-연결표.csv
 book-src/
 *.hwpx
+
+# 통합과학 기출 원본 그림·압축 파일(올리지 않음)
+practice-is-src/
